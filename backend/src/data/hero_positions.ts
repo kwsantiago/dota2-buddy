@@ -37,10 +37,10 @@ export const HERO_POSITIONS: Record<number, number[]> = {
   29: [3],             // Tidehunter
   30: [5],             // Witch Doctor
   31: [5],             // Lich
-  32: [4],             // Riki
+  32: [2, 1],          // Riki
   33: [3],             // Enigma
   34: [2],             // Tinker
-  35: [1],             // Sniper
+  35: [2, 1],          // Sniper
   36: [2, 3],          // Necrophos
   37: [5],             // Warlock
   38: [3, 4],          // Beastmaster
@@ -80,7 +80,7 @@ export const HERO_POSITIONS: Record<number, number[]> = {
   72: [1, 4],          // Gyrocopter
   73: [1],             // Alchemist
   74: [2],             // Invoker
-  75: [5],             // Silencer
+  75: [4, 5],          // Silencer
   76: [2],             // Outworld Destroyer
   77: [1, 3],          // Lycan
   78: [3],             // Brewmaster
@@ -119,7 +119,7 @@ export const HERO_POSITIONS: Record<number, number[]> = {
   111: [5],            // Oracle
   112: [5],            // Winter Wyvern
   113: [1, 2],         // Arc Warden
-  114: [1, 3],         // Monkey King
+  114: [2, 1],         // Monkey King
   119: [4],            // Dark Willow
   120: [3, 4],         // Pangolier
   121: [5],            // Grimstroke

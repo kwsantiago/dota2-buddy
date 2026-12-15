@@ -36,6 +36,7 @@ type Action =
   | { type: "add-hero"; heroId: number; kind: SlotKind }
   | { type: "remove-hero"; heroId: number }
   | { type: "set-role"; role: number }
+  | { type: "set-pool"; poolOnly: boolean }
   | { type: "set-round"; round: 1 | 2 | 3 }
   | { type: "set-side"; side: "radiant" | "dire" }
   | { type: "reset" };
@@ -56,6 +57,7 @@ const INITIAL_DRAFT: DraftState = {
   yourRole: 3,
   round: 1,
   yourSide: "radiant",
+  poolOnly: false,
 };
 
 const INITIAL_STATE: AppState = {
@@ -145,6 +147,8 @@ function reducer(state: AppState, action: Action): AppState {
     }
     case "set-role":
       return { ...state, draft: { ...state.draft, yourRole: action.role } };
+    case "set-pool":
+      return { ...state, draft: { ...state.draft, poolOnly: action.poolOnly } };
     case "set-round":
       return { ...state, draft: { ...state.draft, round: action.round } };
     case "set-side":
@@ -152,7 +156,11 @@ function reducer(state: AppState, action: Action): AppState {
     case "reset":
       return {
         ...state,
-        draft: { ...INITIAL_DRAFT, yourRole: state.draft.yourRole },
+        draft: {
+          ...INITIAL_DRAFT,
+          yourRole: state.draft.yourRole,
+          poolOnly: state.draft.poolOnly,
+        },
         recommendations: [],
       };
   }
@@ -262,6 +270,10 @@ export function useDraftStore() {
     (role: number) => dispatch({ type: "set-role", role }),
     []
   );
+  const setPool = useCallback(
+    (poolOnly: boolean) => dispatch({ type: "set-pool", poolOnly }),
+    []
+  );
   const setRound = useCallback(
     (round: 1 | 2 | 3) => dispatch({ type: "set-round", round }),
     []
@@ -306,6 +318,7 @@ export function useDraftStore() {
     addHero,
     removeHero,
     setRole,
+    setPool,
     setRound,
     setSide,
     reset,

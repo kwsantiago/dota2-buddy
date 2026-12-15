@@ -19,13 +19,16 @@ export interface DraftState {
   yourRole: number;
   round: 1 | 2 | 3;
   yourSide: "radiant" | "dire";
+  poolOnly?: boolean;
 }
 
 export interface RecommendationBreakdown {
+  laneScore: number;
+  scaleScore: number;
+  impactScore: number;
   counterScore: number;
   synergyScore: number;
   metaScore: number;
-  comfortScore: number;
 }
 
 export interface Recommendation {
@@ -77,6 +80,35 @@ export interface ScreenshotImportResult {
     winRate?: number;
   }>;
   rawText?: string;
+}
+
+export interface ItemAdvice {
+  heroId: number;
+  sampleMatches: number;
+  fetchedAt: string | null;
+  stale: boolean;
+  pending: boolean;
+  positionNote: string;
+  skills: Array<{ name: string; icon: string; levels: number[] }>;
+  standardBuild: {
+    matches: number;
+    wins: number;
+    items: Array<{ itemId: number; name: string; label: string }>;
+  } | null;
+  options: Array<{
+    itemId: number;
+    name: string;
+    label: string;
+    score: number;
+    evidence: Array<{
+      heroId: number;
+      relation: "enemy" | "ally";
+      withGames: number;
+      withoutGames: number;
+      withWinRate: number;
+      withoutWinRate: number;
+    }>;
+  }>;
 }
 
 export type SlotKind = "ally" | "enemy" | "ban";

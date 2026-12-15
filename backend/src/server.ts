@@ -5,12 +5,22 @@ import { WebSocketServer, WebSocket } from "ws";
 import { createServer } from "node:http";
 import {
   getHeroes,
+  getHero,
   getMatchups,
   getHeroMeta,
   getDataStatus,
   reloadDynamicData,
 } from "./data/loader.js";
 import { recommend } from "./engine/recommendation.js";
+import { coreBuild, rankItems } from "./engine/items.js";
+import {
+  ensureItemSample,
+  itemUpgrades,
+  positionNote,
+  priorityBuilds,
+  refreshStaleItemSamples,
+  skillRows,
+} from "./data/item_sample.js";
 import { explainPick } from "./engine/reasoning.js";
 import { suggestBans } from "./engine/bans.js";
 import { getProfile, saveProfile, mergeImport } from "./profile/manager.js";
@@ -19,6 +29,7 @@ import { detectMode, detectCliBinary } from "./lib/claude.js";
 import {
   parseDraftState,
   parseExplainRequest,
+  parseItemRequest,
   parseImportRows,
   parsePlayerProfile,
   parseScreenshotRequest,
@@ -132,6 +143,91 @@ app.post("/api/profile/apply-import", (req, res) => {
   const profile = mergeImport({ matched: parsed.value, unmatched: [] });
   broadcast({ type: "profile", payload: profile });
   res.json({ profile });
+});
+
+// Item order for one hero against the current draft. The league sample is cached.
+app.post("/api/items", async (req, res) => {
+  const parsed = parseItemRequest(req.body);
+  if (!parsed.ok) {
+    res.status(400).json({ error: parsed.error });
+    return;
+  }
+  if (!getHero(parsed.value.heroId)) {
+    res.status(400).json({ error: "Unknown hero." });
+    return;
+  }
+  try {
+    const loaded = await ensureItemSample(parsed.value.heroId, parsed.value.role);
+    if (!loaded) {
+      res.json({
+        heroId: parsed.value.heroId,
+        sampleMatches: 0,
+        fetchedAt: null,
+        stale: false,
+        pending: true,
+        positionNote: positionNote(parsed.value.role),
+        skills: [],
+        standardBuild: null,
+        options: [],
+      });
+      return;
+    }
+    const { sample, skills, positionNote: note, fetchedAt, stale } = loaded;
+    const allies = parsed.value.allyHeroIds.filter((id) => id !== parsed.value.heroId);
+    const options = rankItems(sample, {
+      heroId: parsed.value.heroId,
+      enemies: parsed.value.enemyHeroIds,
+      allies,
+    }).slice(0, 6);
+    const build = coreBuild(sample, itemUpgrades());
+    res.json({
+      heroId: sample.heroId,
+      sampleMatches: sample.sampleMatches,
+      fetchedAt,
+      stale,
+      pending: false,
+      positionNote: note,
+      skills: skillRows(sample.heroId, skills),
+      standardBuild: build
+        ? {
+            matches: build.matches,
+            wins: build.wins,
+            items: build.items.map((item) => ({
+              itemId: item.itemId,
+              name: item.name,
+              label: item.label,
+            })),
+          }
+        : null,
+      options: options.map((option) => ({
+        itemId: option.item.itemId,
+        name: option.item.name,
+        label: option.item.label,
+        score: Math.round(option.score * 10) / 10,
+        evidence: option.evidence.map((row) => ({
+          heroId: row.heroId,
+          relation: row.relation,
+          withGames: row.withGames,
+          withoutGames: row.withoutGames,
+          withWinRate: Math.round(row.withWinRate),
+          withoutWinRate: Math.round(row.withoutWinRate),
+        })),
+      })),
+    });
+  } catch (e) {
+    console.error("[items]", e instanceof Error ? e.message : e);
+    res.json({
+      heroId: parsed.value.heroId,
+      sampleMatches: 0,
+      fetchedAt: null,
+      stale: false,
+      pending: true,
+      positionNote: positionNote(parsed.value.role),
+      skills: [],
+      standardBuild: null,
+      options: [],
+    });
+  }
 });
 
 // Returns a 2-3 sentence explanation of why a hero is good (or bad) in
@@ -334,6 +430,18 @@ httpServer.on("error", (e: NodeJS.ErrnoException) => {
   }
   process.exit(1);
 });
+
+setTimeout(() => {
+  void refreshStaleItemSamples(priorityBuilds())
+    .then((result) => {
+      console.log(
+        `[items] ranked sample: ${result.skipped} already saved, ${result.fetched} fetched, ${result.failed} failed`
+      );
+    })
+    .catch((e) => {
+      console.error("[items] ranked sample failed:", e instanceof Error ? e.message : e);
+    });
+}, 90_000);
 
 httpServer.listen(PORT, HOST, () => {
   const status = getDataStatus();

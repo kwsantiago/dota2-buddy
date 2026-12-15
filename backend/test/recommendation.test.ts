@@ -127,7 +127,7 @@ describe("counter scoring", () => {
     expect(recs.find((r) => r.heroId === OFF_A)!.breakdown.counterScore).toBeCloseTo(50, 0);
   });
 
-  it("shrinks a small sample toward the neutral score", () => {
+  it("ignores a matchup sample below the floor", () => {
     const small = recommend(
       {
         heroes,
@@ -150,9 +150,24 @@ describe("counter scoring", () => {
       3
     ).find((r) => r.heroId === OFF_A)!.breakdown.counterScore;
 
-    expect(small).toBeGreaterThan(50);
-    expect(small).toBeLessThan(60);
-    expect(large).toBeGreaterThan(small);
+    expect(small).toBe(50);
+    expect(large).toBeGreaterThan(50);
+  });
+
+  it("uses a known counter when the matchup sample is thin", () => {
+    const score = recommend(
+      {
+        heroes,
+        matchups: matchup({ [OFF_A]: { [ENEMY]: [14, 0.36] } }),
+        meta: flatMeta,
+        profile: null,
+        draft: draft({ yourRole: 3, enemyPicks: [ENEMY] }),
+        kit: { [OFF_A]: { [ENEMY]: 80 } },
+      },
+      3
+    ).find((r) => r.heroId === OFF_A)!.breakdown.counterScore;
+
+    expect(score).toBe(80);
   });
 
   it("weights a lane opponent above a hero you never lane against", () => {
@@ -189,21 +204,61 @@ describe("counter scoring", () => {
   });
 });
 
-describe("comfort scoring", () => {
-  it("scores an unrated hero below a rated one and uses level*20", () => {
+describe("lane, scale, and impact", () => {
+  it("ranks a hero who wins the lane above one who loses it when the rest is equal", () => {
     const recs = recommend(
+      {
+        heroes,
+        matchups: {},
+        meta: flatMeta,
+        profile: null,
+        draft: draft({ yourRole: 3 }),
+        shape: {
+          [OFF_A]: { lane: 30, scale: 50, impact: 50 },
+          [OFF_B]: { lane: 70, scale: 50, impact: 50 },
+        },
+      },
+      3
+    );
+    expect(recs.findIndex((r) => r.heroId === OFF_B)).toBeLessThan(
+      recs.findIndex((r) => r.heroId === OFF_A)
+    );
+    expect(recs.find((r) => r.heroId === OFF_A)!.breakdown.laneScore).toBe(30);
+    expect(recs.find((r) => r.heroId === OFF_B)!.breakdown.laneScore).toBe(70);
+  });
+});
+
+describe("hero pool filter", () => {
+  it("leaves comfort out of the order until the filter is on", () => {
+    const open = recommend(
       {
         heroes,
         matchups: {},
         meta: flatMeta,
         profile: profile({ [OFF_A]: 5, [OFF_B]: 1 }),
         draft: draft({ yourRole: 3 }),
+        shape: {
+          [OFF_A]: { lane: 30, scale: 50, impact: 50 },
+          [OFF_B]: { lane: 70, scale: 50, impact: 50 },
+        },
       },
       3
     );
-    expect(recs.find((r) => r.heroId === OFF_A)!.breakdown.comfortScore).toBe(100);
-    expect(recs.find((r) => r.heroId === OFF_B)!.breakdown.comfortScore).toBe(20);
-    expect(recs.find((r) => r.heroId === OFF_C)!.breakdown.comfortScore).toBe(40);
+    expect(open.findIndex((r) => r.heroId === OFF_B)).toBeLessThan(
+      open.findIndex((r) => r.heroId === OFF_A)
+    );
+
+    const pooled = recommend(
+      {
+        heroes,
+        matchups: {},
+        meta: flatMeta,
+        profile: profile({ [OFF_A]: 5, [OFF_B]: 1, [OFF_C]: 3 }),
+        draft: draft({ yourRole: 3, poolOnly: true }),
+      },
+      5
+    );
+    expect(pooled.map((r) => r.heroId).sort()).toEqual([OFF_A, OFF_C]);
   });
 });
 

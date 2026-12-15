@@ -22,5 +22,6 @@ backend/data/player_profile.json
 # instead of committing.
 backend/data/matchups.json
 backend/data/hero_stats.json
+backend/data/items/
 
 .claude

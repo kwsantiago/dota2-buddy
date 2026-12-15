@@ -32,13 +32,16 @@ export interface DraftState {
   yourRole: number;
   round: 1 | 2 | 3;
   yourSide: "radiant" | "dire";
+  poolOnly?: boolean;
 }
 
 export interface RecommendationBreakdown {
+  laneScore: number;
+  scaleScore: number;
+  impactScore: number;
   counterScore: number;
   synergyScore: number;
   metaScore: number;
-  comfortScore: number;
 }
 
 export interface Recommendation {

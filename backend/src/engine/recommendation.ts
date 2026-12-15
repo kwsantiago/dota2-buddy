@@ -1,3 +1,9 @@
+import {
+  KIT_COUNTERS,
+  MATCHUP_SAMPLE_FLOOR,
+  shapeFor,
+  type HeroShape,
+} from "../data/hero_shape.js";
 import { fitCounterModel, type CounterModel } from "./calibration.js";
 import type {
   DraftState,
@@ -9,11 +15,15 @@ import type {
 } from "../types.js";
 
 const WEIGHTS = {
-  counter: 0.40,
-  synergy: 0.25,
-  meta: 0.15,
-  comfort: 0.20,
+  lane: 0.22,
+  scale: 0.22,
+  impact: 0.22,
+  counter: 0.20,
+  synergy: 0.08,
+  meta: 0.06,
 } as const;
+
+const POOL_STARS = 3;
 
 // A lane matchup lasts ten minutes; the rest you only meet in fights.
 const LANE_OPPONENTS: Record<number, number[]> = {
@@ -31,6 +41,8 @@ interface Inputs {
   meta: HeroMetaTable;
   profile: PlayerProfile | null;
   draft: DraftState;
+  shape?: Record<number, HeroShape>;
+  kit?: Record<number, Record<number, number>>;
 }
 
 // reloadDynamicData swaps the tables wholesale rather than mutating them.
@@ -48,7 +60,7 @@ function counterModel(
 }
 
 export function recommend(inputs: Inputs, limit = 8): Recommendation[] {
-  const { heroes, matchups, meta, profile, draft } = inputs;
+  const { heroes, matchups, meta, profile, draft, shape, kit } = inputs;
   const heroById = new Map(heroes.map((h) => [h.id, h]));
   const model = counterModel(matchups, meta);
 
@@ -60,7 +72,12 @@ export function recommend(inputs: Inputs, limit = 8): Recommendation[] {
 
   const available = heroes.filter((h) => !used.has(h.id));
   const rolePool = available.filter((h) => h.positions.includes(draft.yourRole));
-  const pool = rolePool.length > 0 ? rolePool : available;
+  let pool = rolePool.length > 0 ? rolePool : available;
+  if (draft.poolOnly) {
+    pool = pool.filter(
+      (hero) => (profile?.heroComfort?.[hero.id]?.comfortLevel ?? 0) >= POOL_STARS
+    );
+  }
 
   const enemies = draft.enemyPicks
     .map((id) => heroById.get(id))
@@ -79,7 +96,8 @@ export function recommend(inputs: Inputs, limit = 8): Recommendation[] {
       draft.yourRole,
       matchups,
       meta,
-      model
+      model,
+      kit ?? KIT_COUNTERS
     );
     const synergyScore = scoreSynergy(
       hero,
@@ -88,22 +106,26 @@ export function recommend(inputs: Inputs, limit = 8): Recommendation[] {
       draft.yourRole
     );
     const metaScore = scoreMeta(hero.id, meta);
-    const comfortScore = scoreComfort(hero.id, profile);
+    const picked = shapeFor(hero.id, shape);
 
     const total =
+      picked.lane * WEIGHTS.lane +
+      picked.scale * WEIGHTS.scale +
+      picked.impact * WEIGHTS.impact +
       counterScore * WEIGHTS.counter +
       synergyScore * WEIGHTS.synergy +
-      metaScore * WEIGHTS.meta +
-      comfortScore * WEIGHTS.comfort;
+      metaScore * WEIGHTS.meta;
 
     recs.push({
       heroId: hero.id,
       totalScore: round1(total),
       breakdown: {
+        laneScore: picked.lane,
+        scaleScore: picked.scale,
+        impactScore: picked.impact,
         counterScore: round1(counterScore),
         synergyScore: round1(synergyScore),
         metaScore: round1(metaScore),
-        comfortScore: round1(comfortScore),
       },
       suggestedPosition: pickBestPositionForRole(hero, draft.yourRole),
     });
@@ -125,7 +147,8 @@ function scoreCounter(
   yourRole: number,
   matchups: MatchupTable,
   meta: HeroMetaTable,
-  model: CounterModel
+  model: CounterModel,
+  kit: Record<number, Record<number, number>>
 ): number {
   if (enemies.length === 0) return 50;
 
@@ -139,16 +162,25 @@ function scoreCounter(
 
   for (const enemy of enemies) {
     const m = row[enemy.id];
-    const other = meta[enemy.id];
-    if (!m || !other || m.gamesPlayed <= 0) continue;
-
-    const expected = 0.5 + model.beta * (own.winRate - other.winRate);
-    const residual = m.winRate - expected;
-    const confidence = m.gamesPlayed / (m.gamesPlayed + model.prior);
+    const known = kit[hero.id]?.[enemy.id];
+    const trusted = m && m.gamesPlayed >= MATCHUP_SAMPLE_FLOOR;
     const lanes = enemy.positions.some((p) => laneOpponents.includes(p));
-
     const weight = lanes ? LANE_WEIGHT : 1;
-    weighted += residual * confidence * weight;
+
+    if (trusted) {
+      const other = meta[enemy.id];
+      if (!other || m.gamesPlayed <= 0) continue;
+      const expected = 0.5 + model.beta * (own.winRate - other.winRate);
+      const residual = m.winRate - expected;
+      const confidence = m.gamesPlayed / (m.gamesPlayed + model.prior);
+      weighted += residual * confidence * weight;
+      totalWeight += weight;
+      continue;
+    }
+
+    if (known == null) continue;
+    // Same units as the returned score, so a kit value of 80 is a real counter.
+    weighted += ((known - 50) / (100 * model.scale)) * weight;
     totalWeight += weight;
   }
 
@@ -204,12 +236,6 @@ function scoreMeta(heroId: number, meta: HeroMetaTable): number {
   const m = meta[heroId];
   if (!m) return 50;
   return clamp(((m.winRate - 0.5) * 5 + 0.5) * 100);
-}
-
-function scoreComfort(heroId: number, profile: PlayerProfile | null): number {
-  const c = profile?.heroComfort?.[heroId];
-  if (!c) return 40;
-  return c.comfortLevel * 20;
 }
 
 function clamp(v: number): number {

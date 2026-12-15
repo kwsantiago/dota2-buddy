@@ -8,6 +8,7 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "fetch-data": "tsx src/scripts/fetch-data.ts",
+    "fetch-items": "tsx src/scripts/fetch-items.ts",
     "test": "vitest run",
     "test:watch": "vitest"
   },

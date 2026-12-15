@@ -36,6 +36,10 @@ export function parseDraftState(input: unknown): Validated<DraftState> {
     return fail('yourSide must be "radiant" or "dire"');
   }
 
+  if (input.poolOnly != null && typeof input.poolOnly !== "boolean") {
+    return fail("poolOnly must be true or false");
+  }
+
   return {
     ok: true,
     value: {
@@ -45,6 +49,7 @@ export function parseDraftState(input: unknown): Validated<DraftState> {
       yourRole,
       round: round as 1 | 2 | 3,
       yourSide,
+      poolOnly: input.poolOnly === true,
     },
   };
 }
@@ -90,6 +95,38 @@ export interface ExplainRequest {
   allyHeroIds: number[];
   enemyHeroIds: number[];
   yourRole: number;
+}
+
+export interface ItemRequest {
+  heroId: number;
+  allyHeroIds: number[];
+  enemyHeroIds: number[];
+  role: number;
+}
+
+export function parseItemRequest(input: unknown): Validated<ItemRequest> {
+  if (!isObject(input)) return fail("expected an object");
+  if (!isHeroId(input.heroId)) return fail("heroId must be a positive integer");
+
+  const allyHeroIds = parseHeroIds(input.allyHeroIds, MAX_TEAM);
+  if (!allyHeroIds.ok) return fail(`allyHeroIds: ${allyHeroIds.error}`);
+  const enemyHeroIds = parseHeroIds(input.enemyHeroIds, MAX_TEAM);
+  if (!enemyHeroIds.ok) return fail(`enemyHeroIds: ${enemyHeroIds.error}`);
+
+  const role = input.role;
+  if (!isInt(role) || role < 1 || role > 5) {
+    return fail("role must be an integer from 1 to 5");
+  }
+
+  return {
+    ok: true,
+    value: {
+      heroId: input.heroId,
+      allyHeroIds: allyHeroIds.value,
+      enemyHeroIds: enemyHeroIds.value,
+      role,
+    },
+  };
 }
 
 export function parseExplainRequest(input: unknown): Validated<ExplainRequest> {

@@ -2,13 +2,14 @@ import { useState } from "react";
 import type { DraftStore } from "../hooks/useDraftStore";
 import type { Hero, Recommendation } from "../types";
 import { HeroPortrait } from "./HeroPortrait";
+import { HeroItems } from "./ItemBuild";
 
 interface Props {
   store: DraftStore;
 }
 
 export function Recommendations({ store }: Props) {
-  const { recommendations, heroById, profile, draft } = store;
+  const { recommendations, heroById, draft } = store;
 
   return (
     <div className="panel flex flex-col h-full">
@@ -19,12 +20,14 @@ export function Recommendations({ store }: Props) {
         <RolePicker store={store} />
       </div>
 
-      <ScoreLegend />
+      <ScoreLegend store={store} />
 
       <div className="p-3 flex-1 overflow-y-auto space-y-2">
         {recommendations.length === 0 ? (
           <div className="text-center text-muted text-sm py-12">
-            Add picks below to see recommendations
+            {draft.poolOnly
+              ? "No heroes in this role have 3 stars or more."
+              : "Add picks below to see recommendations"}
           </div>
         ) : (
           recommendations.map((rec, idx) => (
@@ -33,7 +36,6 @@ export function Recommendations({ store }: Props) {
               rec={rec}
               rank={idx + 1}
               heroById={heroById}
-              comfort={profile?.heroComfort[rec.heroId]?.comfortLevel}
               draftAllies={draft.allyPicks}
               draftEnemies={draft.enemyPicks}
               yourRole={draft.yourRole}
@@ -45,10 +47,20 @@ export function Recommendations({ store }: Props) {
   );
 }
 
-function ScoreLegend() {
+function ScoreLegend({ store }: { store: DraftStore }) {
+  const on = store.draft.poolOnly === true;
   return (
     <div className="px-4 py-2 border-b border-white/5 text-[10px] text-muted flex items-center gap-3 flex-wrap">
       <span className="text-slate-400">0-100 scores, not win rates</span>
+      <span title="Wins the lane in this role. 50 is ordinary.">
+        <b className="text-slate-400">lane</b> · lane
+      </span>
+      <span title="Still a threat after 30 minutes. 50 is ordinary.">
+        <b className="text-slate-400">scale</b> · scaling
+      </span>
+      <span title="Can kill or take a tower when the team is behind. 50 is ordinary.">
+        <b className="text-slate-400">impact</b> · impact
+      </span>
       <span title="Matchup edge against the enemy picks, beyond what this hero's overall strength already implies. 50 is neutral.">
         <b className="text-slate-400">counter</b> · edge vs enemy picks
       </span>
@@ -58,9 +70,18 @@ function ScoreLegend() {
       <span title="This hero's overall win rate at your bracket, rescaled.">
         <b className="text-slate-400">meta</b> · bracket strength
       </span>
-      <span title="Your star rating for this hero, rescaled.">
-        <b className="text-slate-400">comfort</b> · your hero pool
-      </span>
+      <button
+        type="button"
+        onClick={() => store.setPool(!on)}
+        title="Only heroes you marked at 3 stars or more. Off, the list ignores your hero pool."
+        className={`rounded border px-1.5 py-0.5 ${
+          on
+            ? "border-accent/50 bg-accent/20 text-accent"
+            : "border-white/10 text-muted hover:text-slate-200"
+        }`}
+      >
+        <b>pool</b> · your heroes
+      </button>
     </div>
   );
 }
@@ -77,7 +98,6 @@ function RecRow({
   rec,
   rank,
   heroById,
-  comfort,
   draftAllies,
   draftEnemies,
   yourRole,
@@ -85,7 +105,6 @@ function RecRow({
   rec: Recommendation;
   rank: number;
   heroById: Map<number, Hero>;
-  comfort: number | undefined;
   draftAllies: number[];
   draftEnemies: number[];
   yourRole: number;
@@ -147,11 +166,12 @@ function RecRow({
             </div>
           </div>
           <div className="flex items-center gap-3 text-[11px] text-muted mt-0.5 flex-wrap">
+            <Stat label="lane" value={rec.breakdown.laneScore} />
+            <Stat label="scale" value={rec.breakdown.scaleScore} />
+            <Stat label="impact" value={rec.breakdown.impactScore} />
             <Stat label="counter" value={rec.breakdown.counterScore} />
             <Stat label="synergy" value={rec.breakdown.synergyScore} />
             <Stat label="meta" value={rec.breakdown.metaScore} />
-            <Stat label="comfort" value={rec.breakdown.comfortScore} />
-            <ComfortStars value={comfort} />
             <button
               onClick={fetchExplanation}
               disabled={current?.status === "loading"}
@@ -177,6 +197,13 @@ function RecRow({
           Couldn't get an explanation — try again.
         </div>
       )}
+      <HeroItems
+        heroId={hero.id}
+        role={yourRole}
+        allies={draftAllies}
+        enemies={draftEnemies}
+        heroById={heroById}
+      />
     </div>
   );
 }
@@ -192,16 +219,6 @@ function Stat({ label, value }: { label: string; value: number }) {
     <span className="tabular-nums">
       <span className="text-muted">{label}</span>{" "}
       <span className={color}>{value.toFixed(0)}</span>
-    </span>
-  );
-}
-
-function ComfortStars({ value }: { value?: number }) {
-  if (!value) return <span className="text-muted/50">·····</span>;
-  return (
-    <span className="text-accent" title={`Comfort: ${value}/5 stars`}>
-      {"★".repeat(value)}
-      <span className="text-muted/50">{"★".repeat(5 - value)}</span>
     </span>
   );
 }
