@@ -595,6 +595,7 @@ export async function ensureItemSample(heroId: number, role: number) {
 
 const FIRST_BUILDS: Array<[number, number]> = [
   [102, 3],
+  [43, 3],
   [42, 3],
   [42, 1],
   [104, 3],

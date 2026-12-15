@@ -9,22 +9,38 @@ export interface HeroShape {
 export const NEUTRAL_SHAPE: HeroShape = { lane: 50, scale: 50, impact: 50 };
 
 export const HERO_SHAPE: Record<number, HeroShape> = {
-  16: { lane: 70, scale: 30, impact: 70 }, // Sand King
+  2: { lane: 70, scale: 50, impact: 70 }, // Axe
+  4: { lane: 60, scale: 50, impact: 60 }, // Bloodseeker
+  14: { lane: 50, scale: 40, impact: 60 }, // Pudge
+  16: { lane: 70, scale: 50, impact: 70 }, // Sand King
   27: { lane: 60, scale: 40, impact: 70 }, // Shadow Shaman
   32: { lane: 70, scale: 70, impact: 70 }, // Riki
   35: { lane: 70, scale: 70, impact: 60 }, // Sniper
-  42: { lane: 40, scale: 70, impact: 70 }, // Wraith King
+  38: { lane: 70, scale: 60, impact: 70 }, // Beastmaster
+  42: { lane: 60, scale: 70, impact: 70 }, // Wraith King
+  43: { lane: 70, scale: 70, impact: 70 }, // Death Prophet
   50: { lane: 50, scale: 30, impact: 30 }, // Dazzle
-  55: { lane: 70, scale: 30, impact: 70 }, // Dark Seer
-  57: { lane: 70, scale: 30, impact: 30 }, // Omniknight
-  60: { lane: 70, scale: 30, impact: 60 }, // Night Stalker
+  51: { lane: 70, scale: 40, impact: 70 }, // Clockwerk
+  53: { lane: 60, scale: 70, impact: 70 }, // Nature's Prophet
+  55: { lane: 70, scale: 40, impact: 70 }, // Dark Seer
+  57: { lane: 70, scale: 40, impact: 50 }, // Omniknight
+  60: { lane: 70, scale: 40, impact: 60 }, // Night Stalker
+  65: { lane: 60, scale: 40, impact: 70 }, // Batrider
   67: { lane: 30, scale: 70, impact: 70 }, // Spectre
   68: { lane: 60, scale: 30, impact: 60 }, // Ancient Apparition
+  70: { lane: 70, scale: 50, impact: 70 }, // Ursa
   75: { lane: 50, scale: 60, impact: 70 }, // Silencer
+  77: { lane: 70, scale: 60, impact: 70 }, // Lycan
+  81: { lane: 70, scale: 70, impact: 60 }, // Chaos Knight
+  84: { lane: 70, scale: 50, impact: 60 }, // Ogre Magi
   88: { lane: 60, scale: 30, impact: 70 }, // Nyx Assassin
   95: { lane: 70, scale: 70, impact: 70 }, // Troll Warlord
-  102: { lane: 70, scale: 50, impact: 70 }, // Abaddon
+  97: { lane: 60, scale: 60, impact: 70 }, // Magnus
+  99: { lane: 70, scale: 50, impact: 50 }, // Bristleback
+  102: { lane: 70, scale: 70, impact: 70 }, // Abaddon
+  103: { lane: 60, scale: 50, impact: 70 }, // Elder Titan
   104: { lane: 70, scale: 70, impact: 70 }, // Legion Commander
+  110: { lane: 70, scale: 40, impact: 70 }, // Phoenix
   114: { lane: 70, scale: 70, impact: 70 }, // Monkey King
 };
 

@@ -100,6 +100,7 @@ describe("counter scoring", () => {
         meta: flatMeta,
         profile: null,
         draft: draft({ yourRole: 3, enemyPicks: [ENEMY] }),
+        shape: {},
       },
       3
     );

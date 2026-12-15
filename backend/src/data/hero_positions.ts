@@ -20,7 +20,7 @@ export const HERO_POSITIONS: Record<number, number[]> = {
   11: [2],             // Shadow Fiend
   12: [1],             // Phantom Lancer
   13: [2],             // Puck
-  14: [4],             // Pudge
+  14: [3, 4],          // Pudge
   15: [2, 3],          // Razor
   16: [3, 4],          // Sand King
   17: [2],             // Storm Spirit
@@ -75,7 +75,7 @@ export const HERO_POSITIONS: Record<number, number[]> = {
   67: [1],             // Spectre
   68: [5],             // Ancient Apparition
   69: [3],             // Doom
-  70: [1],             // Ursa
+  70: [1, 3],          // Ursa
   71: [4],             // Spirit Breaker
   72: [1, 4],          // Gyrocopter
   73: [1],             // Alchemist
@@ -89,7 +89,7 @@ export const HERO_POSITIONS: Record<number, number[]> = {
   81: [1, 3],          // Chaos Knight
   82: [2],             // Meepo
   83: [5],             // Treant Protector
-  84: [5],             // Ogre Magi
+  84: [3, 5],          // Ogre Magi
   85: [3, 5],          // Undying
   86: [4, 5],          // Rubick
   87: [5],             // Disruptor
@@ -108,14 +108,14 @@ export const HERO_POSITIONS: Record<number, number[]> = {
   100: [4],            // Tusk
   101: [5],            // Skywrath Mage
   102: [3, 5],         // Abaddon
-  103: [4, 5],         // Elder Titan
+  103: [3, 4, 5],      // Elder Titan
   104: [3],            // Legion Commander
   105: [5],            // Techies
   106: [2],            // Ember Spirit
   107: [4],            // Earth Spirit
   108: [3],            // Underlord
   109: [1],            // Terrorblade
-  110: [4, 5],         // Phoenix
+  110: [3, 4, 5],      // Phoenix
   111: [5],            // Oracle
   112: [5],            // Winter Wyvern
   113: [1, 2],         // Arc Warden
