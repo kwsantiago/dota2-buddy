@@ -12,6 +12,7 @@ export interface BanSuggestion {
     yourComfort: number;
     yourGames: number;
   }>;
+  reason?: string;
 }
 
 interface Inputs {
@@ -31,6 +32,34 @@ const ASSUMED_GAMES = 25;
 // Banning a hero nobody picks wastes it, but a rare counter should still rank.
 const MIN_PICK_FACTOR = 0.5;
 const MAX_PICK_FACTOR = 1.5;
+
+const QUEUE_BANS: Array<{ heroId: number; reason: string }> = [
+  { heroId: 35, reason: "1 win and 10 losses in the last 40 games." },
+  { heroId: 119, reason: "0 wins and 4 losses." },
+  { heroId: 30, reason: "1 win and 4 losses." },
+  {
+    heroId: 1,
+    reason: "Burns the mana a first-pick Wraith King needs to reincarnate.",
+  },
+];
+
+export function queueBans(heroes: Hero[]): BanSuggestion[] {
+  const heroById = new Map(heroes.map((h) => [h.id, h]));
+  const out: BanSuggestion[] = [];
+  for (const ban of QUEUE_BANS) {
+    const hero = heroById.get(ban.heroId);
+    if (!hero) continue;
+    out.push({
+      heroId: hero.id,
+      heroName: hero.localizedName,
+      iconUrl: hero.iconUrl,
+      banScore: 0,
+      worstMatchups: [],
+      reason: ban.reason,
+    });
+  }
+  return out;
+}
 
 // Ranks heroes by how badly they beat the user's comfort pool.
 export function suggestBans(inputs: Inputs, limit = 4): BanSuggestion[] {

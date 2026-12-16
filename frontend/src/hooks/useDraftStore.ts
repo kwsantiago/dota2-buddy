@@ -4,6 +4,7 @@ import type {
   Hero,
   PlayerProfile,
   Recommendation,
+  ScoreFactors,
   SlotKind,
 } from "../types";
 
@@ -37,6 +38,7 @@ type Action =
   | { type: "remove-hero"; heroId: number }
   | { type: "set-role"; role: number }
   | { type: "set-pool"; poolOnly: boolean }
+  | { type: "set-factor"; key: keyof ScoreFactors; on: boolean }
   | { type: "set-round"; round: 1 | 2 | 3 }
   | { type: "set-side"; side: "radiant" | "dire" }
   | { type: "reset" };
@@ -50,6 +52,15 @@ const SLOT_LIMITS: Record<SlotKind, number> = {
 const RECONNECT_BASE_MS = 500;
 const RECONNECT_MAX_MS = 5000;
 
+const INITIAL_FACTORS: ScoreFactors = {
+  lane: true,
+  scale: true,
+  impact: true,
+  counter: true,
+  synergy: true,
+  meta: false,
+};
+
 const INITIAL_DRAFT: DraftState = {
   allyPicks: [],
   enemyPicks: [],
@@ -58,6 +69,7 @@ const INITIAL_DRAFT: DraftState = {
   round: 1,
   yourSide: "radiant",
   poolOnly: false,
+  factors: INITIAL_FACTORS,
 };
 
 const INITIAL_STATE: AppState = {
@@ -149,6 +161,17 @@ function reducer(state: AppState, action: Action): AppState {
       return { ...state, draft: { ...state.draft, yourRole: action.role } };
     case "set-pool":
       return { ...state, draft: { ...state.draft, poolOnly: action.poolOnly } };
+    case "set-factor":
+      return {
+        ...state,
+        draft: {
+          ...state.draft,
+          factors: {
+            ...(state.draft.factors ?? INITIAL_FACTORS),
+            [action.key]: action.on,
+          },
+        },
+      };
     case "set-round":
       return { ...state, draft: { ...state.draft, round: action.round } };
     case "set-side":
@@ -160,6 +183,7 @@ function reducer(state: AppState, action: Action): AppState {
           ...INITIAL_DRAFT,
           yourRole: state.draft.yourRole,
           poolOnly: state.draft.poolOnly,
+          factors: state.draft.factors,
         },
         recommendations: [],
       };
@@ -274,6 +298,10 @@ export function useDraftStore() {
     (poolOnly: boolean) => dispatch({ type: "set-pool", poolOnly }),
     []
   );
+  const setFactor = useCallback(
+    (key: keyof ScoreFactors, on: boolean) => dispatch({ type: "set-factor", key, on }),
+    []
+  );
   const setRound = useCallback(
     (round: 1 | 2 | 3) => dispatch({ type: "set-round", round }),
     []
@@ -319,6 +347,7 @@ export function useDraftStore() {
     removeHero,
     setRole,
     setPool,
+    setFactor,
     setRound,
     setSide,
     reset,

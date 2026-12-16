@@ -12,17 +12,18 @@ import {
   reloadDynamicData,
 } from "./data/loader.js";
 import { recommend } from "./engine/recommendation.js";
-import { coreBuild, rankItems } from "./engine/items.js";
+import { draftBuild, rankItems } from "./engine/items.js";
+import { draftAddition } from "./data/draft_pool.js";
 import {
-  ensureItemSample,
+  dailyBuilds,
   itemUpgrades,
+  loadItemSample,
   positionNote,
-  priorityBuilds,
   refreshStaleItemSamples,
   skillRows,
 } from "./data/item_sample.js";
 import { explainPick } from "./engine/reasoning.js";
-import { suggestBans } from "./engine/bans.js";
+import { queueBans } from "./engine/bans.js";
 import { getProfile, saveProfile, mergeImport } from "./profile/manager.js";
 import { extractFromScreenshot } from "./profile/screenshot.js";
 import { detectMode, detectCliBinary } from "./lib/claude.js";
@@ -104,13 +105,7 @@ app.post("/api/reload", (_req, res) => {
 });
 
 app.get("/api/bans", (_req, res) => {
-  const suggestions = suggestBans({
-    heroes: getHeroes(),
-    matchups: getMatchups(),
-    meta: getHeroMeta(),
-    profile: getProfile(),
-  });
-  res.json({ suggestions });
+  res.json({ suggestions: queueBans(getHeroes()) });
 });
 
 // Step 1 of the import flow: extract heroes from a screenshot. Does NOT
@@ -157,7 +152,7 @@ app.post("/api/items", async (req, res) => {
     return;
   }
   try {
-    const loaded = await ensureItemSample(parsed.value.heroId, parsed.value.role);
+    const loaded = loadItemSample(parsed.value.heroId, parsed.value.role);
     if (!loaded) {
       res.json({
         heroId: parsed.value.heroId,
@@ -174,12 +169,25 @@ app.post("/api/items", async (req, res) => {
     }
     const { sample, skills, positionNote: note, fetchedAt, stale } = loaded;
     const allies = parsed.value.allyHeroIds.filter((id) => id !== parsed.value.heroId);
+    const added = draftAddition(parsed.value.role, parsed.value.enemyHeroIds);
     const options = rankItems(sample, {
       heroId: parsed.value.heroId,
       enemies: parsed.value.enemyHeroIds,
       allies,
     }).slice(0, 6);
-    const build = coreBuild(sample, itemUpgrades());
+    if (added && !options.some((option) => option.item.itemId === added.item.itemId)) {
+      options.unshift(added);
+    }
+    const build = draftBuild(
+      sample,
+      itemUpgrades(),
+      {
+        heroId: parsed.value.heroId,
+        enemies: parsed.value.enemyHeroIds,
+        allies,
+      },
+      added?.item
+    );
     res.json({
       heroId: sample.heroId,
       sampleMatches: sample.sampleMatches,
@@ -431,8 +439,15 @@ httpServer.on("error", (e: NodeJS.ErrnoException) => {
   process.exit(1);
 });
 
-setTimeout(() => {
-  void refreshStaleItemSamples(priorityBuilds())
+let itemRefreshRunning = false;
+
+app.post("/api/items/refresh", (_req, res) => {
+  if (itemRefreshRunning) {
+    res.json({ started: false });
+    return;
+  }
+  itemRefreshRunning = true;
+  void refreshStaleItemSamples(dailyBuilds())
     .then((result) => {
       console.log(
         `[items] ranked sample: ${result.skipped} already saved, ${result.fetched} fetched, ${result.failed} failed`
@@ -440,8 +455,12 @@ setTimeout(() => {
     })
     .catch((e) => {
       console.error("[items] ranked sample failed:", e instanceof Error ? e.message : e);
+    })
+    .finally(() => {
+      itemRefreshRunning = false;
     });
-}, 90_000);
+  res.json({ started: true });
+});
 
 httpServer.listen(PORT, HOST, () => {
   const status = getDataStatus();

@@ -206,6 +206,27 @@ describe("counter scoring", () => {
 });
 
 describe("lane, scale, and impact", () => {
+  it("lets a hero with no note outrank a noted hero who loses the matchup", () => {
+    const recs = recommend(
+      {
+        heroes,
+        matchups: matchup({
+          [OFF_A]: { [ENEMY]: [5000, 0.62] },
+          [OFF_B]: { [ENEMY]: [5000, 0.38] },
+        }),
+        meta: flatMeta,
+        profile: null,
+        draft: draft({ yourRole: 3, enemyPicks: [ENEMY] }),
+        shape: { [OFF_B]: { lane: 70, scale: 70, impact: 70 } },
+      },
+      3
+    );
+    expect(recs.find((r) => r.heroId === OFF_A)!.breakdown.laneScore).toBeNull();
+    expect(recs.findIndex((r) => r.heroId === OFF_A)).toBeLessThan(
+      recs.findIndex((r) => r.heroId === OFF_B)
+    );
+  });
+
   it("ranks a hero who wins the lane above one who loses it when the rest is equal", () => {
     const recs = recommend(
       {
@@ -284,6 +305,7 @@ describe("output invariants", () => {
   it("keeps every score finite and within 0..100", () => {
     for (const r of recs) {
       for (const v of [r.totalScore, ...Object.values(r.breakdown)]) {
+        if (v == null) continue;
         expect(Number.isFinite(v)).toBe(true);
         expect(v).toBeGreaterThanOrEqual(0);
         expect(v).toBeLessThanOrEqual(100);

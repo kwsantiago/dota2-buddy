@@ -38,6 +38,8 @@ export interface ItemSample {
   standardBuilds: StandardBuild[];
   items: SampleItem[];
   pairs: SamplePair[];
+  // Purchase counts have no win rate, so the build is the most bought items.
+  countsOnly?: boolean;
 }
 
 export interface ItemContext {
@@ -169,13 +171,15 @@ export function coreBuild(
     item.withGames > best.withGames ? item : best
   );
   const baselineWr = baseline.withWins / baseline.withGames;
-  const floor = Math.max(CORE_MIN_GAMES, Math.floor(sample.sampleMatches * CORE_SHARE));
+  const floor = sample.countsOnly
+    ? 1
+    : Math.max(CORE_MIN_GAMES, Math.floor(sample.sampleMatches * CORE_SHARE));
   const ranked = sample.items
     .filter((item) => item.withGames >= floor)
     .sort((a, b) => b.withGames - a.withGames);
 
   const kept = ranked.filter((item, index) => {
-    if (isBoots(item.name)) return true;
+    if (sample.countsOnly || isBoots(item.name)) return true;
     const wr = item.withWins / item.withGames;
     if (wr < baselineWr - WORSE_THAN_HERO) return false;
     if (index < 3) return true;
@@ -210,4 +214,106 @@ export function coreBuild(
 
   if (items.length === 0) return null;
   return { matches: sample.sampleMatches, wins: baseline.withWins, items };
+}
+
+const DRAFT_MIN_SIDE = 30;
+const DRAFT_MIN_EDGE = 0.08;
+const DRAFT_MIN_AGAINST = 0.15;
+
+export function balancedSample(largestSource: number, withGames: number): boolean {
+  return withGames > 0 && largestSource * 2 <= withGames;
+}
+
+export function itemEdge(row: ItemCounts): number | null {
+  const without = row.games - row.withGames;
+  if (row.withGames < DRAFT_MIN_SIDE || without < DRAFT_MIN_SIDE) return null;
+  return row.withWins / row.withGames - (row.wins - row.withWins) / without;
+}
+
+export interface DraftRow {
+  item: SampleItem;
+  enemyId: number;
+  vs: ItemCounts;
+  overall: ItemCounts;
+}
+
+// The item that wins more against this enemy than it usually does.
+// Boots stay in the core build. A component is skipped when its upgrade clears the same bar.
+export function bestDraftItem(
+  rows: DraftRow[],
+  upgrades: Map<number, number[]>
+): (DraftRow & { edge: number }) | null {
+  const qualifying = rows.flatMap((row) => {
+    if (isBoots(row.item.name)) return [];
+    const against = itemEdge(row.vs);
+    const usual = itemEdge(row.overall);
+    if (against == null || usual == null || against < DRAFT_MIN_AGAINST) return [];
+    const edge = against - usual;
+    if (edge < DRAFT_MIN_EDGE) return [];
+    return [{ ...row, edge, against }];
+  });
+  const ids = new Set(qualifying.map((row) => row.item.itemId));
+  const open = qualifying.filter((row) => {
+    const parents = upgrades.get(row.item.itemId) ?? [];
+    return !parents.some((id) => ids.has(id));
+  });
+  open.sort((a, b) => b.against - a.against || b.vs.withGames - a.vs.withGames);
+  return open[0] ?? null;
+}
+
+function cardOf(item: SampleItem): StandardBuild["items"][number] {
+  return { itemId: item.itemId, name: item.name, label: item.label, cost: item.cost };
+}
+
+export function draftBuild(
+  sample: ItemSample,
+  upgrades: Map<number, number[]>,
+  context: ItemContext,
+  extra?: SampleItem | null
+): StandardBuild | null {
+  const base = coreBuild(sample, upgrades);
+  if (!base || context.enemies.length === 0) return base;
+
+  const gamesOf = new Map(sample.items.map((item) => [item.itemId, item.withGames]));
+  const cards = new Map(base.items.map((item) => [item.itemId, item]));
+  const measured = new Set<number>();
+  const forced = new Set<number>();
+
+  for (const option of rankItems(sample, context)) {
+    cards.set(option.item.itemId, cardOf(option.item));
+    measured.add(option.item.itemId);
+  }
+
+  if (extra && !cards.has(extra.itemId)) {
+    cards.set(extra.itemId, cardOf(extra));
+    forced.add(extra.itemId);
+  }
+
+  const protectedIds = new Set(
+    [...base.items]
+      .sort((a, b) => (gamesOf.get(b.itemId) ?? 0) - (gamesOf.get(a.itemId) ?? 0))
+      .slice(0, 3)
+      .map((item) => item.itemId)
+  );
+  for (const item of cards.values()) {
+    if (isBoots(item.name)) protectedIds.add(item.itemId);
+  }
+
+  let items = [...cards.values()];
+  const rank = (item: StandardBuild["items"][number]) => {
+    if (protectedIds.has(item.itemId) || forced.has(item.itemId)) return 0;
+    if (measured.has(item.itemId)) return 1;
+    return 2;
+  };
+  while (items.length > 5) {
+    const worst = [...items].sort(
+      (a, b) => rank(b) - rank(a) || (gamesOf.get(a.itemId) ?? 0) - (gamesOf.get(b.itemId) ?? 0)
+    )[0];
+    if (!worst || rank(worst) === 0) break;
+    items = items.filter((item) => item.itemId !== worst.itemId);
+  }
+
+  const order = new Map(base.items.map((item, index) => [item.itemId, index]));
+  items.sort((a, b) => (order.get(a.itemId) ?? 100) - (order.get(b.itemId) ?? 100));
+  return { ...base, items };
 }

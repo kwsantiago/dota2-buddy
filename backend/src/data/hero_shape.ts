@@ -61,3 +61,10 @@ export function shapeFor(
 ): HeroShape {
   return table[heroId] ?? NEUTRAL_SHAPE;
 }
+
+export function hasShape(
+  heroId: number,
+  table: Record<number, HeroShape> = HERO_SHAPE
+): boolean {
+  return Object.prototype.hasOwnProperty.call(table, heroId);
+}

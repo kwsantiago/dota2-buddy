@@ -51,7 +51,7 @@ export default function App() {
             <button
               onClick={() => setBansOpen(true)}
               className="btn-ghost text-xs"
-              title="Pre-queue ban suggestions based on your hero pool"
+              title="Bans to set before you queue"
             >
               Bans
             </button>

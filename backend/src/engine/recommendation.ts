@@ -1,17 +1,20 @@
 import {
   KIT_COUNTERS,
   MATCHUP_SAMPLE_FLOOR,
+  hasShape,
   shapeFor,
   type HeroShape,
 } from "../data/hero_shape.js";
 import { fitCounterModel, type CounterModel } from "./calibration.js";
-import type {
-  DraftState,
-  Hero,
-  HeroMetaTable,
-  MatchupTable,
-  PlayerProfile,
-  Recommendation,
+import {
+  DEFAULT_FACTORS,
+  type DraftState,
+  type Hero,
+  type HeroMetaTable,
+  type MatchupTable,
+  type PlayerProfile,
+  type Recommendation,
+  type ScoreFactors,
 } from "../types.js";
 
 const WEIGHTS = {
@@ -106,23 +109,30 @@ export function recommend(inputs: Inputs, limit = 8): Recommendation[] {
       draft.yourRole
     );
     const metaScore = scoreMeta(hero.id, meta);
+    const noted = hasShape(hero.id, shape);
     const picked = shapeFor(hero.id, shape);
+    const factors = resolveFactors(draft.factors);
 
+    const parts: Array<[number, number]> = [];
+    if (factors.lane && noted) parts.push([picked.lane, WEIGHTS.lane]);
+    if (factors.scale && noted) parts.push([picked.scale, WEIGHTS.scale]);
+    if (factors.impact && noted) parts.push([picked.impact, WEIGHTS.impact]);
+    if (factors.counter) parts.push([counterScore, WEIGHTS.counter]);
+    if (factors.synergy) parts.push([synergyScore, WEIGHTS.synergy]);
+    if (factors.meta) parts.push([metaScore, WEIGHTS.meta]);
+    const weight = parts.reduce((sum, part) => sum + part[1], 0);
     const total =
-      picked.lane * WEIGHTS.lane +
-      picked.scale * WEIGHTS.scale +
-      picked.impact * WEIGHTS.impact +
-      counterScore * WEIGHTS.counter +
-      synergyScore * WEIGHTS.synergy +
-      metaScore * WEIGHTS.meta;
+      weight === 0
+        ? 50
+        : parts.reduce((sum, part) => sum + part[0] * part[1], 0) / weight;
 
     recs.push({
       heroId: hero.id,
       totalScore: round1(total),
       breakdown: {
-        laneScore: picked.lane,
-        scaleScore: picked.scale,
-        impactScore: picked.impact,
+        laneScore: noted ? picked.lane : null,
+        scaleScore: noted ? picked.scale : null,
+        impactScore: noted ? picked.impact : null,
         counterScore: round1(counterScore),
         synergyScore: round1(synergyScore),
         metaScore: round1(metaScore),
@@ -133,6 +143,10 @@ export function recommend(inputs: Inputs, limit = 8): Recommendation[] {
 
   recs.sort((a, b) => b.totalScore - a.totalScore);
   return recs.slice(0, limit);
+}
+
+function resolveFactors(factors: ScoreFactors | undefined): ScoreFactors {
+  return { ...DEFAULT_FACTORS, ...factors };
 }
 
 function pickBestPositionForRole(hero: Hero, role: number): number {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { suggestBans } from "../src/engine/bans.js";
+import { queueBans, suggestBans } from "../src/engine/bans.js";
 import { hero, matchup, profile } from "./fixtures.js";
 import type { PlayerProfile } from "../src/types.js";
 
@@ -11,6 +11,25 @@ const heroes = [
   hero({ id: THREAT, localizedName: "Threat" }),
   hero({ id: HARMLESS, localizedName: "Harmless" }),
 ];
+
+describe("queue bans", () => {
+  it("lists Sniper, Dark Willow, Witch Doctor, and Anti-Mage", () => {
+    const roster = [
+      hero({ id: 35, localizedName: "Sniper" }),
+      hero({ id: 119, localizedName: "Dark Willow" }),
+      hero({ id: 30, localizedName: "Witch Doctor" }),
+      hero({ id: 1, localizedName: "Anti-Mage" }),
+    ];
+    const out = queueBans(roster);
+    expect(out.map((ban) => ban.heroName)).toEqual([
+      "Sniper",
+      "Dark Willow",
+      "Witch Doctor",
+      "Anti-Mage",
+    ]);
+    expect(out.every((ban) => ban.reason && ban.reason.length > 0)).toBe(true);
+  });
+});
 
 describe("ban suggestions", () => {
   it("suggests the hero that beats the user's comfort pool", () => {

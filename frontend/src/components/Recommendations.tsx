@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { DraftStore } from "../hooks/useDraftStore";
-import type { Hero, Recommendation } from "../types";
+import type { Hero, Recommendation, ScoreFactors } from "../types";
 import { HeroPortrait } from "./HeroPortrait";
 import { HeroItems } from "./ItemBuild";
 
@@ -47,42 +47,117 @@ export function Recommendations({ store }: Props) {
   );
 }
 
+const FACTORS: Array<{ key: keyof ScoreFactors; label: string; hint: string; title: string }> = [
+  {
+    key: "lane",
+    label: "lane",
+    hint: "lane",
+    title: "Wins the lane. A hero with no note is left out of this part, not scored down.",
+  },
+  {
+    key: "scale",
+    label: "scale",
+    hint: "scaling",
+    title: "Still a threat after 30 minutes. A hero with no note is left out of this part, not scored down.",
+  },
+  {
+    key: "impact",
+    label: "impact",
+    hint: "impact",
+    title: "Can kill or take a tower when the team is behind. A hero with no note is left out of this part, not scored down.",
+  },
+  {
+    key: "counter",
+    label: "counter",
+    hint: "edge vs enemy picks",
+    title: "How this hero pairs against the enemy picks, from the games, not from who plays the hero.",
+  },
+  {
+    key: "synergy",
+    label: "synergy",
+    hint: "fits ally team",
+    title: "How well this hero's roles fill the gaps in the ally team.",
+  },
+  {
+    key: "meta",
+    label: "meta",
+    hint: "bracket win rate",
+    title: "This hero's overall win rate at your bracket. Off, win rate does not move the list.",
+  },
+];
+
 function ScoreLegend({ store }: { store: DraftStore }) {
-  const on = store.draft.poolOnly === true;
+  const factors = store.draft.factors;
+  const poolOn = store.draft.poolOnly === true;
   return (
-    <div className="px-4 py-2 border-b border-white/5 text-[10px] text-muted flex items-center gap-3 flex-wrap">
-      <span className="text-slate-400">0-100 scores, not win rates</span>
-      <span title="Wins the lane in this role. 50 is ordinary.">
-        <b className="text-slate-400">lane</b> · lane
-      </span>
-      <span title="Still a threat after 30 minutes. 50 is ordinary.">
-        <b className="text-slate-400">scale</b> · scaling
-      </span>
-      <span title="Can kill or take a tower when the team is behind. 50 is ordinary.">
-        <b className="text-slate-400">impact</b> · impact
-      </span>
-      <span title="Matchup edge against the enemy picks, beyond what this hero's overall strength already implies. 50 is neutral.">
-        <b className="text-slate-400">counter</b> · edge vs enemy picks
-      </span>
-      <span title="How well this hero's roles fill the gaps in the ally team. 50 is neutral.">
-        <b className="text-slate-400">synergy</b> · fits ally team
-      </span>
-      <span title="This hero's overall win rate at your bracket, rescaled.">
-        <b className="text-slate-400">meta</b> · bracket strength
-      </span>
-      <button
-        type="button"
-        onClick={() => store.setPool(!on)}
+    <div className="px-4 py-2 border-b border-white/5 text-[10px] text-muted flex items-center gap-2 flex-wrap">
+      <span className="text-slate-400">0-100 scores</span>
+      {FACTORS.map((factor) => (
+        <FactorButton
+          key={factor.key}
+          on={factors?.[factor.key] !== false}
+          title={factor.title}
+          onClick={() => store.setFactor(factor.key, factors?.[factor.key] === false)}
+        >
+          <b>{factor.label}</b> · {factor.hint}
+        </FactorButton>
+      ))}
+      <FactorButton
+        on={poolOn}
         title="Only heroes you marked at 3 stars or more. Off, the list ignores your hero pool."
-        className={`rounded border px-1.5 py-0.5 ${
-          on
-            ? "border-accent/50 bg-accent/20 text-accent"
-            : "border-white/10 text-muted hover:text-slate-200"
-        }`}
+        onClick={() => store.setPool(!poolOn)}
       >
         <b>pool</b> · your heroes
-      </button>
+      </FactorButton>
+      <UpdateBuilds />
     </div>
+  );
+}
+
+function FactorButton({
+  on,
+  title,
+  onClick,
+  children,
+}: {
+  on: boolean;
+  title: string;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={title}
+      className={`rounded border px-1.5 py-0.5 ${
+        on
+          ? "border-accent/50 bg-accent/20 text-accent"
+          : "border-white/10 text-muted hover:text-slate-200"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
+
+function UpdateBuilds() {
+  const [state, setState] = useState<"idle" | "started" | "busy">("idle");
+  return (
+    <button
+      type="button"
+      title="Pull the latest saved builds. This does not run on its own."
+      onClick={() => {
+        setState("busy");
+        void fetch("/api/items/refresh", { method: "POST" })
+          .then((res) => res.json())
+          .then((body: { started?: boolean }) => setState(body.started ? "started" : "busy"))
+          .catch(() => setState("idle"));
+      }}
+      className="rounded border border-white/10 px-1.5 py-0.5 text-muted hover:text-slate-200"
+    >
+      {state === "started" ? "updating builds" : state === "busy" ? "update already running" : "update builds"}
+    </button>
   );
 }
 
@@ -208,7 +283,14 @@ function RecRow({
   );
 }
 
-function Stat({ label, value }: { label: string; value: number }) {
+function Stat({ label, value }: { label: string; value: number | null }) {
+  if (value == null) {
+    return (
+      <span className="tabular-nums">
+        <span className="text-muted">{label}</span> <span className="text-muted">·</span>
+      </span>
+    );
+  }
   const color =
     value >= 65
       ? "text-ally"

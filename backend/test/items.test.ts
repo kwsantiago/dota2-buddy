@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { itemSampleSql, skillOrder, skillRows } from "../src/data/item_sample.js";
-import { coreBuild, rankItems, type ItemSample, type SampleItem } from "../src/engine/items.js";
+import { itemSampleSql, popularitySample, skillOrder, skillRows } from "../src/data/item_sample.js";
+import {
+  balancedSample,
+  bestDraftItem,
+  coreBuild,
+  draftBuild,
+  rankItems,
+  type ItemCounts,
+  type ItemSample,
+  type SampleItem,
+} from "../src/engine/items.js";
 
 function item(partial: Partial<SampleItem> & Pick<SampleItem, "itemId">): SampleItem {
   return {
@@ -159,6 +168,157 @@ describe("item ranking", () => {
   it("returns nothing until an enemy is picked", () => {
     expect(rankItems(base, { heroId: 42, enemies: [], allies: [27] })).toEqual([]);
   });
+
+  it("adds the item that wins more against this enemy than it usually does", () => {
+    const sample: ItemSample = {
+      heroId: 42,
+      sampleMatches: 300,
+      standardBuilds: [],
+      items: [
+        item({ itemId: 50, name: "phase_boots", label: "Phase Boots", cost: 1500, withGames: 280, withWins: 140 }),
+        item({ itemId: 1, name: "blink", label: "Blink Dagger", cost: 2250, withGames: 240, withWins: 130 }),
+        item({ itemId: 137, name: "radiance", label: "Radiance", cost: 4700, withGames: 210, withWins: 120 }),
+        item({ itemId: 609, name: "aghanims_shard", label: "Aghanim's Shard", cost: 1400, withGames: 130, withWins: 74 }),
+        item({ itemId: 168, name: "desolator", label: "Desolator", cost: 3500, withGames: 80, withWins: 44 }),
+      ],
+      pairs: [],
+    };
+    const mkb = item({
+      itemId: 135,
+      name: "monkey_king_bar",
+      label: "Monkey King Bar",
+      cost: 5000,
+      games: 236,
+      wins: 120,
+      withGames: 61,
+      withWins: 45,
+    });
+    const labels = draftBuild(
+      sample,
+      new Map(),
+      { heroId: 42, enemies: [44], allies: [] },
+      mkb
+    )?.items.map((entry) => entry.label);
+    expect(labels).toEqual([
+      "Phase Boots",
+      "Blink Dagger",
+      "Radiance",
+      "Aghanim's Shard",
+      "Monkey King Bar",
+    ]);
+  });
+
+  it("picks Lotus over boots when Lotus wins more against the enemy", () => {
+    const counts = (withGames: number, withWins: number, games: number, wins: number): ItemCounts => ({
+      withGames,
+      withWins,
+      games,
+      wins,
+    });
+    const lotus = item({ itemId: 226, name: "lotus_orb", label: "Lotus Orb", cost: 3850 });
+    const boots = item({ itemId: 180, name: "arcane_boots", label: "Arcane Boots", cost: 1400 });
+    const picked = bestDraftItem(
+      [
+        {
+          item: boots,
+          enemyId: 27,
+          vs: counts(62, 37, 329, 168),
+          overall: counts(400, 190, 2000, 1000),
+        },
+        {
+          item: lotus,
+          enemyId: 27,
+          vs: counts(51, 37, 527, 277),
+          overall: counts(200, 130, 1000, 558),
+        },
+      ],
+      new Map()
+    );
+    expect(picked?.item.label).toBe("Lotus Orb");
+    expect(balancedSample(12, 51)).toBe(true);
+    expect(balancedSample(25, 38)).toBe(false);
+  });
+
+  it("keeps the lane item when the hero sample also suggests other items", () => {
+    const counted = (itemId: number, name: string, label: string, withGames: number): SampleItem =>
+      item({
+        itemId,
+        name,
+        label,
+        cost: 2000,
+        games: 80,
+        wins: 40,
+        withGames,
+        withWins: Math.round(withGames * 0.7),
+      });
+    const sample: ItemSample = {
+      heroId: 18,
+      sampleMatches: 400,
+      standardBuilds: [],
+      items: [
+        item({ itemId: 50, name: "phase_boots", label: "Phase Boots", cost: 1500, withGames: 300, withWins: 150, games: 400, wins: 200 }),
+        item({ itemId: 1, name: "blink", label: "Blink Dagger", cost: 2250, withGames: 250, withWins: 130, games: 400, wins: 200 }),
+        item({ itemId: 116, name: "black_king_bar", label: "Black King Bar", cost: 4050, withGames: 180, withWins: 100, games: 400, wins: 200 }),
+        item({ itemId: 143, name: "basher", label: "Skull Basher", cost: 2875, withGames: 120, withWins: 70, games: 400, wins: 200 }),
+        item({ itemId: 141, name: "greater_crit", label: "Daedalus", cost: 5100, withGames: 90, withWins: 55, games: 400, wins: 200 }),
+        counted(225, "nullifier", "Nullifier", 40),
+        counted(256, "force_staff", "Force Staff", 40),
+      ],
+      pairs: [225, 256].map((itemId) => ({
+        itemId,
+        otherHeroId: 27,
+        relation: "enemy" as const,
+        games: 40,
+        wins: 22,
+        withGames: 20,
+        withWins: 18,
+      })),
+    };
+    const lotus = item({ itemId: 226, name: "lotus_orb", label: "Lotus Orb", cost: 3850, withGames: 51, withWins: 37 });
+    const labels = draftBuild(sample, new Map(), { heroId: 18, enemies: [27], allies: [] }, lotus)?.items.map(
+      (entry) => entry.label
+    );
+    expect(labels).toContain("Lotus Orb");
+  });
+
+  it("picks Monkey King Bar when its edge against the enemy beats its usual edge", () => {
+    const mkb = item({ itemId: 135, name: "monkey_king_bar", label: "Monkey King Bar", cost: 5000 });
+    const sange = item({ itemId: 162, name: "sange", label: "Sange", cost: 2000 });
+    const picked = bestDraftItem(
+      [
+        {
+          item: sange,
+          enemyId: 44,
+          vs: { games: 239, wins: 140, withGames: 68, withWins: 50 },
+          overall: { games: 1000, wins: 520, withGames: 200, withWins: 120 },
+        },
+        {
+          item: mkb,
+          enemyId: 44,
+          vs: { games: 236, wins: 120, withGames: 61, withWins: 45 },
+          overall: { games: 6000, wins: 3000, withGames: 600, withWins: 348 },
+        },
+      ],
+      new Map([[162, [154]]])
+    );
+    expect(picked?.item.label).toBe("Monkey King Bar");
+  });
+
+  it("leaves the usual build alone when the draft is empty", () => {
+    const sample: ItemSample = {
+      heroId: 42,
+      sampleMatches: 200,
+      standardBuilds: [],
+      items: [
+        item({ itemId: 50, name: "phase_boots", label: "Phase Boots", cost: 1500, withGames: 180, withWins: 90 }),
+        item({ itemId: 1, name: "blink", label: "Blink Dagger", cost: 2250, withGames: 150, withWins: 80 }),
+        item({ itemId: 137, name: "radiance", label: "Radiance", cost: 4700, withGames: 140, withWins: 78 }),
+      ],
+      pairs: [],
+    };
+    const open = draftBuild(sample, new Map(), { heroId: 42, enemies: [], allies: [] })?.items.map((entry) => entry.label);
+    expect(open).toEqual(coreBuild(sample, new Map())?.items.map((entry) => entry.label));
+  });
 });
 
 describe("position builds", () => {
@@ -168,6 +328,22 @@ describe("position builds", () => {
     expect(itemSampleSql(42, null)).not.toContain("lane_role");
     expect(itemSampleSql(42, 3)).toContain("m.lobby_type=7");
     expect(itemSampleSql(42, 3)).not.toContain("leagueid");
+  });
+
+  it("builds from purchase counts when there is no match file", () => {
+    const sample = popularitySample(137, {
+      early_game_items: { "50": 94, "29": 92 },
+      mid_game_items: { "1": 64, "609": 73, "116": 63 },
+      late_game_items: { "108": 58 },
+    });
+    expect(sample?.countsOnly).toBe(true);
+    expect(coreBuild(sample!, new Map())?.items.map((entry) => entry.label)).toEqual([
+      "Phase Boots",
+      "Aghanim's Shard",
+      "Blink Dagger",
+      "Black King Bar",
+      "Aghanim's Scepter",
+    ]);
   });
 
   it("keeps the skill most players take at each level", () => {

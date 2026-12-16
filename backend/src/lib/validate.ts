@@ -1,5 +1,5 @@
 import { RANK_BRACKETS } from "../types.js";
-import type { DraftState, PlayerProfile, RankBracket } from "../types.js";
+import { DEFAULT_FACTORS, type DraftState, type PlayerProfile, type RankBracket, type ScoreFactors } from "../types.js";
 
 // Any page in the browser can reach this port, and profiles are written to disk.
 
@@ -40,6 +40,9 @@ export function parseDraftState(input: unknown): Validated<DraftState> {
     return fail("poolOnly must be true or false");
   }
 
+  const factors = parseFactors(input.factors);
+  if (!factors.ok) return fail(`factors: ${factors.error}`);
+
   return {
     ok: true,
     value: {
@@ -50,8 +53,22 @@ export function parseDraftState(input: unknown): Validated<DraftState> {
       round: round as 1 | 2 | 3,
       yourSide,
       poolOnly: input.poolOnly === true,
+      factors: factors.value,
     },
   };
+}
+
+function parseFactors(input: unknown): Validated<ScoreFactors> {
+  if (input == null) return { ok: true, value: { ...DEFAULT_FACTORS } };
+  if (!isObject(input)) return fail("expected an object");
+  const out = { ...DEFAULT_FACTORS };
+  for (const key of Object.keys(DEFAULT_FACTORS) as Array<keyof ScoreFactors>) {
+    const value = input[key];
+    if (value == null) continue;
+    if (typeof value !== "boolean") return fail(`${key} must be true or false`);
+    out[key] = value;
+  }
+  return { ok: true, value: out };
 }
 
 export function parsePlayerProfile(input: unknown): Validated<PlayerProfile> {

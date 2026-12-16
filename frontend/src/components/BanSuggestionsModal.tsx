@@ -8,6 +8,7 @@ interface BanSuggestion {
   heroName: string;
   iconUrl: string;
   banScore: number;
+  reason?: string;
   worstMatchups: Array<{
     heroId: number;
     heroName: string;
@@ -89,9 +90,7 @@ export function BanSuggestionsModal({ open, onClose, heroes }: Props) {
 
         <div className="p-4 overflow-y-auto">
           <p className="text-xs text-muted mb-4 max-w-xl">
-            The 4 heroes that hurt your hero pool the most. Set these as your
-            ban preferences in the Dota 2 Heroes tab before queueing. Computed
-            from matchup data against the heroes you have at 3+ stars comfort.
+            Ban these four before you queue. Set them in the Dota 2 Heroes tab.
           </p>
 
           {loading && (
@@ -130,19 +129,25 @@ export function BanSuggestionsModal({ open, onClose, heroes }: Props) {
                         <div className="font-semibold text-slate-100">
                           {s.heroName}
                         </div>
-                        <div className="text-enemy text-sm font-bold">
-                          {s.banScore.toFixed(0)}
-                        </div>
+                        {!s.reason && (
+                          <div className="text-enemy text-sm font-bold">
+                            {s.banScore.toFixed(0)}
+                          </div>
+                        )}
                       </div>
                       <div className="text-[11px] text-muted mt-1">
-                        Beats your{" "}
-                        {s.worstMatchups.map((m, j) => (
-                          <span key={m.heroId}>
-                            {j > 0 && ", "}
-                            <span className="text-slate-300">{m.heroName}</span>{" "}
-                            ({(m.winRateAgainstYou * 100).toFixed(0)}%)
-                          </span>
-                        ))}
+                        {s.reason ?? (
+                          <>
+                            Beats your{" "}
+                            {s.worstMatchups.map((m, j) => (
+                              <span key={m.heroId}>
+                                {j > 0 && ", "}
+                                <span className="text-slate-300">{m.heroName}</span>{" "}
+                                ({(m.winRateAgainstYou * 100).toFixed(0)}%)
+                              </span>
+                            ))}
+                          </>
+                        )}
                       </div>
                     </div>
                   </div>

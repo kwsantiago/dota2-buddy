@@ -10,26 +10,26 @@ export const HERO_POSITIONS: Record<number, number[]> = {
   1: [1],              // Anti-Mage
   2: [3],              // Axe
   3: [4, 5],           // Bane
-  4: [1, 3],           // Bloodseeker
+  4: [1, 2, 3],        // Bloodseeker
   5: [5],              // Crystal Maiden
-  6: [1],              // Drow Ranger
-  7: [3, 4],           // Earthshaker
+  6: [1, 2],           // Drow Ranger
+  7: [3, 2, 4],        // Earthshaker
   8: [1],              // Juggernaut
-  9: [4],              // Mirana
+  9: [2, 4],           // Mirana
   10: [1],             // Morphling
   11: [2],             // Shadow Fiend
   12: [1],             // Phantom Lancer
   13: [2],             // Puck
-  14: [3, 4],          // Pudge
+  14: [3, 2, 4],        // Pudge
   15: [2, 3],          // Razor
   16: [3, 4],          // Sand King
   17: [2],             // Storm Spirit
   18: [1, 3],          // Sven
   19: [3, 4],          // Tiny
-  20: [4, 5],          // Vengeful Spirit
+  20: [3, 4, 5],       // Vengeful Spirit
   21: [2, 4],          // Windranger
   22: [2, 5],          // Zeus
-  23: [2, 3],          // Kunkka
+  23: [2],             // Kunkka
   25: [2, 5],          // Lina
   26: [5],             // Lion
   27: [4, 5],          // Shadow Shaman
@@ -62,7 +62,7 @@ export const HERO_POSITIONS: Record<number, number[]> = {
   54: [1],             // Lifestealer
   55: [3],             // Dark Seer
   56: [1, 4],          // Clinkz
-  57: [5],             // Omniknight
+  57: [3, 5],          // Omniknight
   58: [4, 5],          // Enchantress
   59: [1, 2],          // Huskar
   60: [3],             // Night Stalker
@@ -78,7 +78,7 @@ export const HERO_POSITIONS: Record<number, number[]> = {
   70: [1, 3],          // Ursa
   71: [4],             // Spirit Breaker
   72: [1, 4],          // Gyrocopter
-  73: [1],             // Alchemist
+  73: [1, 3],          // Alchemist
   74: [2],             // Invoker
   75: [4, 5],          // Silencer
   76: [2],             // Outworld Destroyer
@@ -91,9 +91,9 @@ export const HERO_POSITIONS: Record<number, number[]> = {
   83: [5],             // Treant Protector
   84: [3, 5],          // Ogre Magi
   85: [3, 5],          // Undying
-  86: [4, 5],          // Rubick
+  86: [2, 4, 5],       // Rubick
   87: [5],             // Disruptor
-  88: [4],             // Nyx Assassin
+  88: [2, 4],          // Nyx Assassin
   89: [1],             // Naga Siren
   90: [5],             // Keeper of the Light
   91: [5],             // Io
@@ -121,7 +121,7 @@ export const HERO_POSITIONS: Record<number, number[]> = {
   113: [1, 2],         // Arc Warden
   114: [2, 1],         // Monkey King
   119: [4],            // Dark Willow
-  120: [3, 4],         // Pangolier
+  120: [2, 3, 4],      // Pangolier
   121: [5],            // Grimstroke
   123: [4],            // Hoodwink
   126: [2],            // Void Spirit

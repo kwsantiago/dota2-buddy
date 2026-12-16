@@ -71,6 +71,20 @@ export function finishedItemIds(): number[] {
   return finishedIds;
 }
 
+export function itemCatalog(): Map<number, { name: string; label: string; cost: number }> {
+  const dir = dirname(require.resolve("dotaconstants"));
+  const table = JSON.parse(
+    readFileSync(join(dir, "build", "items.json"), "utf-8")
+  ) as Record<string, ConstantsItem>;
+  const catalog = new Map<number, { name: string; label: string; cost: number }>();
+  for (const [key, item] of Object.entries(table)) {
+    if (!item.id || !item.dname) continue;
+    const name = key.startsWith("item_") ? key.slice(5) : key;
+    catalog.set(item.id, { name, label: item.dname, cost: item.cost ?? 0 });
+  }
+  return catalog;
+}
+
 export function laneRoleForPosition(role: number): number | null {
   if (role === 1 || role === 2 || role === 3) return role;
   return null;
@@ -81,6 +95,57 @@ export function positionNote(role: number): string {
   if (role === 2) return "Mid games.";
   if (role === 3) return "Offlane games. Fighting build, not the safelane right-click build.";
   return "These games are not split between position 4 and position 5.";
+}
+
+export const PURCHASE_NOTE = "Purchase counts, not split by position.";
+
+const PURCHASE_PHASES: Array<[string, number]> = [
+  ["early_game_items", 8 * 60],
+  ["mid_game_items", 18 * 60],
+  ["late_game_items", 32 * 60],
+];
+
+export function popularitySample(
+  heroId: number,
+  body: Record<string, Record<string, number> | undefined>
+): ItemSample | null {
+  const finished = new Set(finishedItemIds());
+  const catalog = itemCatalog();
+  const best = new Map<number, { count: number; time: number }>();
+  for (const [phase, time] of PURCHASE_PHASES) {
+    for (const [idText, count] of Object.entries(body[phase] ?? {})) {
+      const itemId = Number(idText);
+      if (!Number.isInteger(itemId) || !finished.has(itemId) || count < 1) continue;
+      const prev = best.get(itemId);
+      if (!prev || count > prev.count) best.set(itemId, { count, time });
+    }
+  }
+  const items: SampleItem[] = [...best.entries()]
+    .sort((a, b) => b[1].count - a[1].count || a[0] - b[0])
+    .slice(0, 24)
+    .map(([itemId, row]) => {
+      const known = catalog.get(itemId);
+      return {
+        itemId,
+        name: known?.name ?? String(itemId),
+        label: known?.label ?? String(itemId),
+        cost: known?.cost ?? 0,
+        games: row.count,
+        wins: 0,
+        withGames: row.count,
+        withWins: 0,
+        medianTime: row.time,
+      };
+    });
+  if (items.length === 0) return null;
+  return {
+    heroId,
+    sampleMatches: items[0].withGames,
+    standardBuilds: [],
+    items,
+    pairs: [],
+    countsOnly: true,
+  };
 }
 
 function laneSql(laneRole: number | null): string {
@@ -211,14 +276,23 @@ function cachePath(heroId: number, role: number): string {
   return join(DATA_DIR, "items", `${cacheKey(heroId, role)}.json`);
 }
 
-function readCache(heroId: number, role: number): CacheFile | null {
+function readCacheFile(path: string, heroId: number): CacheFile | null {
   try {
-    const parsed = JSON.parse(readFileSync(cachePath(heroId, role), "utf-8")) as CacheFile;
-    if (parsed?.data?.heroId !== heroId || !Array.isArray(parsed.skills)) return null;
+    const parsed = JSON.parse(readFileSync(path, "utf-8")) as CacheFile;
+    if (parsed?.data?.heroId !== heroId || parsed.data.sampleMatches < 1) return null;
+    if (!Array.isArray(parsed.skills)) parsed.skills = [];
     return parsed;
   } catch {
     return null;
   }
+}
+
+function readCache(heroId: number, role: number): CacheFile | null {
+  return readCacheFile(cachePath(heroId, role), heroId);
+}
+
+function readLegacy(heroId: number): CacheFile | null {
+  return readCacheFile(join(DATA_DIR, "items", `${heroId}.json`), heroId);
 }
 
 function writeCache(
@@ -459,6 +533,10 @@ function openDotaBlocked(): boolean {
   return Date.now() < openDotaBlockedUntil;
 }
 
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 async function fetchSample(heroId: number, laneRole: number | null): Promise<ItemSample> {
   if (openDotaBlocked()) throw new Error("OpenDota item query failed (429)");
   const sql = itemSampleSql(heroId, laneRole);
@@ -508,11 +586,10 @@ function releaseFetchSlot(): void {
 }
 
 function isFresh(cached: CacheFile | null): cached is CacheFile {
-  return (
-    cached != null &&
-    cached.source === "ranked" &&
-    Date.now() - Date.parse(cached.fetchedAt) < CACHE_MS
-  );
+  if (cached == null || cached.data.sampleMatches < 1) return false;
+  if (Date.now() - Date.parse(cached.fetchedAt) >= CACHE_MS) return false;
+  const note = cached.positionNote;
+  return cached.source === "ranked" || (typeof note === "string" && note.length > 0);
 }
 
 // Page views only read the daily file. They never call out.
@@ -521,13 +598,23 @@ export function loadItemSample(
   role: number
 ): { sample: ItemSample; skills: SkillStep[]; positionNote: string; fetchedAt: string; stale: boolean } | null {
   const cached = readCache(heroId, role);
-  if (!cached) return null;
+  if (cached) {
+    return {
+      sample: cached.data,
+      skills: cached.skills,
+      positionNote: cached.positionNote || positionNote(role),
+      fetchedAt: cached.fetchedAt,
+      stale: !isFresh(cached),
+    };
+  }
+  const legacy = readLegacy(heroId);
+  if (!legacy) return null;
   return {
-    sample: cached.data,
-    skills: cached.skills,
-    positionNote: cached.positionNote,
-    fetchedAt: cached.fetchedAt,
-    stale: !isFresh(cached),
+    sample: legacy.data,
+    skills: legacy.skills,
+    positionNote: legacy.positionNote || "These games are not split by position.",
+    fetchedAt: legacy.fetchedAt,
+    stale: true,
   };
 }
 
@@ -577,6 +664,9 @@ async function fetchAndStore(heroId: number, role: number): Promise<StoredSample
     inflight.set(key, task);
   }
   const stored = await task;
+  if (stored.sample.sampleMatches < 1) {
+    throw new Error("OpenDota item query returned no games");
+  }
   writeCache(heroId, role, stored.sample, stored.skills);
   return stored;
 }
@@ -635,14 +725,100 @@ export function dailyBuilds(): Array<{ heroId: number; role: number }> {
   return buildList(FIRST_BUILDS, true);
 }
 
+function heroHasItemFile(heroId: number): boolean {
+  if (readLegacy(heroId)) return true;
+  for (const role of [1, 2, 3, 4]) {
+    if (readCache(heroId, role)) return true;
+  }
+  return false;
+}
+
+function writePopularity(heroId: number, data: ItemSample): void {
+  const dir = join(DATA_DIR, "items");
+  mkdirSync(dir, { recursive: true });
+  const dest = join(dir, `${heroId}.json`);
+  const tmp = `${dest}.${process.pid}.tmp`;
+  writeFileSync(
+    tmp,
+    JSON.stringify({
+      fetchedAt: new Date().toISOString(),
+      source: "purchases",
+      data,
+      skills: [],
+      positionNote: PURCHASE_NOTE,
+    })
+  );
+  renameSync(tmp, dest);
+}
+
+async function fetchPopularity(heroId: number): Promise<ItemSample | null> {
+  if (openDotaBlocked()) throw new Error("OpenDota item popularity failed (429)");
+  const res = await fetch(`https://api.opendota.com/api/heroes/${heroId}/itemPopularity`, {
+    headers: { "User-Agent": "Mozilla/5.0" },
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (res.status === 429) {
+    blockOpenDota();
+    throw new Error("OpenDota item popularity failed (429)");
+  }
+  if (!res.ok) throw new Error(`OpenDota item popularity failed (${res.status})`);
+  const body = (await res.json()) as Record<string, Record<string, number> | undefined>;
+  return popularitySample(heroId, body);
+}
+
+export async function fillMissingPurchaseBuilds(
+  heroIds: number[]
+): Promise<{ saved: number; empty: number; failed: number }> {
+  let saved = 0;
+  let empty = 0;
+  let failed = 0;
+  for (const heroId of heroIds) {
+    if (heroHasItemFile(heroId)) continue;
+    try {
+      const sample = await fetchPopularity(heroId);
+      if (!sample) {
+        empty += 1;
+        continue;
+      }
+      writePopularity(heroId, sample);
+      saved += 1;
+      console.log(`[items] purchase counts saved for hero ${heroId}`);
+    } catch (e) {
+      failed += 1;
+      const message = e instanceof Error ? e.message : String(e);
+      console.error(`[items] hero ${heroId} purchase counts failed:`, message);
+      if (message.includes("429")) break;
+    }
+    await sleep(400);
+  }
+  return { saved, empty, failed };
+}
+
 export async function refreshStaleItemSamples(
   pairs: Array<{ heroId: number; role: number }>
 ): Promise<{ fetched: number; skipped: number; failed: number }> {
   let fetched = 0;
   let skipped = 0;
   let failed = 0;
+  const seen = new Set<number>();
   for (const { heroId, role } of pairs) {
     if (isFresh(readCache(heroId, role))) {
+      skipped += 1;
+      continue;
+    }
+    if (!readCache(heroId, role) && !readLegacy(heroId)) {
+      if (seen.has(heroId)) {
+        skipped += 1;
+        continue;
+      }
+      seen.add(heroId);
+      const filled = await fillMissingPurchaseBuilds([heroId]);
+      fetched += filled.saved;
+      failed += filled.failed + filled.empty;
+      if (openDotaBlocked()) break;
+      continue;
+    }
+    if (!readCache(heroId, role) && readLegacy(heroId)) {
       skipped += 1;
       continue;
     }

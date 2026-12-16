@@ -12,6 +12,15 @@ export interface Hero {
   positions: number[];
 }
 
+export interface ScoreFactors {
+  lane: boolean;
+  scale: boolean;
+  impact: boolean;
+  counter: boolean;
+  synergy: boolean;
+  meta: boolean;
+}
+
 export interface DraftState {
   allyPicks: number[];
   enemyPicks: number[];
@@ -20,12 +29,13 @@ export interface DraftState {
   round: 1 | 2 | 3;
   yourSide: "radiant" | "dire";
   poolOnly?: boolean;
+  factors?: ScoreFactors;
 }
 
 export interface RecommendationBreakdown {
-  laneScore: number;
-  scaleScore: number;
-  impactScore: number;
+  laneScore: number | null;
+  scaleScore: number | null;
+  impactScore: number | null;
   counterScore: number;
   synergyScore: number;
   metaScore: number;
