@@ -5,8 +5,9 @@ import { createRequire } from "node:module";
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { HERO_POSITIONS } from "./hero_positions.js";
-import { DATA_DIR, getHero } from "./loader.js";
-import type { ItemSample, SampleItem, SamplePair, StandardBuild } from "../engine/items.js";
+import { DATA_DIR, getHero, getHeroes } from "./loader.js";
+import { fetchStratzHero, fetchStratzWide, stratzPositionNote, stratzWideNote } from "./stratz_lanes.js";
+import { coreBuild, type ItemSample, type SampleItem, type SamplePair, type StandardBuild } from "../engine/items.js";
 
 const require = createRequire(import.meta.url);
 const SAMPLE_DAYS = 365;
@@ -257,11 +258,12 @@ export interface SkillRow {
   name: string;
   icon: string;
   levels: number[];
+  games: number[];
 }
 
 interface CacheFile {
   fetchedAt: string;
-  source: "ranked";
+  source: "ranked" | "stratz";
   data: ItemSample;
   skills: SkillStep[];
   positionNote: string;
@@ -299,17 +301,18 @@ function writeCache(
   heroId: number,
   role: number,
   data: ItemSample,
-  skills: SkillStep[]
+  skills: SkillStep[],
+  source: "ranked" | "stratz" = "ranked",
+  note?: string
 ): string {
   const dir = join(DATA_DIR, "items");
   mkdirSync(dir, { recursive: true });
   const fetchedAt = new Date().toISOString();
   const dest = cachePath(heroId, role);
   const tmp = `${dest}.${process.pid}.tmp`;
-  writeFileSync(
-    tmp,
-    JSON.stringify({ fetchedAt, source: "ranked", data, skills, positionNote: positionNote(role) })
-  );
+  const written =
+    note ?? (source === "stratz" ? stratzPositionNote(role) : positionNote(role));
+  writeFileSync(tmp, JSON.stringify({ fetchedAt, source, data, skills, positionNote: written }));
   renameSync(tmp, dest);
   return fetchedAt;
 }
@@ -365,13 +368,33 @@ function abilityOrder(heroName: string): string[] {
   return heroAbilityOrder.get(heroName) ?? [];
 }
 
+const SKILL_MIN_GAMES = 30;
+
+function skillRow(
+  name: string,
+  icon: string,
+  row: { levels: number[]; games: number[] }
+): SkillRow {
+  const order = row.levels.map((level, index) => ({ level, games: row.games[index] ?? 0 }));
+  order.sort((a, b) => a.level - b.level);
+  return {
+    name,
+    icon,
+    levels: order.map((step) => step.level),
+    games: order.map((step) => step.games),
+  };
+}
+
 // Ability icons in the hero's real order, with the levels that get a point.
+// A level backed by fewer than 30 games is left out.
 export function skillRows(heroId: number, skills: SkillStep[]): SkillRow[] {
-  const grouped = new Map<string, number[]>();
+  skills = skills.filter((step) => step.games >= SKILL_MIN_GAMES);
+  const grouped = new Map<string, { levels: number[]; games: number[] }>();
   for (const step of skills) {
-    const levels = grouped.get(step.name) ?? [];
-    levels.push(step.level);
-    grouped.set(step.name, levels);
+    const row = grouped.get(step.name) ?? { levels: [], games: [] };
+    row.levels.push(step.level);
+    row.games.push(step.games);
+    grouped.set(step.name, row);
   }
   const hero = getHero(heroId);
   const order = hero ? abilityOrder(hero.name) : [];
@@ -381,11 +404,11 @@ export function skillRows(heroId: number, skills: SkillStep[]): SkillRow[] {
     const name = abilityDname(internal);
     if (!name || !grouped.has(name) || used.has(name)) continue;
     used.add(name);
-    rows.push({ name, icon: internal, levels: [...grouped.get(name)!].sort((a, b) => a - b) });
+    rows.push(skillRow(name, internal, grouped.get(name)!));
   }
-  for (const [name, levels] of grouped) {
+  for (const [name, row] of grouped) {
     if (used.has(name)) continue;
-    rows.push({ name, icon: "", levels: [...levels].sort((a, b) => a - b) });
+    rows.push(skillRow(name, "", row));
   }
   return rows;
 }
@@ -598,23 +621,20 @@ export function loadItemSample(
   role: number
 ): { sample: ItemSample; skills: SkillStep[]; positionNote: string; fetchedAt: string; stale: boolean } | null {
   const cached = readCache(heroId, role);
-  if (cached) {
-    return {
-      sample: cached.data,
-      skills: cached.skills,
-      positionNote: cached.positionNote || positionNote(role),
-      fetchedAt: cached.fetchedAt,
-      stale: !isFresh(cached),
-    };
-  }
   const legacy = readLegacy(heroId);
-  if (!legacy) return null;
+  const chosen =
+    cached && cached.data.sampleMatches >= 100
+      ? cached
+      : legacy && (!cached || legacy.data.sampleMatches > cached.data.sampleMatches)
+        ? legacy
+        : cached;
+  if (!chosen) return null;
   return {
-    sample: legacy.data,
-    skills: legacy.skills,
-    positionNote: legacy.positionNote || "These games are not split by position.",
-    fetchedAt: legacy.fetchedAt,
-    stale: true,
+    sample: chosen.data,
+    skills: chosen.skills,
+    positionNote: chosen.positionNote || positionNote(role),
+    fetchedAt: chosen.fetchedAt,
+    stale: !isFresh(chosen),
   };
 }
 
@@ -794,12 +814,128 @@ export async function fillMissingPurchaseBuilds(
   return { saved, empty, failed };
 }
 
+async function fillMissingStratzLanes(
+  pairs: Array<{ heroId: number; role: number }>
+): Promise<{ saved: number; failed: number }> {
+  const byHero = new Map<number, number[]>();
+  for (const { heroId, role } of pairs) {
+    if (role < 1 || role > 3) continue;
+    const cached = readCache(heroId, role);
+    if (cached && cached.source !== "stratz") continue;
+    if (cached && isFresh(cached)) continue;
+    const roles = byHero.get(heroId) ?? [];
+    if (!roles.includes(role)) roles.push(role);
+    byHero.set(heroId, roles);
+  }
+  if (byHero.size === 0) return { saved: 0, failed: 0 };
+  const catalog = itemCatalog();
+  const finished = new Set(finishedItemIds());
+  let saved = 0;
+  let failed = 0;
+  let missingKey = false;
+  for (const [heroId, roles] of byHero) {
+    if (missingKey) break;
+    try {
+      const lanes = await fetchStratzHero(heroId, roles, catalog, finished);
+      if (lanes == null) {
+        missingKey = true;
+        console.error("[items] lane builds skipped, no Stratz key");
+        break;
+      }
+      for (const lane of lanes) {
+        writeCache(
+          heroId,
+          lane.role,
+          lane.sample,
+          [],
+          "stratz",
+          lane.wide ? stratzWideNote(lane.role) : undefined
+        );
+        saved += 1;
+        console.log(
+          `[items] legend lane saved for hero ${heroId} role ${lane.role} (${lane.sample.sampleMatches} games)`
+        );
+      }
+    } catch (e) {
+      failed += roles.length;
+      const message = e instanceof Error ? e.message : String(e);
+      console.error(`[items] hero ${heroId} lane fetch failed:`, message);
+      if (message.includes("429")) break;
+    }
+    await sleep(600);
+  }
+  return { saved, failed };
+}
+
+// A lane file with only boots still leaves a hole. Fill it from that hero's own
+// games across roles, and say so on the card.
+export async function repairThinLaneFiles(): Promise<{
+  filled: number;
+  stillThin: string[];
+  failed: number;
+}> {
+  const upgrades = itemUpgrades();
+  const pending = new Map<number, number[]>();
+  for (const hero of getHeroes()) {
+    for (const role of hero.positions) {
+      if (role < 1 || role > 5) continue;
+      const loaded = loadItemSample(hero.id, role);
+      const count = loaded ? (coreBuild(loaded.sample, upgrades)?.items.length ?? 0) : 0;
+      const games = loaded?.sample.sampleMatches ?? 0;
+      if (count >= 3 && games >= 100) continue;
+      const roles = pending.get(hero.id) ?? [];
+      roles.push(role);
+      pending.set(hero.id, roles);
+    }
+  }
+  const catalog = itemCatalog();
+  const finished = new Set(finishedItemIds());
+  let filled = 0;
+  let failed = 0;
+  const stillThin: string[] = [];
+  for (const [heroId, roles] of pending) {
+    try {
+      const wide = await fetchStratzWide(heroId, catalog, finished);
+      const count = wide ? (coreBuild(wide, upgrades)?.items.length ?? 0) : 0;
+      if (!wide || count < 3) {
+        stillThin.push(`${heroId} role ${roles.join(",")}`);
+        await sleep(600);
+        continue;
+      }
+      const written = new Set<string>();
+      for (const role of roles) {
+        const key = cacheKey(heroId, role);
+        if (written.has(key)) continue;
+        const existing = readCache(heroId, role);
+        writeCache(heroId, role, wide, existing?.skills ?? [], "stratz", stratzWideNote(role));
+        written.add(key);
+        filled += 1;
+        console.log(
+          `[items] wide build saved for hero ${heroId} role ${role} (${wide.sampleMatches} games)`
+        );
+      }
+    } catch (e) {
+      failed += roles.length;
+      const message = e instanceof Error ? e.message : String(e);
+      console.error(`[items] hero ${heroId} wide build failed:`, message);
+      if (message.includes("429")) break;
+    }
+    await sleep(600);
+  }
+  return { filled, stillThin, failed };
+}
+
 export async function refreshStaleItemSamples(
   pairs: Array<{ heroId: number; role: number }>
 ): Promise<{ fetched: number; skipped: number; failed: number }> {
-  let fetched = 0;
+  const repaired = await repairThinLaneFiles();
+  if (repaired.stillThin.length > 0) {
+    console.error(`[items] still thin: ${repaired.stillThin.join("; ")}`);
+  }
+  const lanes = await fillMissingStratzLanes(pairs);
+  let fetched = lanes.saved + repaired.filled;
   let skipped = 0;
-  let failed = 0;
+  let failed = lanes.failed + repaired.failed;
   const seen = new Set<number>();
   for (const { heroId, role } of pairs) {
     if (isFresh(readCache(heroId, role))) {

@@ -31,7 +31,7 @@ export default function App() {
                 </span>
               </div>
               <div className="text-[11px] text-muted leading-tight">
-                Round {store.draft.round} of 3 · Pos {store.draft.yourRole}
+                Round {store.draft.round} of 3 · {store.draft.yourRole === 0 ? "All" : `Pos ${store.draft.yourRole}`}
               </div>
             </div>
           </div>

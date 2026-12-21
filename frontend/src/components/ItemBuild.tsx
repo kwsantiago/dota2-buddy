@@ -9,6 +9,10 @@ function itemIcon(name: string): string | null {
   return /^[a-z0-9_]+$/.test(name) ? `${ITEM_ICON}/${name}.png` : null;
 }
 
+function pct(value: number): string {
+  return `${Math.round(value)}%`;
+}
+
 export function HeroItems({
   heroId,
   role,
@@ -22,12 +26,11 @@ export function HeroItems({
   enemies: number[];
   heroById: Map<number, Hero>;
 }) {
-  const [open, setOpen] = useState(false);
   const draftKey = `${heroId}|${role}|${allies.filter((id) => id !== heroId).join(",")}|${enemies.join(",")}`;
   const [advice, setAdvice] = useState<ItemAdvice | null>(() => saved.get(draftKey) ?? null);
 
   useEffect(() => {
-    if (!open) return;
+    if (enemies.length === 0) return;
     const hit = saved.get(draftKey);
     if (hit && !hit.pending) {
       setAdvice(hit);
@@ -65,67 +68,34 @@ export function HeroItems({
       cancelled = true;
       controller.abort();
     };
-  }, [open, draftKey, heroId, role, allies, enemies]);
+  }, [draftKey, heroId, role, allies, enemies]);
 
-  const build = advice?.standardBuild?.items ?? [];
-  const picks = enemies.length > 0 ? advice?.options.slice(0, 3) ?? [] : [];
+  if (enemies.length === 0 || !advice || advice.pending) return null;
+
+  const lines = advice.options.flatMap((option) => {
+    const row = option.evidence.find((entry) => entry.relation === "enemy");
+    if (!row) return [];
+    const against = heroById.get(row.heroId)?.localizedName ?? "that hero";
+    return [{ option, against, row }];
+  });
+  if (lines.length === 0) return null;
 
   return (
-    <details
-      className="mt-2 ml-9"
-      onToggle={(event) => setOpen((event.currentTarget as HTMLDetailsElement).open)}
-    >
-      <summary className="cursor-pointer text-[11px] text-accent/90 hover:text-accent">
-        Build
-      </summary>
-      {open && advice && !advice.pending && (
-        <div className="mt-2 space-y-2">
-          <p className="text-[11px] text-muted">
-            {advice.positionNote}
-            {advice.positionNote.startsWith("Purchase counts")
-              ? ""
-              : ` ${advice.sampleMatches} games`}
+    <div className="mt-2 ml-9 space-y-1">
+      {lines.map(({ option, against, row }) => {
+        const src = itemIcon(option.name);
+        return (
+          <p key={option.itemId} className="flex items-center gap-2 text-[11px] text-slate-300">
+            {src ? (
+              <img src={src} alt={option.label} width={44} height={32} className="rounded-sm" />
+            ) : null}
+            <span>
+              {option.label} against {against}. {pct(row.withWinRate)} with it in {row.withGames} games,{" "}
+              {pct(row.withoutWinRate)} without it in {row.withoutGames}.
+            </span>
           </p>
-          {build.length > 0 && (
-            <div className="flex items-center gap-1 flex-wrap">
-              {build.map((item) => {
-                const src = itemIcon(item.name);
-                return (
-                  <span key={item.itemId} title={item.label} className="inline-flex items-center gap-1 mr-1">
-                    {src && <img src={src} alt="" width={28} height={20} className="rounded-sm" />}
-                    <span className="text-[10px] text-slate-300">{item.label}</span>
-                  </span>
-                );
-              })}
-            </div>
-          )}
-          {picks.length > 0 && (
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[10px] uppercase tracking-wider text-muted">Against this draft</span>
-              {picks.map((option) => {
-                const line = option.evidence.find((row) => row.relation === "enemy");
-                const against = line ? heroById.get(line.heroId) : undefined;
-                const src = itemIcon(option.name);
-                const detail = line
-                  ? `${option.label} vs ${against?.localizedName ?? "enemy"}, ${line.withWinRate}% with it in ${line.withGames} and ${line.withoutWinRate}% without in ${line.withoutGames}`
-                  : option.label;
-                return (
-                  <span key={option.itemId} title={detail} className="inline-flex items-center gap-1">
-                    {src && <img src={src} alt="" width={28} height={20} className="rounded-sm" />}
-                    <span className="text-[10px] text-slate-300">
-                      {option.label}
-                      {against ? ` vs ${against.localizedName}` : ""}
-                    </span>
-                  </span>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      )}
-      {open && advice?.pending && (
-        <p className="mt-1 text-[11px] text-muted">Not saved yet.</p>
-      )}
-    </details>
+        );
+      })}
+    </div>
   );
 }

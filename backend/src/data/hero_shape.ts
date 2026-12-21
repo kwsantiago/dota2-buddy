@@ -1,9 +1,18 @@
 // 70 is strong, 50 is ordinary, 30 is a real weakness.
-// Heroes not listed stay at 50 until there is a reason to move them.
+// Measured games override these notes. Lane is net worth at 10 minutes, and a hero within one wave of the middle still lanes. Scale is whether the long game holds up. Impact is the best of tower damage, hero damage, and disable time. A hero with none of those stays blank.
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
 export interface HeroShape {
   lane: number;
   scale: number;
   impact: number;
+}
+
+export interface RoleWin {
+  wins: number;
+  games: number;
 }
 
 export const NEUTRAL_SHAPE: HeroShape = { lane: 50, scale: 50, impact: 50 };
@@ -55,16 +64,114 @@ export const KIT_COUNTERS: Record<number, Record<number, number>> = {
   42: { 1: 30 },
 };
 
+let measuredCache: Record<number, HeroShape> | null = null;
+let roleCache: Record<number, Record<number, HeroShape>> | null = null;
+let roleWinCache: Record<number, Record<number, RoleWin>> | null = null;
+
+function validShape(shape: HeroShape | undefined): shape is HeroShape {
+  return (
+    typeof shape?.lane === "number" &&
+    typeof shape.scale === "number" &&
+    typeof shape.impact === "number"
+  );
+}
+
+function loadRoles(): Record<number, Record<number, HeroShape>> {
+  if (roleCache) return roleCache;
+  try {
+    const path = join(dirname(fileURLToPath(import.meta.url)), "../../data/hero_shape.json");
+    const parsed = JSON.parse(readFileSync(path, "utf-8")) as {
+      roles?: Record<string, Record<string, HeroShape>>;
+    };
+    const out: Record<number, Record<number, HeroShape>> = {};
+    for (const [role, heroes] of Object.entries(parsed.roles ?? {})) {
+      const roleOut: Record<number, HeroShape> = {};
+      for (const [id, shape] of Object.entries(heroes)) {
+        if (!validShape(shape)) continue;
+        roleOut[Number(id)] = shape;
+      }
+      out[Number(role)] = roleOut;
+    }
+    roleCache = out;
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+// The queued role. A hero with no games there has no shape.
+export function roleShape(heroId: number, role: number): HeroShape | null {
+  return loadRoles()[role]?.[heroId] ?? null;
+}
+
+function loadRoleWins(): Record<number, Record<number, RoleWin>> {
+  if (roleWinCache) return roleWinCache;
+  try {
+    const path = join(dirname(fileURLToPath(import.meta.url)), "../../data/hero_shape.json");
+    const parsed = JSON.parse(readFileSync(path, "utf-8")) as {
+      roleWins?: Record<string, Record<string, RoleWin>>;
+    };
+    const out: Record<number, Record<number, RoleWin>> = {};
+    for (const [role, heroes] of Object.entries(parsed.roleWins ?? {})) {
+      const roleOut: Record<number, RoleWin> = {};
+      for (const [id, row] of Object.entries(heroes)) {
+        if (typeof row?.wins !== "number" || typeof row?.games !== "number") continue;
+        if (row.games <= 0 || row.wins < 0 || row.wins > row.games) continue;
+        roleOut[Number(id)] = { wins: row.wins, games: row.games };
+      }
+      out[Number(role)] = roleOut;
+    }
+    roleWinCache = out;
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+// Games in the queued role that reached minute 15.
+export function roleWinRate(
+  heroId: number,
+  role: number
+): { rate: number; games: number } | null {
+  const row = loadRoleWins()[role]?.[heroId];
+  if (!row) return null;
+  return { rate: row.wins / row.games, games: row.games };
+}
+
+function measuredShape(): Record<number, HeroShape> {
+  if (measuredCache) return measuredCache;
+  try {
+    const path = join(dirname(fileURLToPath(import.meta.url)), "../../data/hero_shape.json");
+    const parsed = JSON.parse(readFileSync(path, "utf-8")) as {
+      heroes?: Record<string, HeroShape>;
+    };
+    const out: Record<number, HeroShape> = {};
+    for (const [id, shape] of Object.entries(parsed.heroes ?? {})) {
+      if (!validShape(shape)) continue;
+      out[Number(id)] = { lane: shape.lane, scale: shape.scale, impact: shape.impact };
+    }
+    measuredCache = out;
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+// Games first. A handwritten note fills a hero the file does not cover.
+export function activeShape(): Record<number, HeroShape> {
+  return { ...HERO_SHAPE, ...measuredShape() };
+}
+
 export function shapeFor(
   heroId: number,
-  table: Record<number, HeroShape> = HERO_SHAPE
+  table: Record<number, HeroShape> = activeShape()
 ): HeroShape {
   return table[heroId] ?? NEUTRAL_SHAPE;
 }
 
 export function hasShape(
   heroId: number,
-  table: Record<number, HeroShape> = HERO_SHAPE
+  table: Record<number, HeroShape> = activeShape()
 ): boolean {
   return Object.prototype.hasOwnProperty.call(table, heroId);
 }

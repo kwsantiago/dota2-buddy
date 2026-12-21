@@ -39,6 +39,7 @@ export function Recommendations({ store }: Props) {
               draftAllies={draft.allyPicks}
               draftEnemies={draft.enemyPicks}
               yourRole={draft.yourRole}
+              factors={draft.factors}
             />
           ))
         )}
@@ -64,25 +65,19 @@ const FACTORS: Array<{ key: keyof ScoreFactors; label: string; hint: string; tit
     key: "impact",
     label: "impact",
     hint: "impact",
-    title: "Can kill or take a tower when the team is behind. A hero with no note is left out of this part, not scored down.",
+    title: "Can kill, disable, or take a tower when the team is behind. A hero with no note is left out of this part, not scored down.",
   },
   {
     key: "counter",
     label: "counter",
     hint: "edge vs enemy picks",
-    title: "How this hero pairs against the enemy picks, from the games, not from who plays the hero.",
+    title: "How this hero pairs against the enemy picks, from the games, not from who plays the hero. While the enemy carry is hidden, offlane and soft support also count the usual carries.",
   },
   {
     key: "synergy",
     label: "synergy",
     hint: "fits ally team",
     title: "How well this hero's roles fill the gaps in the ally team.",
-  },
-  {
-    key: "meta",
-    label: "meta",
-    hint: "bracket win rate",
-    title: "This hero's overall win rate at your bracket. Off, win rate does not move the list.",
   },
 ];
 
@@ -91,7 +86,9 @@ function ScoreLegend({ store }: { store: DraftStore }) {
   const poolOn = store.draft.poolOnly === true;
   return (
     <div className="px-4 py-2 border-b border-white/5 text-[10px] text-muted flex items-center gap-2 flex-wrap">
-      <span className="text-slate-400">0-100 scores</span>
+      <span className="text-slate-400">
+        Score mixes win rate with lane, scale, and impact. Impact counts disable as well as damage. After a pick it also uses the counter, and after an ally it uses how the hero fits the team. Offlane and soft support also count the usual enemy carry while that carry is still hidden. A miss shows the failed check.
+      </span>
       {FACTORS.map((factor) => (
         <FactorButton
           key={factor.key}
@@ -109,7 +106,6 @@ function ScoreLegend({ store }: { store: DraftStore }) {
       >
         <b>pool</b> · your heroes
       </FactorButton>
-      <UpdateBuilds />
     </div>
   );
 }
@@ -141,26 +137,6 @@ function FactorButton({
   );
 }
 
-function UpdateBuilds() {
-  const [state, setState] = useState<"idle" | "started" | "busy">("idle");
-  return (
-    <button
-      type="button"
-      title="Pull the latest saved builds. This does not run on its own."
-      onClick={() => {
-        setState("busy");
-        void fetch("/api/items/refresh", { method: "POST" })
-          .then((res) => res.json())
-          .then((body: { started?: boolean }) => setState(body.started ? "started" : "busy"))
-          .catch(() => setState("idle"));
-      }}
-      className="rounded border border-white/10 px-1.5 py-0.5 text-muted hover:text-slate-200"
-    >
-      {state === "started" ? "updating builds" : state === "busy" ? "update already running" : "update builds"}
-    </button>
-  );
-}
-
 const EXPLAIN_TIMEOUT_MS = 30000;
 
 // An explanation is only valid for the draft it was requested for.
@@ -169,6 +145,57 @@ type ExplainState =
   | { draftKey: string; status: "ready"; text: string }
   | { draftKey: string; status: "error" };
 
+const ROLE_NAME: Record<number, string> = {
+  1: "Safe",
+  2: "Mid",
+  3: "Off",
+  4: "Soft",
+  5: "Hard",
+};
+
+function clears(breakdown: Recommendation["breakdown"]): boolean {
+  return [breakdown.laneScore, breakdown.scaleScore, breakdown.impactScore].every(
+    (score) => score == null || score >= 50
+  );
+}
+
+function failedCheck(breakdown: Recommendation["breakdown"]): string | null {
+  const checks: Array<[string, number | null]> = [
+    ["lane", breakdown.laneScore],
+    ["scale", breakdown.scaleScore],
+    ["impact", breakdown.impactScore],
+  ];
+  const misses = checks.filter(([, score]) => score != null && score < 50);
+  if (misses.length === 0) return null;
+  misses.sort((a, b) => (a[1] ?? 0) - (b[1] ?? 0));
+  const [label, score] = misses[0];
+  return `${label} ${score?.toFixed(0)}`;
+}
+
+function missingGames(breakdown: Recommendation["breakdown"]): boolean {
+  return (
+    breakdown.laneScore === 0 &&
+    breakdown.scaleScore === 0 &&
+    breakdown.impactScore === 0
+  );
+}
+
+function scoreLabel(
+  totalScore: number,
+  winRate: number | null,
+  breakdown: Recommendation["breakdown"],
+  drafted: boolean
+): string {
+  if (missingGames(breakdown)) return "no games";
+  const miss = failedCheck(breakdown);
+  if (miss) return miss;
+  if (winRate != null && winRate < 0.5) return `${(winRate * 100).toFixed(0)}%`;
+  if (clears(breakdown) && totalScore > 0) return totalScore.toFixed(0);
+  if (winRate != null) return `${(winRate * 100).toFixed(0)}%`;
+  if (clears(breakdown) && totalScore === 0) return drafted ? "no sample" : "no games";
+  return totalScore.toFixed(0);
+}
+
 function RecRow({
   rec,
   rank,
@@ -176,6 +203,7 @@ function RecRow({
   draftAllies,
   draftEnemies,
   yourRole,
+  factors,
 }: {
   rec: Recommendation;
   rank: number;
@@ -183,9 +211,14 @@ function RecRow({
   draftAllies: number[];
   draftEnemies: number[];
   yourRole: number;
+  factors: ScoreFactors | undefined;
 }) {
   const hero = heroById.get(rec.heroId);
   const [explain, setExplain] = useState<ExplainState | null>(null);
+  const lane = yourRole === 0 ? rec.suggestedPosition : yourRole;
+  const drafted = draftEnemies.length > 0;
+  const roleName = ROLE_NAME[lane] ?? `Pos ${lane}`;
+  const headline = scoreLabel(rec.totalScore, rec.winRate, rec.breakdown, drafted);
 
   if (!hero) return null;
 
@@ -203,7 +236,7 @@ function RecRow({
           heroId: hero.id,
           allyHeroIds: draftAllies,
           enemyHeroIds: draftEnemies,
-          yourRole,
+          yourRole: lane,
         }),
         signal: AbortSignal.timeout(EXPLAIN_TIMEOUT_MS),
       });
@@ -236,17 +269,70 @@ function RecRow({
             <div className="font-semibold text-slate-100 truncate">
               {hero.localizedName}
             </div>
-            <div className="text-accent font-bold text-lg leading-none">
-              {rec.totalScore.toFixed(0)}
+            <div
+              className="text-right"
+              title={
+                drafted
+                  ? "Score from the matchup win rate, the counter, lane, scale, impact, and how the hero fits the allies. While the enemy carry is hidden, offlane and soft support also count the usual carries. A miss names the check that failed."
+                  : "Score from the role win rate, lane, scale, impact, and how the hero fits the allies. A miss names the check that failed."
+              }
+            >
+              <div
+                className={`font-bold text-lg leading-none ${
+                  failedCheck(rec.breakdown) || missingGames(rec.breakdown)
+                    ? "text-enemy"
+                    : "text-accent"
+                }`}
+              >
+                {headline}
+              </div>
+              <div className="text-[10px] text-muted mt-0.5">
+                {roleName}
+                {drafted ? " vs picks" : " score"}
+              </div>
             </div>
           </div>
+          {yourRole === 0 && rec.roleScores && rec.roleScores.length > 0 && (
+            <div className="flex items-center gap-1.5 text-[11px] mt-1 flex-wrap">
+              {rec.roleScores.map((row) => {
+                const label = scoreLabel(row.totalScore, row.winRate, row.breakdown, drafted);
+                const best = row.role === rec.suggestedPosition;
+                const miss = failedCheck(row.breakdown) != null || missingGames(row.breakdown);
+                return (
+                  <span
+                    key={row.role}
+                    className={`rounded px-1.5 py-0.5 tabular-nums ${
+                      best
+                        ? "bg-accent/20 text-accent"
+                        : miss
+                          ? "bg-enemy/10 text-enemy/80"
+                          : "bg-bg-panel text-slate-300"
+                    }`}
+                    title={`${ROLE_NAME[row.role] ?? row.role} lane ${row.breakdown.laneScore ?? "-"} scale ${row.breakdown.scaleScore ?? "-"} impact ${row.breakdown.impactScore ?? "-"}`}
+                  >
+                    {row.role} {ROLE_NAME[row.role]} {label}
+                  </span>
+                );
+              })}
+            </div>
+          )}
           <div className="flex items-center gap-3 text-[11px] text-muted mt-0.5 flex-wrap">
+            <span className="text-muted">{roleName} checks</span>
             <Stat label="lane" value={rec.breakdown.laneScore} />
             <Stat label="scale" value={rec.breakdown.scaleScore} />
             <Stat label="impact" value={rec.breakdown.impactScore} />
-            <Stat label="counter" value={rec.breakdown.counterScore} />
-            <Stat label="synergy" value={rec.breakdown.synergyScore} />
-            <Stat label="meta" value={rec.breakdown.metaScore} />
+            {rec.winRate != null && (
+              <span className="tabular-nums">
+                <span className="text-muted">wins</span>{" "}
+                <span className="text-slate-300">{(rec.winRate * 100).toFixed(0)}%</span>
+              </span>
+            )}
+            {draftEnemies.length > 0 && factors?.counter !== false && (
+              <Stat label="counter" value={rec.breakdown.counterScore} />
+            )}
+            {draftAllies.length > 0 && factors?.synergy !== false && (
+              <Stat label="synergy" value={rec.breakdown.synergyScore} />
+            )}
             <button
               onClick={fetchExplanation}
               disabled={current?.status === "loading"}
@@ -274,7 +360,7 @@ function RecRow({
       )}
       <HeroItems
         heroId={hero.id}
-        role={yourRole}
+        role={lane}
         allies={draftAllies}
         enemies={draftEnemies}
         heroById={heroById}
@@ -322,6 +408,16 @@ function RolePicker({ store }: { store: DraftStore }) {
           {r}
         </button>
       ))}
+      <button
+        onClick={() => store.setRole(0)}
+        className={`h-6 px-1.5 rounded text-[10px] ${
+          store.draft.yourRole === 0
+            ? "bg-accent/30 text-accent border border-accent/50"
+            : "bg-bg-elevated text-muted hover:text-slate-200"
+        }`}
+      >
+        All
+      </button>
     </div>
   );
 }

@@ -22,8 +22,8 @@ export function parseDraftState(input: unknown): Validated<DraftState> {
   if (!bans.ok) return fail(`bans: ${bans.error}`);
 
   const yourRole = input.yourRole;
-  if (!isInt(yourRole) || yourRole < 1 || yourRole > 5) {
-    return fail("yourRole must be an integer from 1 to 5");
+  if (!isInt(yourRole) || yourRole < 0 || yourRole > 5) {
+    return fail("yourRole must be an integer from 0 to 5");
   }
 
   const round = input.round;

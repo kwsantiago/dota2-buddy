@@ -82,6 +82,7 @@ interface DataFileMeta {
 
 let matchupTable: MatchupTable = {};
 let heroMetaTable: HeroMetaTable = {};
+let carryPriorTable: Record<number, number> = {};
 let fileMeta: DataFileMeta = {};
 let dataLoadedAt: string | null = null;
 
@@ -94,6 +95,14 @@ export function reloadDynamicData(): void {
   >("hero_stats.json", {});
   heroMetaTable = meta;
   fileMeta = _meta ?? {};
+
+  const { _meta: _carryMeta, ...carryPrior } = loadJsonIfExists<
+    Record<string, number> & { _meta?: DataFileMeta }
+  >("carry_prior.json", {});
+  carryPriorTable = {};
+  for (const [id, games] of Object.entries(carryPrior)) {
+    if (typeof games === "number" && games > 0) carryPriorTable[Number(id)] = games;
+  }
 
   dataLoadedAt = existsSync(join(DATA_DIR, "matchups.json"))
     ? new Date().toISOString()
@@ -116,6 +125,10 @@ export function getMatchups(): MatchupTable {
 
 export function getHeroMeta(): HeroMetaTable {
   return heroMetaTable;
+}
+
+export function getCarryPrior(): Record<number, number> {
+  return carryPriorTable;
 }
 
 export function getDataStatus() {

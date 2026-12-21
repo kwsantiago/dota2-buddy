@@ -2,6 +2,8 @@ import {
   KIT_COUNTERS,
   MATCHUP_SAMPLE_FLOOR,
   hasShape,
+  roleShape,
+  roleWinRate,
   shapeFor,
   type HeroShape,
 } from "../data/hero_shape.js";
@@ -14,19 +16,13 @@ import {
   type MatchupTable,
   type PlayerProfile,
   type Recommendation,
+  type RoleScore,
   type ScoreFactors,
 } from "../types.js";
 
-const WEIGHTS = {
-  lane: 0.22,
-  scale: 0.22,
-  impact: 0.22,
-  counter: 0.20,
-  synergy: 0.08,
-  meta: 0.06,
-} as const;
-
 const POOL_STARS = 3;
+// 50 is the middle. A check under it is a miss, and a miss does not stay on top.
+const PASS = 50;
 
 // A lane matchup lasts ten minutes; the rest you only meet in fights.
 const LANE_OPPONENTS: Record<number, number[]> = {
@@ -37,6 +33,13 @@ const LANE_OPPONENTS: Record<number, number[]> = {
   5: [3, 4],
 };
 const LANE_WEIGHT = 2;
+// A hero under this share of Crusader-Archon safelane games is not treated as the carry.
+const CARRY_SHARE_FLOOR = 0.01;
+
+interface WeightedHero {
+  hero: Hero;
+  weight: number;
+}
 
 interface Inputs {
   heroes: Hero[];
@@ -45,7 +48,9 @@ interface Inputs {
   profile: PlayerProfile | null;
   draft: DraftState;
   shape?: Record<number, HeroShape>;
+  roleWins?: Record<number, { rate: number; games: number }>;
   kit?: Record<number, Record<number, number>>;
+  carryPrior?: Record<number, number>;
 }
 
 // reloadDynamicData swaps the tables wholesale rather than mutating them.
@@ -62,8 +67,8 @@ function counterModel(
   return model;
 }
 
-export function recommend(inputs: Inputs, limit = 8): Recommendation[] {
-  const { heroes, matchups, meta, profile, draft, shape, kit } = inputs;
+export function recommend(inputs: Inputs, limit = 15): Recommendation[] {
+  const { heroes, matchups, meta, profile, draft, shape, roleWins, kit } = inputs;
   const heroById = new Map(heroes.map((h) => [h.id, h]));
   const model = counterModel(matchups, meta);
 
@@ -74,7 +79,15 @@ export function recommend(inputs: Inputs, limit = 8): Recommendation[] {
   ]);
 
   const available = heroes.filter((h) => !used.has(h.id));
-  const rolePool = available.filter((h) => h.positions.includes(draft.yourRole));
+  // Role tags do not decide who can play a lane. Games in that lane do.
+  const rolePool =
+    draft.yourRole === 0
+      ? available
+      : available.filter(
+          (h) =>
+            h.positions.includes(draft.yourRole) ||
+            (shape ? false : roleShape(h.id, draft.yourRole) != null)
+        );
   let pool = rolePool.length > 0 ? rolePool : available;
   if (draft.poolOnly) {
     pool = pool.filter(
@@ -89,68 +102,289 @@ export function recommend(inputs: Inputs, limit = 8): Recommendation[] {
     .map((id) => heroById.get(id))
     .filter((h): h is Hero => Boolean(h));
   const allyRoles = new Set(allyHeroes.flatMap((h) => h.roles));
+  const unseenCarries = unseenCarryWeights(
+    draft.yourRole,
+    enemies,
+    heroes,
+    used,
+    inputs.carryPrior ?? {}
+  );
 
   const recs: Recommendation[] = [];
+  const gamesByHero = new Map<number, number>();
+  const rateByHero = new Map<number, number>();
+  const draftFactors = resolveFactors(draft.factors);
 
   for (const hero of pool) {
-    const counterScore = scoreCounter(
-      hero,
-      enemies,
-      draft.yourRole,
-      matchups,
-      meta,
-      model,
-      kit ?? KIT_COUNTERS
-    );
-    const synergyScore = scoreSynergy(
-      hero,
-      allyHeroes,
-      allyRoles,
-      draft.yourRole
-    );
+    const factors = draftFactors;
+    const drafted = factors.counter && enemies.length > 0;
     const metaScore = scoreMeta(hero.id, meta);
-    const noted = hasShape(hero.id, shape);
-    const picked = shapeFor(hero.id, shape);
-    const factors = resolveFactors(draft.factors);
-
-    const parts: Array<[number, number]> = [];
-    if (factors.lane && noted) parts.push([picked.lane, WEIGHTS.lane]);
-    if (factors.scale && noted) parts.push([picked.scale, WEIGHTS.scale]);
-    if (factors.impact && noted) parts.push([picked.impact, WEIGHTS.impact]);
-    if (factors.counter) parts.push([counterScore, WEIGHTS.counter]);
-    if (factors.synergy) parts.push([synergyScore, WEIGHTS.synergy]);
-    if (factors.meta) parts.push([metaScore, WEIGHTS.meta]);
-    const weight = parts.reduce((sum, part) => sum + part[1], 0);
-    const total =
-      weight === 0
-        ? 50
-        : parts.reduce((sum, part) => sum + part[0] * part[1], 0) / weight;
-
+    const scored =
+      draft.yourRole === 0 && shape === undefined
+        ? scoreAllRoles(hero, enemies, unseenCarries, allyHeroes, allyRoles, matchups, meta, model, kit ?? KIT_COUNTERS, factors, drafted, metaScore, roleWins)
+        : [
+            scoreRole(
+              hero,
+              draft.yourRole === 0 ? (hero.positions[0] ?? 0) : draft.yourRole,
+              enemies,
+              unseenCarries,
+              allyHeroes,
+              allyRoles,
+              matchups,
+              meta,
+              model,
+              kit ?? KIT_COUNTERS,
+              factors,
+              drafted,
+              metaScore,
+              shape,
+              roleWins
+            ),
+          ];
+    const best = scored.reduce((lead, row) => (betterRole(row, lead) ? row : lead));
+    gamesByHero.set(hero.id, best.games);
+    rateByHero.set(hero.id, best.rate);
     recs.push({
       heroId: hero.id,
-      totalScore: round1(total),
-      breakdown: {
-        laneScore: noted ? picked.lane : null,
-        scaleScore: noted ? picked.scale : null,
-        impactScore: noted ? picked.impact : null,
-        counterScore: round1(counterScore),
-        synergyScore: round1(synergyScore),
-        metaScore: round1(metaScore),
-      },
-      suggestedPosition: pickBestPositionForRole(hero, draft.yourRole),
+      totalScore: best.totalScore,
+      winRate: best.rate >= 0 ? best.rate : null,
+      breakdown: best.breakdown,
+      suggestedPosition:
+        draft.yourRole === 0 ? best.role : pickBestPositionForRole(hero, draft.yourRole),
+      ...(draft.yourRole === 0 && shape === undefined
+        ? {
+            roleScores: scored.map(({ role, totalScore, rate, breakdown }) => ({
+              role,
+              totalScore,
+              winRate: rate >= 0 ? rate : null,
+              breakdown,
+            })),
+          }
+        : {}),
     });
   }
 
-  recs.sort((a, b) => b.totalScore - a.totalScore);
-  return recs.slice(0, limit);
+  recs.sort(
+    (a, b) =>
+      b.totalScore - a.totalScore ||
+      (rateByHero.get(b.heroId) ?? -1) - (rateByHero.get(a.heroId) ?? -1) ||
+      (gamesByHero.get(b.heroId) ?? 0) - (gamesByHero.get(a.heroId) ?? 0) ||
+      a.heroId - b.heroId
+  );
+  return limit > 0 ? recs.slice(0, limit) : recs;
+}
+
+// Average win rate against the drafted enemies. A thin sample counts as an even
+// game when other enemies are known, and as no result when it is the only one.
+function draftWinRate(
+  heroId: number,
+  enemies: Hero[],
+  matchups: MatchupTable,
+  unseenCarries: WeightedHero[] = []
+): { rate: number; games: number } | null {
+  let sum = 0;
+  let games = 0;
+  let known = 0;
+  const slots = enemies.length + (unseenCarries.length > 0 ? 1 : 0);
+  for (const enemy of enemies) {
+    const row = matchups[heroId]?.[enemy.id];
+    if (row && row.gamesPlayed >= MATCHUP_SAMPLE_FLOOR) {
+      sum += row.winRate;
+      games += row.gamesPlayed;
+      known += 1;
+    } else if (slots > 1) {
+      sum += 0.5;
+    }
+  }
+  if (unseenCarries.length > 0) {
+    let priorRate = 0;
+    let priorKnown = 0;
+    for (const carry of unseenCarries) {
+      const row = matchups[heroId]?.[carry.hero.id];
+      if (row && row.gamesPlayed >= MATCHUP_SAMPLE_FLOOR) {
+        priorRate += row.winRate * carry.weight;
+        priorKnown += carry.weight;
+        games += row.gamesPlayed;
+      }
+    }
+    if (priorKnown > 0) {
+      sum += priorRate + 0.5 * (1 - priorKnown);
+      known += 1;
+    } else if (slots > 1) {
+      sum += 0.5;
+    }
+  }
+  if (known === 0) return null;
+  return { rate: sum / slots, games };
 }
 
 function resolveFactors(factors: ScoreFactors | undefined): ScoreFactors {
   return { ...DEFAULT_FACTORS, ...factors };
 }
 
+function rolesForHero(hero: Hero): number[] {
+  const roles = new Set(hero.positions.filter((role) => role >= 1 && role <= 5));
+  for (const role of [1, 2, 3, 4, 5]) {
+    if (roleShape(hero.id, role)) roles.add(role);
+  }
+  return [...roles].sort((a, b) => a - b);
+}
+
+function scoreAllRoles(
+  hero: Hero,
+  enemies: Hero[],
+  unseenCarries: WeightedHero[],
+  allyHeroes: Hero[],
+  allyRoles: Set<string>,
+  matchups: MatchupTable,
+  meta: HeroMetaTable,
+  model: CounterModel,
+  kit: Record<number, Record<number, number>>,
+  factors: ScoreFactors,
+  drafted: boolean,
+  metaScore: number,
+  roleWins: Inputs["roleWins"]
+): Array<RoleScore & { games: number; rate: number; roleRate: number; roleGames: number }> {
+  const roles = rolesForHero(hero);
+  const scored = (roles.length > 0 ? roles : [hero.positions[0] ?? 0]).map((role) =>
+    scoreRole(
+      hero,
+      role,
+      enemies,
+      unseenCarries,
+      allyHeroes,
+      allyRoles,
+      matchups,
+      meta,
+      model,
+      kit,
+      factors,
+      drafted,
+      metaScore,
+      undefined,
+      roleWins
+    )
+  );
+  return scored;
+}
+
+function scoreRole(
+  hero: Hero,
+  role: number,
+  enemies: Hero[],
+  unseenCarries: WeightedHero[],
+  allyHeroes: Hero[],
+  allyRoles: Set<string>,
+  matchups: MatchupTable,
+  meta: HeroMetaTable,
+  model: CounterModel,
+  kit: Record<number, Record<number, number>>,
+  factors: ScoreFactors,
+  drafted: boolean,
+  metaScore: number,
+  shape: Record<number, HeroShape> | undefined,
+  roleWins: Inputs["roleWins"]
+): RoleScore & { games: number; rate: number; roleRate: number; roleGames: number } {
+  const counterScore = scoreCounter(hero, enemies, unseenCarries, role, matchups, meta, model, kit);
+  const synergyScore = scoreSynergy(hero, allyHeroes, allyRoles, role);
+  // A passed-in table is a test. Live drafts use this role's games.
+  // No games in that role is a miss, not a free pass.
+  const measured =
+    shape !== undefined
+      ? hasShape(hero.id, shape)
+        ? shapeFor(hero.id, shape)
+        : null
+      : roleShape(hero.id, role) ?? { lane: 0, scale: 0, impact: 0 };
+  const noted = measured != null;
+  const shapeChecks: number[] = [];
+  if (factors.lane && noted) shapeChecks.push(measured.lane);
+  if (factors.scale && noted) shapeChecks.push(measured.scale);
+  if (factors.impact && noted) shapeChecks.push(measured.impact);
+  const roleRecord =
+    shape === undefined
+      ? roleWinRate(hero.id, role)
+      : roleWins
+        ? (roleWins[hero.id] ?? null)
+        : null;
+  const record = drafted ? draftWinRate(hero.id, enemies, matchups, unseenCarries) : roleRecord;
+  const weakest = shapeChecks.length > 0 ? Math.min(...shapeChecks) : PASS;
+  // A hero has to clear lane, scale, and impact, and win at least half the
+  // games. The score then mixes that win rate with the checks and, once an
+  // enemy is picked, the counter edge. Ally picks also mix in how the hero
+  // fits the team, including a front line when the allies are soft. A miss
+  // stays under 50 so it cannot lead.
+  const shapePass = shapeChecks.every((score) => score >= PASS);
+  const orderByWinRate = drafted || shape === undefined || roleWins != null;
+  const shapeAverage =
+    shapeChecks.length > 0
+      ? shapeChecks.reduce((sum, score) => sum + score, 0) / shapeChecks.length
+      : null;
+  const winScore = record ? record.rate * 100 : null;
+  const useSynergy = factors.synergy && allyHeroes.length > 0;
+  const parts: Array<{ weight: number; value: number }> = [];
+  if (winScore != null) {
+    parts.push({
+      weight: drafted ? (useSynergy ? 0.4 : 0.5) : useSynergy ? 0.5 : 0.6,
+      value: winScore,
+    });
+  }
+  if (shapeAverage != null) {
+    parts.push({
+      weight: drafted ? (useSynergy ? 0.2 : 0.25) : useSynergy ? 0.3 : 0.4,
+      value: shapeAverage,
+    });
+  }
+  if (drafted) parts.push({ weight: useSynergy ? 0.2 : 0.25, value: counterScore });
+  if (useSynergy) parts.push({ weight: 0.2, value: synergyScore });
+  const weight = parts.reduce((sum, part) => sum + part.weight, 0);
+  const blend =
+    weight > 0 ? parts.reduce((sum, part) => sum + part.weight * part.value, 0) / weight : 0;
+  const total = !orderByWinRate
+    ? weakest
+    : shapePass && record
+      ? record.rate < 0.5
+        ? Math.min(record.rate * 100, PASS - 0.1)
+        : blend
+      : shapeChecks.length > 0
+        ? Math.min(weakest, PASS - 0.1)
+        : 0;
+  return {
+    role,
+    totalScore: round1(total),
+    games: record?.games ?? 0,
+    rate: record?.rate ?? -1,
+    roleRate: roleRecord?.rate ?? -1,
+    roleGames: roleRecord?.games ?? 0,
+    breakdown: {
+      laneScore: noted ? measured.lane : null,
+      scaleScore: noted ? measured.scale : null,
+      impactScore: noted ? measured.impact : null,
+      counterScore: round1(counterScore),
+      synergyScore: round1(synergyScore),
+      metaScore: round1(metaScore),
+    },
+  };
+}
+
+function betterRole(
+  row: { totalScore: number; roleRate: number; roleGames: number; role: number },
+  lead: { totalScore: number; roleRate: number; roleGames: number; role: number }
+): boolean {
+  return (
+    row.totalScore > lead.totalScore ||
+    (row.totalScore === lead.totalScore && row.roleRate > lead.roleRate) ||
+    (row.totalScore === lead.totalScore &&
+      row.roleRate === lead.roleRate &&
+      row.roleGames > lead.roleGames) ||
+    (row.totalScore === lead.totalScore &&
+      row.roleRate === lead.roleRate &&
+      row.roleGames === lead.roleGames &&
+      row.role < lead.role)
+  );
+}
+
 function pickBestPositionForRole(hero: Hero, role: number): number {
-  if (hero.positions.includes(role)) return role;
+  if (role >= 1 && role <= 5) return role;
   return hero.positions[0] ?? role;
 }
 
@@ -158,6 +392,7 @@ function pickBestPositionForRole(hero: Hero, role: number): number {
 function scoreCounter(
   hero: Hero,
   enemies: Hero[],
+  unseenCarries: WeightedHero[],
   yourRole: number,
   matchups: MatchupTable,
   meta: HeroMetaTable,
@@ -180,27 +415,89 @@ function scoreCounter(
     const trusted = m && m.gamesPlayed >= MATCHUP_SAMPLE_FLOOR;
     const lanes = enemy.positions.some((p) => laneOpponents.includes(p));
     const weight = lanes ? LANE_WEIGHT : 1;
-
-    if (trusted) {
-      const other = meta[enemy.id];
-      if (!other || m.gamesPlayed <= 0) continue;
-      const expected = 0.5 + model.beta * (own.winRate - other.winRate);
-      const residual = m.winRate - expected;
-      const confidence = m.gamesPlayed / (m.gamesPlayed + model.prior);
-      weighted += residual * confidence * weight;
-      totalWeight += weight;
-      continue;
-    }
-
-    if (known == null) continue;
-    // Same units as the returned score, so a kit value of 80 is a real counter.
-    weighted += ((known - 50) / (100 * model.scale)) * weight;
+    const edge = matchupEdge(enemy.id, m, known, trusted, own, meta, model);
+    if (edge == null) continue;
+    weighted += edge * weight;
     totalWeight += weight;
+  }
+
+  if (unseenCarries.length > 0) {
+    let priorEdge = 0;
+    let priorWeight = 0;
+    for (const carry of unseenCarries) {
+      const m = row[carry.hero.id];
+      const known = kit[hero.id]?.[carry.hero.id];
+      const trusted = Boolean(m && m.gamesPlayed >= MATCHUP_SAMPLE_FLOOR);
+      const edge = matchupEdge(carry.hero.id, m, known, trusted, own, meta, model);
+      if (edge == null) continue;
+      priorEdge += edge * carry.weight;
+      priorWeight += carry.weight;
+    }
+    if (priorWeight > 0) {
+      weighted += (priorEdge / priorWeight) * LANE_WEIGHT;
+      totalWeight += LANE_WEIGHT;
+    }
   }
 
   if (totalWeight === 0) return 50;
   const edge = weighted / totalWeight;
   return clamp(50 + edge * 100 * model.scale);
+}
+
+function matchupEdge(
+  enemyId: number,
+  matchup: { gamesPlayed: number; winRate: number } | undefined,
+  kitScore: number | undefined,
+  trusted: boolean,
+  own: { winRate: number },
+  meta: HeroMetaTable,
+  model: CounterModel
+): number | null {
+  if (trusted && matchup) {
+    const other = meta[enemyId];
+    if (!other || matchup.gamesPlayed <= 0) return null;
+    const expected = 0.5 + model.beta * (own.winRate - other.winRate);
+    const residual = matchup.winRate - expected;
+    const confidence = matchup.gamesPlayed / (matchup.gamesPlayed + model.prior);
+    return residual * confidence;
+  }
+  if (kitScore == null) return null;
+  // Same units as the returned score, so a kit value of 80 is a real counter.
+  return (kitScore - 50) / (100 * model.scale);
+}
+
+function unseenCarryWeights(
+  yourRole: number,
+  enemies: Hero[],
+  heroes: Hero[],
+  used: Set<number>,
+  prior: Record<number, number>
+): WeightedHero[] {
+  if (yourRole !== 3 && yourRole !== 4) return [];
+  if (enemies.length === 0) return [];
+  const total = Object.values(prior).reduce((sum, games) => sum + games, 0);
+  if (total <= 0) return [];
+  if (enemies.some((enemy) => isLikelyCarry(enemy, prior, total))) return [];
+
+  const open: WeightedHero[] = [];
+  let sum = 0;
+  for (const hero of heroes) {
+    if (used.has(hero.id)) continue;
+    const games = prior[hero.id] ?? 0;
+    if (games / total < CARRY_SHARE_FLOOR) continue;
+    open.push({ hero, weight: games });
+    sum += games;
+  }
+  if (sum <= 0) return [];
+  return open.map((row) => ({ hero: row.hero, weight: row.weight / sum }));
+}
+
+function isLikelyCarry(
+  hero: Hero,
+  prior: Record<number, number>,
+  total: number
+): boolean {
+  return hero.positions[0] === 1 || (prior[hero.id] ?? 0) / total >= CARRY_SHARE_FLOOR;
 }
 
 // Rewards heroes whose roles fill gaps in the ally team and penalizes stacking
@@ -242,6 +539,11 @@ function scoreSynergy(
       score += 5;
     }
   }
+
+  const hasFront = allies.some((ally) => ally.roles.includes("Durable"));
+  const soft = allies.filter((ally) => !ally.roles.includes("Durable")).length;
+  if (!hasFront && hero.roles.includes("Durable")) score += 12;
+  if (soft >= 2 && hero.roles.includes("Durable")) score += 6;
 
   return clamp(score);
 }

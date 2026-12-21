@@ -158,9 +158,24 @@ function isBoots(name: string): boolean {
   return name.includes("boots") || name.includes("treads") || name.includes("travel");
 }
 
+const MIN_BUILD = 3;
+
+function upgradedAway(
+  item: SampleItem,
+  chosen: Map<number, SampleItem>,
+  upgrades: Map<number, number[]>
+): boolean {
+  const parents = upgrades.get(item.itemId) ?? [];
+  return parents.some((parentId) => {
+    const parent = chosen.get(parentId);
+    return parent != null && parent.withGames >= item.withGames * UPGRADE_SHARE;
+  });
+}
+
 // The items a hero actually buys, not one exact inventory that happened a few times.
 // Drops a piece that loses more than the hero usually does, and a component once its
-// upgrade is bought in most of those games.
+// upgrade is bought in most of those games. A card shorter than three items takes the
+// next most-bought items from the same games.
 export function coreBuild(
   sample: ItemSample,
   upgrades: Map<number, number[]>
@@ -177,9 +192,12 @@ export function coreBuild(
   const ranked = sample.items
     .filter((item) => item.withGames >= floor)
     .sort((a, b) => b.withGames - a.withGames);
+  const boot = ranked.find((item) => isBoots(item.name));
 
   const kept = ranked.filter((item, index) => {
-    if (sample.countsOnly || isBoots(item.name)) return true;
+    if (boot && item.itemId === boot.itemId) return true;
+    if (isBoots(item.name)) return false;
+    if (sample.countsOnly) return true;
     const wr = item.withWins / item.withGames;
     if (wr < baselineWr - WORSE_THAN_HERO) return false;
     if (index < 3) return true;
@@ -187,15 +205,27 @@ export function coreBuild(
   });
 
   const byId = new Map(kept.map((item) => [item.itemId, item]));
-  const pruned = kept.filter((item) => {
-    const parents = upgrades.get(item.itemId) ?? [];
-    return !parents.some((parentId) => {
-      const parent = byId.get(parentId);
-      return parent != null && parent.withGames >= item.withGames * UPGRADE_SHARE;
-    });
-  });
+  const pruned = kept.filter((item) => !upgradedAway(item, byId, upgrades));
+  const chosen = [...pruned];
+  if (!sample.countsOnly && chosen.length < MIN_BUILD) {
+    const have = new Set(chosen.map((item) => item.itemId));
+    const rest = sample.items
+      .filter((item) => item.withGames >= CORE_MIN_GAMES && !have.has(item.itemId))
+      .sort((a, b) => b.withGames - a.withGames);
+    let bootsSeen = chosen.some((item) => isBoots(item.name));
+    for (const item of rest) {
+      if (chosen.length >= MIN_BUILD) break;
+      if (isBoots(item.name)) {
+        if (bootsSeen) continue;
+        bootsSeen = true;
+      }
+      const pool = new Map(chosen.map((row) => [row.itemId, row]));
+      if (upgradedAway(item, pool, upgrades)) continue;
+      chosen.push(item);
+    }
+  }
 
-  const items = pruned
+  const items = chosen
     .slice(0, 5)
     .sort((a, b) => {
       const boots = Number(!isBoots(a.name)) - Number(!isBoots(b.name));
@@ -261,6 +291,49 @@ export function bestDraftItem(
   return open[0] ?? null;
 }
 
+// One item from this hero's own games against the drafted enemies.
+// Another hero's buys never count, and a purchase-count file has no win rate to use.
+export function heroDraftItem(
+  sample: ItemSample,
+  enemies: number[],
+  upgrades: Map<number, number[]>,
+  finished: Set<number>
+): ItemOption | null {
+  if (sample.countsOnly || enemies.length === 0) return null;
+  const wanted = new Set(enemies);
+  const items = new Map(sample.items.map((item) => [item.itemId, item]));
+  const rows: DraftRow[] = [];
+  for (const pair of sample.pairs) {
+    if (pair.relation !== "enemy" || !wanted.has(pair.otherHeroId)) continue;
+    const item = items.get(pair.itemId);
+    if (!item || !finished.has(item.itemId)) continue;
+    rows.push({ item, enemyId: pair.otherHeroId, vs: pair, overall: item });
+  }
+  const best = bestDraftItem(rows, upgrades);
+  if (!best) return null;
+  const without = best.vs.games - best.vs.withGames;
+  const withRate = best.vs.withWins / best.vs.withGames;
+  const withoutRate = (best.vs.wins - best.vs.withWins) / without;
+  return {
+    item: best.item,
+    score: best.edge * 100,
+    enemy: best.edge * 100,
+    ally: 0,
+    enemyCoverage: 1,
+    evidence: [
+      {
+        heroId: best.enemyId,
+        relation: "enemy",
+        withGames: best.vs.withGames,
+        withoutGames: without,
+        withWinRate: 100 * withRate,
+        withoutWinRate: 100 * withoutRate,
+        adjustment: best.edge * 100,
+      },
+    ],
+  };
+}
+
 function cardOf(item: SampleItem): StandardBuild["items"][number] {
   return { itemId: item.itemId, name: item.name, label: item.label, cost: item.cost };
 }
@@ -278,11 +351,6 @@ export function draftBuild(
   const cards = new Map(base.items.map((item) => [item.itemId, item]));
   const measured = new Set<number>();
   const forced = new Set<number>();
-
-  for (const option of rankItems(sample, context)) {
-    cards.set(option.item.itemId, cardOf(option.item));
-    measured.add(option.item.itemId);
-  }
 
   if (extra && !cards.has(extra.itemId)) {
     cards.set(extra.itemId, cardOf(extra));

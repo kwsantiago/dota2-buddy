@@ -32,6 +32,7 @@ export interface ScoreFactors {
   counter: boolean;
   synergy: boolean;
   meta: boolean;
+  winRate: boolean;
 }
 
 export const DEFAULT_FACTORS: ScoreFactors = {
@@ -40,7 +41,8 @@ export const DEFAULT_FACTORS: ScoreFactors = {
   impact: true,
   counter: true,
   synergy: true,
-  meta: false,
+  meta: true,
+  winRate: true,
 };
 
 export interface DraftState {
@@ -63,11 +65,20 @@ export interface RecommendationBreakdown {
   metaScore: number;
 }
 
+export interface RoleScore {
+  role: number;
+  totalScore: number;
+  winRate: number | null;
+  breakdown: RecommendationBreakdown;
+}
+
 export interface Recommendation {
   heroId: number;
   totalScore: number;
+  winRate: number | null;
   breakdown: RecommendationBreakdown;
   suggestedPosition: number;
+  roleScores?: RoleScore[];
   reasoning?: string;
 }
 

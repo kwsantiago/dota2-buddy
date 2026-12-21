@@ -58,7 +58,8 @@ const INITIAL_FACTORS: ScoreFactors = {
   impact: true,
   counter: true,
   synergy: true,
-  meta: false,
+  meta: true,
+  winRate: true,
 };
 
 const INITIAL_DRAFT: DraftState = {

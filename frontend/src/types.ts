@@ -19,6 +19,7 @@ export interface ScoreFactors {
   counter: boolean;
   synergy: boolean;
   meta: boolean;
+  winRate: boolean;
 }
 
 export interface DraftState {
@@ -41,11 +42,20 @@ export interface RecommendationBreakdown {
   metaScore: number;
 }
 
+export interface RoleScore {
+  role: number;
+  totalScore: number;
+  winRate: number | null;
+  breakdown: RecommendationBreakdown;
+}
+
 export interface Recommendation {
   heroId: number;
   totalScore: number;
+  winRate: number | null;
   breakdown: RecommendationBreakdown;
   suggestedPosition: number;
+  roleScores?: RoleScore[];
   reasoning?: string;
 }
 
@@ -99,7 +109,7 @@ export interface ItemAdvice {
   stale: boolean;
   pending: boolean;
   positionNote: string;
-  skills: Array<{ name: string; icon: string; levels: number[] }>;
+  skills: Array<{ name: string; icon: string; levels: number[]; games: number[] }>;
   standardBuild: {
     matches: number;
     wins: number;

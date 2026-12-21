@@ -5,6 +5,7 @@ import {
   bestDraftItem,
   coreBuild,
   draftBuild,
+  heroDraftItem,
   rankItems,
   type ItemCounts,
   type ItemSample,
@@ -149,6 +150,30 @@ describe("item ranking", () => {
     expect(labels).toEqual(["Phase Boots", "Radiance", "Blink Dagger"]);
   });
 
+  it("keeps the boot people buy and drops the other pair", () => {
+    const sample: ItemSample = {
+      heroId: 47,
+      sampleMatches: 1000,
+      standardBuilds: [],
+      items: [
+        item({ itemId: 48, name: "travel_boots", label: "Boots of Travel", cost: 2500, withGames: 400, withWins: 210 }),
+        item({ itemId: 63, name: "power_treads", label: "Power Treads", cost: 1400, withGames: 390, withWins: 180 }),
+        item({ itemId: 108, name: "ultimate_scepter", label: "Aghanim's Scepter", cost: 4200, withGames: 450, withWins: 240 }),
+        item({ itemId: 263, name: "hurricane_pike", label: "Hurricane Pike", cost: 4550, withGames: 360, withWins: 200 }),
+        item({ itemId: 609, name: "aghanims_shard", label: "Aghanim's Shard", cost: 1400, withGames: 300, withWins: 180 }),
+        item({ itemId: 147, name: "manta", label: "Manta Style", cost: 4550, withGames: 250, withWins: 140 }),
+      ],
+      pairs: [],
+    };
+    expect(coreBuild(sample, new Map())?.items.map((entry) => entry.label)).toEqual([
+      "Boots of Travel",
+      "Aghanim's Scepter",
+      "Hurricane Pike",
+      "Aghanim's Shard",
+      "Manta Style",
+    ]);
+  });
+
   it("drops a component once the upgrade is the item people finish", () => {
     const sample: ItemSample = {
       heroId: 95,
@@ -163,6 +188,25 @@ describe("item ranking", () => {
     };
     const labels = coreBuild(sample, new Map([[75, [154]]]))?.items.map((entry) => entry.label);
     expect(labels).toEqual(["Power Treads", "Sange and Yasha"]);
+  });
+
+  it("fills a short card from the same games", () => {
+    const sample: ItemSample = {
+      heroId: 65,
+      sampleMatches: 4000,
+      standardBuilds: [],
+      items: [
+        item({ itemId: 180, name: "boots_of_bearing", label: "Boots of Bearing", cost: 4100, withGames: 2000, withWins: 1100 }),
+        item({ itemId: 185, name: "drum_of_endurance", label: "Drum of Endurance", cost: 1650, withGames: 1700, withWins: 850 }),
+        item({ itemId: 1, name: "blink", label: "Blink Dagger", cost: 2250, withGames: 1500, withWins: 720 }),
+      ],
+      pairs: [],
+    };
+    expect(coreBuild(sample, new Map())?.items.map((entry) => entry.label)).toEqual([
+      "Boots of Bearing",
+      "Drum of Endurance",
+      "Blink Dagger",
+    ]);
   });
 
   it("returns nothing until an enemy is picked", () => {
@@ -206,6 +250,52 @@ describe("item ranking", () => {
       "Aghanim's Shard",
       "Monkey King Bar",
     ]);
+  });
+
+  it("uses this hero's games only, so another offlaner's Radiance cannot land here", () => {
+    const sample: ItemSample = {
+      heroId: 96,
+      sampleMatches: 83,
+      countsOnly: true,
+      standardBuilds: [],
+      items: [
+        item({ itemId: 1, name: "blink", label: "Blink Dagger", cost: 2250, withGames: 83, withWins: 0, games: 83, wins: 0 }),
+        item({ itemId: 114, name: "heart", label: "Heart of Tarrasque", cost: 5000, withGames: 67, withWins: 0, games: 67, wins: 0 }),
+      ],
+      pairs: [],
+    };
+    expect(heroDraftItem(sample, [1], new Map(), new Set([137, 114, 1]))).toBeNull();
+    const own: ItemSample = {
+      heroId: 42,
+      sampleMatches: 300,
+      standardBuilds: [],
+      items: [
+        item({
+          itemId: 137,
+          name: "radiance",
+          label: "Radiance",
+          cost: 4700,
+          games: 400,
+          wins: 220,
+          withGames: 200,
+          withWins: 110,
+        }),
+      ],
+      pairs: [
+        {
+          itemId: 137,
+          otherHeroId: 1,
+          relation: "enemy",
+          games: 100,
+          wins: 50,
+          withGames: 40,
+          withWins: 32,
+        },
+      ],
+    };
+    const picked = heroDraftItem(own, [1], new Map(), new Set([137]));
+    expect(picked?.item.label).toBe("Radiance");
+    expect(picked?.evidence[0]).toMatchObject({ heroId: 1, withGames: 40 });
   });
 
   it("picks Lotus over boots when Lotus wins more against the enemy", () => {
@@ -370,21 +460,20 @@ describe("position builds", () => {
 
   it("puts the points on the hero's ability icons", () => {
     const rows = skillRows(32, [
-      { level: 1, name: "Blink Strike", games: 10 },
-      { level: 2, name: "Tricks of the Trade", games: 10 },
-      { level: 3, name: "Blink Strike", games: 10 },
+      { level: 1, name: "Blink Strike", games: 40 },
+      { level: 2, name: "Tricks of the Trade", games: 40 },
+      { level: 3, name: "Blink Strike", games: 40 },
       { level: 4, name: "Smoke Screen", games: 10 },
-      { level: 5, name: "Blink Strike", games: 10 },
-      { level: 6, name: "Cloak and Dagger", games: 10 },
-      { level: 7, name: "Blink Strike", games: 10 },
+      { level: 5, name: "Blink Strike", games: 40 },
+      { level: 6, name: "Cloak and Dagger", games: 40 },
+      { level: 7, name: "Blink Strike", games: 40 },
     ]);
     expect(rows.map((row) => row.name)).toEqual([
-      "Smoke Screen",
       "Blink Strike",
       "Tricks of the Trade",
       "Cloak and Dagger",
     ]);
     expect(rows.find((row) => row.name === "Blink Strike")?.levels).toEqual([1, 3, 5, 7]);
-    expect(rows[0]?.icon).toBe("riki_smoke_screen");
+    expect(rows[0]?.icon).toBe("riki_blink_strike");
   });
 });

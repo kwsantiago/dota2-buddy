@@ -8,14 +8,15 @@ import {
   getHero,
   getMatchups,
   getHeroMeta,
+  getCarryPrior,
   getDataStatus,
   reloadDynamicData,
 } from "./data/loader.js";
 import { recommend } from "./engine/recommendation.js";
-import { draftBuild, rankItems } from "./engine/items.js";
-import { draftAddition } from "./data/draft_pool.js";
+import { draftBuild, heroDraftItem } from "./engine/items.js";
 import {
   dailyBuilds,
+  finishedItemIds,
   itemUpgrades,
   loadItemSample,
   positionNote,
@@ -169,15 +170,13 @@ app.post("/api/items", async (req, res) => {
     }
     const { sample, skills, positionNote: note, fetchedAt, stale } = loaded;
     const allies = parsed.value.allyHeroIds.filter((id) => id !== parsed.value.heroId);
-    const added = draftAddition(parsed.value.role, parsed.value.enemyHeroIds);
-    const options = rankItems(sample, {
-      heroId: parsed.value.heroId,
-      enemies: parsed.value.enemyHeroIds,
-      allies,
-    }).slice(0, 6);
-    if (added && !options.some((option) => option.item.itemId === added.item.itemId)) {
-      options.unshift(added);
-    }
+    const added = heroDraftItem(
+      sample,
+      parsed.value.enemyHeroIds,
+      itemUpgrades(),
+      new Set(finishedItemIds())
+    );
+    const options = added ? [added] : [];
     const build = draftBuild(
       sample,
       itemUpgrades(),
@@ -290,13 +289,17 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
 });
 
 function buildRecommendations(draft: DraftState) {
-  return recommend({
-    heroes: getHeroes(),
-    matchups: getMatchups(),
-    meta: getHeroMeta(),
-    profile: getProfile(),
-    draft,
-  });
+  return recommend(
+    {
+      heroes: getHeroes(),
+      matchups: getMatchups(),
+      meta: getHeroMeta(),
+      profile: getProfile(),
+      carryPrior: getCarryPrior(),
+      draft,
+    },
+    draft.yourRole === 0 ? 0 : 15
+  );
 }
 
 // Detail to the console; the client never sees paths or upstream errors.

@@ -1,0 +1,3985 @@
+{
+  "_meta": {
+    "source": "stratz",
+    "bracket": "LEGEND_ANCIENT",
+    "generatedAt": "2026-12-17T14:34:04.105Z"
+  },
+  "heroes": {
+    "1": {
+      "lane": 80,
+      "scale": 84,
+      "impact": 74
+    },
+    "2": {
+      "lane": 82,
+      "scale": 83,
+      "impact": 92
+    },
+    "3": {
+      "lane": 54,
+      "scale": 92,
+      "impact": 80
+    },
+    "4": {
+      "lane": 88,
+      "scale": 52,
+      "impact": 99
+    },
+    "5": {
+      "lane": 71,
+      "scale": 68,
+      "impact": 93
+    },
+    "6": {
+      "lane": 94,
+      "scale": 32,
+      "impact": 50
+    },
+    "7": {
+      "lane": 63,
+      "scale": 58,
+      "impact": 44
+    },
+    "8": {
+      "lane": 95,
+      "scale": 62,
+      "impact": 80
+    },
+    "9": {
+      "lane": 86,
+      "scale": 91,
+      "impact": 70
+    },
+    "10": {
+      "lane": 69,
+      "scale": 75,
+      "impact": 83
+    },
+    "11": {
+      "lane": 86,
+      "scale": 91,
+      "impact": 73
+    },
+    "12": {
+      "lane": 67,
+      "scale": 95,
+      "impact": 65
+    },
+    "13": {
+      "lane": 57,
+      "scale": 77,
+      "impact": 91
+    },
+    "14": {
+      "lane": 84,
+      "scale": 46,
+      "impact": 39
+    },
+    "15": {
+      "lane": 89,
+      "scale": 29,
+      "impact": 91
+    },
+    "16": {
+      "lane": 59,
+      "scale": 85,
+      "impact": 63
+    },
+    "17": {
+      "lane": 65,
+      "scale": 98,
+      "impact": 52
+    },
+    "18": {
+      "lane": 72,
+      "scale": 55,
+      "impact": 69
+    },
+    "19": {
+      "lane": 65,
+      "scale": 7,
+      "impact": 80
+    },
+    "20": {
+      "lane": 77,
+      "scale": 65,
+      "impact": 76
+    },
+    "21": {
+      "lane": 82,
+      "scale": 16,
+      "impact": 89
+    },
+    "22": {
+      "lane": 75,
+      "scale": 86,
+      "impact": 93
+    },
+    "23": {
+      "lane": 92,
+      "scale": 57,
+      "impact": 91
+    },
+    "25": {
+      "lane": 82,
+      "scale": 86,
+      "impact": 60
+    },
+    "26": {
+      "lane": 69,
+      "scale": 92,
+      "impact": 24
+    },
+    "27": {
+      "lane": 60,
+      "scale": 61,
+      "impact": 93
+    },
+    "28": {
+      "lane": 25,
+      "scale": 96,
+      "impact": 22
+    },
+    "29": {
+      "lane": 51,
+      "scale": 87,
+      "impact": 29
+    },
+    "30": {
+      "lane": 97,
+      "scale": 64,
+      "impact": 93
+    },
+    "31": {
+      "lane": 80,
+      "scale": 72,
+      "impact": 89
+    },
+    "32": {
+      "lane": 53,
+      "scale": 54,
+      "impact": 95
+    },
+    "33": {
+      "lane": 71,
+      "scale": 65,
+      "impact": 87
+    },
+    "34": {
+      "lane": 80,
+      "scale": 90,
+      "impact": 94
+    },
+    "35": {
+      "lane": 84,
+      "scale": 5,
+      "impact": 75
+    },
+    "36": {
+      "lane": 94,
+      "scale": 70,
+      "impact": 90
+    },
+    "37": {
+      "lane": 90,
+      "scale": 10,
+      "impact": 98
+    },
+    "38": {
+      "lane": 96,
+      "scale": 2,
+      "impact": 95
+    },
+    "39": {
+      "lane": 55,
+      "scale": 82,
+      "impact": 83
+    },
+    "40": {
+      "lane": 95,
+      "scale": 20,
+      "impact": 89
+    },
+    "41": {
+      "lane": 51,
+      "scale": 97,
+      "impact": 15
+    },
+    "42": {
+      "lane": 85,
+      "scale": 67,
+      "impact": 88
+    },
+    "43": {
+      "lane": 90,
+      "scale": 25,
+      "impact": 87
+    },
+    "44": {
+      "lane": 55,
+      "scale": 99,
+      "impact": 39
+    },
+    "45": {
+      "lane": 71,
+      "scale": 9,
+      "impact": 98
+    },
+    "46": {
+      "lane": 70,
+      "scale": 17,
+      "impact": 76
+    },
+    "47": {
+      "lane": 74,
+      "scale": 6,
+      "impact": 65
+    },
+    "48": {
+      "lane": 61,
+      "scale": 33,
+      "impact": 87
+    },
+    "49": {
+      "lane": 78,
+      "scale": 79,
+      "impact": 81
+    },
+    "50": {
+      "lane": 93,
+      "scale": 53,
+      "impact": 59
+    },
+    "51": {
+      "lane": 51,
+      "scale": 66,
+      "impact": 59
+    },
+    "52": {
+      "lane": 72,
+      "scale": 93,
+      "impact": 83
+    },
+    "53": {
+      "lane": 93,
+      "scale": 49,
+      "impact": 93
+    },
+    "54": {
+      "lane": 63,
+      "scale": 80,
+      "impact": 46
+    },
+    "55": {
+      "lane": 94,
+      "scale": 89,
+      "impact": 71
+    },
+    "56": {
+      "lane": 97,
+      "scale": 51,
+      "impact": 98
+    },
+    "57": {
+      "lane": 90,
+      "scale": 52,
+      "impact": 74
+    },
+    "58": {
+      "lane": 64,
+      "scale": 36,
+      "impact": 85
+    },
+    "59": {
+      "lane": 88,
+      "scale": 42,
+      "impact": 71
+    },
+    "60": {
+      "lane": 98,
+      "scale": 73,
+      "impact": 96
+    },
+    "61": {
+      "lane": 95,
+      "scale": 0,
+      "impact": 98
+    },
+    "62": {
+      "lane": 77,
+      "scale": 77,
+      "impact": 52
+    },
+    "63": {
+      "lane": 84,
+      "scale": 56,
+      "impact": 91
+    },
+    "64": {
+      "lane": 82,
+      "scale": 44,
+      "impact": 89
+    },
+    "65": {
+      "lane": 53,
+      "scale": 95,
+      "impact": 82
+    },
+    "66": {
+      "lane": 99,
+      "scale": 53,
+      "impact": 98
+    },
+    "67": {
+      "lane": 57,
+      "scale": 96,
+      "impact": 94
+    },
+    "68": {
+      "lane": 51,
+      "scale": 79,
+      "impact": 55
+    },
+    "69": {
+      "lane": 73,
+      "scale": 98,
+      "impact": 71
+    },
+    "70": {
+      "lane": 82,
+      "scale": 35,
+      "impact": 87
+    },
+    "71": {
+      "lane": 88,
+      "scale": 81,
+      "impact": 37
+    },
+    "72": {
+      "lane": 60,
+      "scale": 64,
+      "impact": 85
+    },
+    "73": {
+      "lane": 99,
+      "scale": 39,
+      "impact": 68
+    },
+    "74": {
+      "lane": 51,
+      "scale": 74,
+      "impact": 85
+    },
+    "75": {
+      "lane": 95,
+      "scale": 78,
+      "impact": 99
+    },
+    "76": {
+      "lane": 70,
+      "scale": 84,
+      "impact": 97
+    },
+    "77": {
+      "lane": 99,
+      "scale": 3,
+      "impact": 95
+    },
+    "78": {
+      "lane": 57,
+      "scale": 70,
+      "impact": 84
+    },
+    "79": {
+      "lane": 75,
+      "scale": 88,
+      "impact": 81
+    },
+    "80": {
+      "lane": 92,
+      "scale": 21,
+      "impact": 90
+    },
+    "81": {
+      "lane": 69,
+      "scale": 40,
+      "impact": 78
+    },
+    "82": {
+      "lane": 97,
+      "scale": 59,
+      "impact": 94
+    },
+    "83": {
+      "lane": 64,
+      "scale": 73,
+      "impact": 78
+    },
+    "84": {
+      "lane": 62,
+      "scale": 47,
+      "impact": 85
+    },
+    "85": {
+      "lane": 99,
+      "scale": 14,
+      "impact": 54
+    },
+    "86": {
+      "lane": 69,
+      "scale": 31,
+      "impact": 67
+    },
+    "87": {
+      "lane": 58,
+      "scale": 60,
+      "impact": 86
+    },
+    "88": {
+      "lane": 54,
+      "scale": 66,
+      "impact": 63
+    },
+    "89": {
+      "lane": 59,
+      "scale": 74,
+      "impact": 92
+    },
+    "90": {
+      "lane": 99,
+      "scale": 12,
+      "impact": 71
+    },
+    "91": {
+      "lane": 73,
+      "scale": 24,
+      "impact": 80
+    },
+    "92": {
+      "lane": 64,
+      "scale": 55,
+      "impact": 98
+    },
+    "93": {
+      "lane": 25,
+      "scale": 67,
+      "impact": 43
+    },
+    "94": {
+      "lane": 78,
+      "scale": 100,
+      "impact": 30
+    },
+    "95": {
+      "lane": 90,
+      "scale": 57,
+      "impact": 94
+    },
+    "96": {
+      "lane": 62,
+      "scale": 97,
+      "impact": 36
+    },
+    "97": {
+      "lane": 83,
+      "scale": 43,
+      "impact": 33
+    },
+    "98": {
+      "lane": 53,
+      "scale": 94,
+      "impact": 61
+    },
+    "99": {
+      "lane": 87,
+      "scale": 85,
+      "impact": 98
+    },
+    "100": {
+      "lane": 62,
+      "scale": 71,
+      "impact": 26
+    },
+    "101": {
+      "lane": 73,
+      "scale": 28,
+      "impact": 93
+    },
+    "102": {
+      "lane": 67,
+      "scale": 54,
+      "impact": 57
+    },
+    "103": {
+      "lane": 60,
+      "scale": 78,
+      "impact": 88
+    },
+    "104": {
+      "lane": 76,
+      "scale": 59,
+      "impact": 89
+    },
+    "105": {
+      "lane": 80,
+      "scale": 58,
+      "impact": 98
+    },
+    "106": {
+      "lane": 67,
+      "scale": 26,
+      "impact": 98
+    },
+    "107": {
+      "lane": 58,
+      "scale": 90,
+      "impact": 90
+    },
+    "108": {
+      "lane": 80,
+      "scale": 37,
+      "impact": 98
+    },
+    "109": {
+      "lane": 74,
+      "scale": 13,
+      "impact": 91
+    },
+    "110": {
+      "lane": 90,
+      "scale": 61,
+      "impact": 80
+    },
+    "111": {
+      "lane": 84,
+      "scale": 62,
+      "impact": 89
+    },
+    "112": {
+      "lane": 56,
+      "scale": 23,
+      "impact": 84
+    },
+    "113": {
+      "lane": 76,
+      "scale": 89,
+      "impact": 79
+    },
+    "114": {
+      "lane": 92,
+      "scale": 93,
+      "impact": 65
+    },
+    "119": {
+      "lane": 86,
+      "scale": 82,
+      "impact": 98
+    },
+    "120": {
+      "lane": 69,
+      "scale": 69,
+      "impact": 40
+    },
+    "121": {
+      "lane": 88,
+      "scale": 80,
+      "impact": 96
+    },
+    "123": {
+      "lane": 56,
+      "scale": 68,
+      "impact": 66
+    },
+    "126": {
+      "lane": 61,
+      "scale": 72,
+      "impact": 80
+    },
+    "128": {
+      "lane": 67,
+      "scale": 71,
+      "impact": 76
+    },
+    "129": {
+      "lane": 58,
+      "scale": 83,
+      "impact": 74
+    },
+    "131": {
+      "lane": 67,
+      "scale": 76,
+      "impact": 80
+    },
+    "135": {
+      "lane": 74,
+      "scale": 60,
+      "impact": 64
+    },
+    "136": {
+      "lane": 78,
+      "scale": 51,
+      "impact": 67
+    },
+    "137": {
+      "lane": 55,
+      "scale": 99,
+      "impact": 29
+    },
+    "138": {
+      "lane": 76,
+      "scale": 63,
+      "impact": 69
+    },
+    "145": {
+      "lane": 86,
+      "scale": 19,
+      "impact": 76
+    },
+    "150": {
+      "lane": 97,
+      "scale": 76,
+      "impact": 53
+    },
+    "155": {
+      "lane": 65,
+      "scale": 87,
+      "impact": 37
+    }
+  },
+  "roles": {
+    "1": {
+      "1": {
+        "lane": 73,
+        "scale": 80,
+        "impact": 74
+      },
+      "4": {
+        "lane": 80,
+        "scale": 55,
+        "impact": 99
+      },
+      "6": {
+        "lane": 84,
+        "scale": 41,
+        "impact": 54
+      },
+      "8": {
+        "lane": 86,
+        "scale": 67,
+        "impact": 79
+      },
+      "9": {
+        "lane": 61,
+        "scale": 96,
+        "impact": 46
+      },
+      "10": {
+        "lane": 64,
+        "scale": 77,
+        "impact": 81
+      },
+      "11": {
+        "lane": 90,
+        "scale": 21,
+        "impact": 78
+      },
+      "12": {
+        "lane": 63,
+        "scale": 89,
+        "impact": 65
+      },
+      "14": {
+        "lane": 76,
+        "scale": 17,
+        "impact": 71
+      },
+      "15": {
+        "lane": 94,
+        "scale": 46,
+        "impact": 92
+      },
+      "18": {
+        "lane": 66,
+        "scale": 58,
+        "impact": 72
+      },
+      "19": {
+        "lane": 60,
+        "scale": 25,
+        "impact": 67
+      },
+      "20": {
+        "lane": 70,
+        "scale": 65,
+        "impact": 58
+      },
+      "21": {
+        "lane": 89,
+        "scale": 14,
+        "impact": 67
+      },
+      "32": {
+        "lane": 52,
+        "scale": 56,
+        "impact": 95
+      },
+      "35": {
+        "lane": 92,
+        "scale": 4,
+        "impact": 87
+      },
+      "36": {
+        "lane": 99,
+        "scale": 8,
+        "impact": 97
+      },
+      "41": {
+        "lane": 37,
+        "scale": 94,
+        "impact": 17
+      },
+      "42": {
+        "lane": 85,
+        "scale": 53,
+        "impact": 88
+      },
+      "44": {
+        "lane": 53,
+        "scale": 98,
+        "impact": 26
+      },
+      "46": {
+        "lane": 66,
+        "scale": 34,
+        "impact": 76
+      },
+      "47": {
+        "lane": 95,
+        "scale": 6,
+        "impact": 85
+      },
+      "48": {
+        "lane": 56,
+        "scale": 43,
+        "impact": 85
+      },
+      "49": {
+        "lane": 91,
+        "scale": 39,
+        "impact": 71
+      },
+      "53": {
+        "lane": 87,
+        "scale": 23,
+        "impact": 96
+      },
+      "54": {
+        "lane": 59,
+        "scale": 79,
+        "impact": 49
+      },
+      "56": {
+        "lane": 96,
+        "scale": 51,
+        "impact": 96
+      },
+      "61": {
+        "lane": 82,
+        "scale": 1,
+        "impact": 99
+      },
+      "63": {
+        "lane": 77,
+        "scale": 60,
+        "impact": 81
+      },
+      "65": {
+        "lane": 51,
+        "scale": 86,
+        "impact": 86
+      },
+      "67": {
+        "lane": 54,
+        "scale": 91,
+        "impact": 90
+      },
+      "70": {
+        "lane": 75,
+        "scale": 45,
+        "impact": 72
+      },
+      "72": {
+        "lane": 65,
+        "scale": 84,
+        "impact": 40
+      },
+      "73": {
+        "lane": 100,
+        "scale": 48,
+        "impact": 68
+      },
+      "75": {
+        "lane": 58,
+        "scale": 26,
+        "impact": 51
+      },
+      "76": {
+        "lane": 57,
+        "scale": 82,
+        "impact": 97
+      },
+      "77": {
+        "lane": 93,
+        "scale": 3,
+        "impact": 97
+      },
+      "80": {
+        "lane": 98,
+        "scale": 15,
+        "impact": 90
+      },
+      "81": {
+        "lane": 72,
+        "scale": 28,
+        "impact": 70
+      },
+      "82": {
+        "lane": 97,
+        "scale": 61,
+        "impact": 94
+      },
+      "89": {
+        "lane": 55,
+        "scale": 75,
+        "impact": 92
+      },
+      "93": {
+        "lane": 12,
+        "scale": 72,
+        "impact": 43
+      },
+      "94": {
+        "lane": 69,
+        "scale": 99,
+        "impact": 30
+      },
+      "95": {
+        "lane": 81,
+        "scale": 63,
+        "impact": 92
+      },
+      "97": {
+        "lane": 88,
+        "scale": 19,
+        "impact": 35
+      },
+      "99": {
+        "lane": 91,
+        "scale": 70,
+        "impact": 99
+      },
+      "102": {
+        "lane": 79,
+        "scale": 10,
+        "impact": 74
+      },
+      "104": {
+        "lane": 62,
+        "scale": 30,
+        "impact": 88
+      },
+      "109": {
+        "lane": 67,
+        "scale": 32,
+        "impact": 90
+      },
+      "113": {
+        "lane": 71,
+        "scale": 92,
+        "impact": 83
+      },
+      "114": {
+        "lane": 83,
+        "scale": 87,
+        "impact": 56
+      },
+      "126": {
+        "lane": 74,
+        "scale": 37,
+        "impact": 79
+      },
+      "136": {
+        "lane": 78,
+        "scale": 12,
+        "impact": 83
+      },
+      "138": {
+        "lane": 68,
+        "scale": 68,
+        "impact": 65
+      },
+      "145": {
+        "lane": 78,
+        "scale": 35,
+        "impact": 63
+      },
+      "150": {
+        "lane": 53,
+        "scale": 74,
+        "impact": 78
+      }
+    },
+    "2": {
+      "1": {
+        "lane": 80,
+        "scale": 90,
+        "impact": 66
+      },
+      "2": {
+        "lane": 78,
+        "scale": 76,
+        "impact": 88
+      },
+      "4": {
+        "lane": 68,
+        "scale": 59,
+        "impact": 98
+      },
+      "6": {
+        "lane": 61,
+        "scale": 89,
+        "impact": 70
+      },
+      "7": {
+        "lane": 69,
+        "scale": 58,
+        "impact": 64
+      },
+      "8": {
+        "lane": 75,
+        "scale": 96,
+        "impact": 71
+      },
+      "9": {
+        "lane": 72,
+        "scale": 95,
+        "impact": 53
+      },
+      "10": {
+        "lane": 59,
+        "scale": 98,
+        "impact": 82
+      },
+      "11": {
+        "lane": 92,
+        "scale": 85,
+        "impact": 73
+      },
+      "13": {
+        "lane": 65,
+        "scale": 71,
+        "impact": 91
+      },
+      "14": {
+        "lane": 76,
+        "scale": 37,
+        "impact": 34
+      },
+      "15": {
+        "lane": 76,
+        "scale": 65,
+        "impact": 85
+      },
+      "16": {
+        "lane": 67,
+        "scale": 74,
+        "impact": 75
+      },
+      "17": {
+        "lane": 74,
+        "scale": 96,
+        "impact": 52
+      },
+      "19": {
+        "lane": 54,
+        "scale": 44,
+        "impact": 62
+      },
+      "20": {
+        "lane": 60,
+        "scale": 77,
+        "impact": 69
+      },
+      "21": {
+        "lane": 88,
+        "scale": 56,
+        "impact": 72
+      },
+      "22": {
+        "lane": 82,
+        "scale": 94,
+        "impact": 98
+      },
+      "23": {
+        "lane": 98,
+        "scale": 53,
+        "impact": 86
+      },
+      "25": {
+        "lane": 87,
+        "scale": 78,
+        "impact": 63
+      },
+      "26": {
+        "lane": 51,
+        "scale": 97,
+        "impact": 14
+      },
+      "28": {
+        "lane": 57,
+        "scale": 91,
+        "impact": 26
+      },
+      "29": {
+        "lane": 71,
+        "scale": 67,
+        "impact": 40
+      },
+      "32": {
+        "lane": 39,
+        "scale": 62,
+        "impact": 93
+      },
+      "34": {
+        "lane": 86,
+        "scale": 85,
+        "impact": 90
+      },
+      "35": {
+        "lane": 90,
+        "scale": 10,
+        "impact": 81
+      },
+      "36": {
+        "lane": 97,
+        "scale": 64,
+        "impact": 89
+      },
+      "38": {
+        "lane": 97,
+        "scale": 1,
+        "impact": 96
+      },
+      "39": {
+        "lane": 64,
+        "scale": 73,
+        "impact": 87
+      },
+      "41": {
+        "lane": 3,
+        "scale": 99,
+        "impact": 38
+      },
+      "42": {
+        "lane": 79,
+        "scale": 80,
+        "impact": 90
+      },
+      "43": {
+        "lane": 94,
+        "scale": 25,
+        "impact": 88
+      },
+      "44": {
+        "lane": 53,
+        "scale": 99,
+        "impact": 46
+      },
+      "45": {
+        "lane": 63,
+        "scale": 19,
+        "impact": 94
+      },
+      "46": {
+        "lane": 70,
+        "scale": 76,
+        "impact": 85
+      },
+      "47": {
+        "lane": 83,
+        "scale": 15,
+        "impact": 72
+      },
+      "48": {
+        "lane": 55,
+        "scale": 86,
+        "impact": 87
+      },
+      "49": {
+        "lane": 92,
+        "scale": 69,
+        "impact": 79
+      },
+      "50": {
+        "lane": 88,
+        "scale": 8,
+        "impact": 42
+      },
+      "52": {
+        "lane": 82,
+        "scale": 87,
+        "impact": 84
+      },
+      "53": {
+        "lane": 90,
+        "scale": 21,
+        "impact": 95
+      },
+      "56": {
+        "lane": 93,
+        "scale": 57,
+        "impact": 93
+      },
+      "57": {
+        "lane": 91,
+        "scale": 53,
+        "impact": 73
+      },
+      "58": {
+        "lane": 56,
+        "scale": 51,
+        "impact": 73
+      },
+      "59": {
+        "lane": 94,
+        "scale": 41,
+        "impact": 76
+      },
+      "60": {
+        "lane": 84,
+        "scale": 60,
+        "impact": 96
+      },
+      "61": {
+        "lane": 98,
+        "scale": 5,
+        "impact": 99
+      },
+      "63": {
+        "lane": 52,
+        "scale": 92,
+        "impact": 77
+      },
+      "64": {
+        "lane": 52,
+        "scale": 46,
+        "impact": 89
+      },
+      "65": {
+        "lane": 60,
+        "scale": 93,
+        "impact": 82
+      },
+      "68": {
+        "lane": 18,
+        "scale": 72,
+        "impact": 70
+      },
+      "69": {
+        "lane": 79,
+        "scale": 88,
+        "impact": 61
+      },
+      "70": {
+        "lane": 77,
+        "scale": 60,
+        "impact": 84
+      },
+      "71": {
+        "lane": 25,
+        "scale": 87,
+        "impact": 43
+      },
+      "72": {
+        "lane": 31,
+        "scale": 84,
+        "impact": 79
+      },
+      "73": {
+        "lane": 100,
+        "scale": 79,
+        "impact": 64
+      },
+      "74": {
+        "lane": 58,
+        "scale": 69,
+        "impact": 85
+      },
+      "75": {
+        "lane": 46,
+        "scale": 75,
+        "impact": 99
+      },
+      "76": {
+        "lane": 81,
+        "scale": 74,
+        "impact": 97
+      },
+      "77": {
+        "lane": 95,
+        "scale": 3,
+        "impact": 97
+      },
+      "80": {
+        "lane": 95,
+        "scale": 24,
+        "impact": 92
+      },
+      "82": {
+        "lane": 99,
+        "scale": 58,
+        "impact": 95
+      },
+      "84": {
+        "lane": 67,
+        "scale": 67,
+        "impact": 63
+      },
+      "86": {
+        "lane": 74,
+        "scale": 34,
+        "impact": 79
+      },
+      "88": {
+        "lane": 53,
+        "scale": 62,
+        "impact": 58
+      },
+      "90": {
+        "lane": 99,
+        "scale": 17,
+        "impact": 71
+      },
+      "91": {
+        "lane": 72,
+        "scale": 30,
+        "impact": 68
+      },
+      "92": {
+        "lane": 63,
+        "scale": 51,
+        "impact": 98
+      },
+      "93": {
+        "lane": 10,
+        "scale": 80,
+        "impact": 49
+      },
+      "94": {
+        "lane": 66,
+        "scale": 100,
+        "impact": 65
+      },
+      "95": {
+        "lane": 65,
+        "scale": 89,
+        "impact": 86
+      },
+      "97": {
+        "lane": 89,
+        "scale": 55,
+        "impact": 30
+      },
+      "98": {
+        "lane": 70,
+        "scale": 82,
+        "impact": 71
+      },
+      "100": {
+        "lane": 61,
+        "scale": 61,
+        "impact": 60
+      },
+      "101": {
+        "lane": 59,
+        "scale": 48,
+        "impact": 94
+      },
+      "102": {
+        "lane": 56,
+        "scale": 55,
+        "impact": 44
+      },
+      "104": {
+        "lane": 57,
+        "scale": 64,
+        "impact": 83
+      },
+      "105": {
+        "lane": 55,
+        "scale": 39,
+        "impact": 99
+      },
+      "106": {
+        "lane": 75,
+        "scale": 28,
+        "impact": 92
+      },
+      "107": {
+        "lane": 64,
+        "scale": 68,
+        "impact": 92
+      },
+      "110": {
+        "lane": 83,
+        "scale": 12,
+        "impact": 97
+      },
+      "113": {
+        "lane": 85,
+        "scale": 83,
+        "impact": 82
+      },
+      "114": {
+        "lane": 80,
+        "scale": 81,
+        "impact": 66
+      },
+      "119": {
+        "lane": 51,
+        "scale": 92,
+        "impact": 95
+      },
+      "120": {
+        "lane": 78,
+        "scale": 63,
+        "impact": 51
+      },
+      "126": {
+        "lane": 68,
+        "scale": 66,
+        "impact": 80
+      },
+      "128": {
+        "lane": 91,
+        "scale": 83,
+        "impact": 43
+      },
+      "129": {
+        "lane": 73,
+        "scale": 70,
+        "impact": 59
+      },
+      "135": {
+        "lane": 84,
+        "scale": 54,
+        "impact": 61
+      },
+      "136": {
+        "lane": 86,
+        "scale": 52,
+        "impact": 78
+      },
+      "137": {
+        "lane": 62,
+        "scale": 94,
+        "impact": 30
+      },
+      "138": {
+        "lane": 71,
+        "scale": 78,
+        "impact": 78
+      },
+      "145": {
+        "lane": 87,
+        "scale": 32,
+        "impact": 91
+      },
+      "150": {
+        "lane": 96,
+        "scale": 71,
+        "impact": 69
+      }
+    },
+    "3": {
+      "1": {
+        "lane": 79,
+        "scale": 99,
+        "impact": 74
+      },
+      "2": {
+        "lane": 87,
+        "scale": 76,
+        "impact": 92
+      },
+      "4": {
+        "lane": 75,
+        "scale": 53,
+        "impact": 99
+      },
+      "7": {
+        "lane": 67,
+        "scale": 34,
+        "impact": 61
+      },
+      "8": {
+        "lane": 82,
+        "scale": 94,
+        "impact": 81
+      },
+      "9": {
+        "lane": 25,
+        "scale": 97,
+        "impact": 41
+      },
+      "14": {
+        "lane": 81,
+        "scale": 31,
+        "impact": 48
+      },
+      "15": {
+        "lane": 93,
+        "scale": 26,
+        "impact": 93
+      },
+      "16": {
+        "lane": 68,
+        "scale": 83,
+        "impact": 80
+      },
+      "18": {
+        "lane": 66,
+        "scale": 90,
+        "impact": 84
+      },
+      "19": {
+        "lane": 55,
+        "scale": 80,
+        "impact": 55
+      },
+      "20": {
+        "lane": 72,
+        "scale": 71,
+        "impact": 80
+      },
+      "21": {
+        "lane": 87,
+        "scale": 58,
+        "impact": 89
+      },
+      "23": {
+        "lane": 95,
+        "scale": 54,
+        "impact": 91
+      },
+      "26": {
+        "lane": 5,
+        "scale": 93,
+        "impact": 5
+      },
+      "28": {
+        "lane": 54,
+        "scale": 92,
+        "impact": 20
+      },
+      "29": {
+        "lane": 61,
+        "scale": 79,
+        "impact": 23
+      },
+      "32": {
+        "lane": 59,
+        "scale": 59,
+        "impact": 95
+      },
+      "33": {
+        "lane": 80,
+        "scale": 60,
+        "impact": 88
+      },
+      "35": {
+        "lane": 68,
+        "scale": 48,
+        "impact": 85
+      },
+      "36": {
+        "lane": 100,
+        "scale": 66,
+        "impact": 90
+      },
+      "38": {
+        "lane": 98,
+        "scale": 1,
+        "impact": 97
+      },
+      "39": {
+        "lane": 56,
+        "scale": 82,
+        "impact": 88
+      },
+      "40": {
+        "lane": 56,
+        "scale": 18,
+        "impact": 95
+      },
+      "41": {
+        "lane": 52,
+        "scale": 95,
+        "impact": 51
+      },
+      "42": {
+        "lane": 89,
+        "scale": 61,
+        "impact": 91
+      },
+      "43": {
+        "lane": 94,
+        "scale": 12,
+        "impact": 93
+      },
+      "47": {
+        "lane": 91,
+        "scale": 15,
+        "impact": 84
+      },
+      "49": {
+        "lane": 85,
+        "scale": 74,
+        "impact": 86
+      },
+      "51": {
+        "lane": 44,
+        "scale": 42,
+        "impact": 82
+      },
+      "53": {
+        "lane": 75,
+        "scale": 9,
+        "impact": 94
+      },
+      "54": {
+        "lane": 58,
+        "scale": 87,
+        "impact": 72
+      },
+      "55": {
+        "lane": 96,
+        "scale": 85,
+        "impact": 66
+      },
+      "57": {
+        "lane": 94,
+        "scale": 51,
+        "impact": 76
+      },
+      "58": {
+        "lane": 60,
+        "scale": 55,
+        "impact": 85
+      },
+      "59": {
+        "lane": 92,
+        "scale": 72,
+        "impact": 73
+      },
+      "60": {
+        "lane": 98,
+        "scale": 65,
+        "impact": 96
+      },
+      "61": {
+        "lane": 91,
+        "scale": 7,
+        "impact": 99
+      },
+      "63": {
+        "lane": 74,
+        "scale": 68,
+        "impact": 90
+      },
+      "65": {
+        "lane": 58,
+        "scale": 98,
+        "impact": 85
+      },
+      "69": {
+        "lane": 82,
+        "scale": 96,
+        "impact": 71
+      },
+      "70": {
+        "lane": 76,
+        "scale": 71,
+        "impact": 78
+      },
+      "71": {
+        "lane": 51,
+        "scale": 84,
+        "impact": 47
+      },
+      "73": {
+        "lane": 97,
+        "scale": 89,
+        "impact": 48
+      },
+      "74": {
+        "lane": 34,
+        "scale": 70,
+        "impact": 82
+      },
+      "75": {
+        "lane": 53,
+        "scale": 91,
+        "impact": 43
+      },
+      "77": {
+        "lane": 99,
+        "scale": 4,
+        "impact": 97
+      },
+      "78": {
+        "lane": 63,
+        "scale": 62,
+        "impact": 84
+      },
+      "81": {
+        "lane": 79,
+        "scale": 40,
+        "impact": 78
+      },
+      "84": {
+        "lane": 70,
+        "scale": 64,
+        "impact": 57
+      },
+      "85": {
+        "lane": 96,
+        "scale": 21,
+        "impact": 44
+      },
+      "86": {
+        "lane": 15,
+        "scale": 83,
+        "impact": 81
+      },
+      "88": {
+        "lane": 51,
+        "scale": 37,
+        "impact": 69
+      },
+      "92": {
+        "lane": 73,
+        "scale": 52,
+        "impact": 98
+      },
+      "93": {
+        "lane": 53,
+        "scale": 86,
+        "impact": 53
+      },
+      "96": {
+        "lane": 72,
+        "scale": 96,
+        "impact": 38
+      },
+      "97": {
+        "lane": 89,
+        "scale": 45,
+        "impact": 28
+      },
+      "98": {
+        "lane": 62,
+        "scale": 89,
+        "impact": 61
+      },
+      "99": {
+        "lane": 90,
+        "scale": 77,
+        "impact": 99
+      },
+      "100": {
+        "lane": 60,
+        "scale": 67,
+        "impact": 38
+      },
+      "102": {
+        "lane": 78,
+        "scale": 52,
+        "impact": 59
+      },
+      "103": {
+        "lane": 71,
+        "scale": 73,
+        "impact": 88
+      },
+      "104": {
+        "lane": 84,
+        "scale": 57,
+        "impact": 89
+      },
+      "107": {
+        "lane": 57,
+        "scale": 69,
+        "impact": 94
+      },
+      "108": {
+        "lane": 86,
+        "scale": 28,
+        "impact": 98
+      },
+      "110": {
+        "lane": 65,
+        "scale": 23,
+        "impact": 98
+      },
+      "114": {
+        "lane": 88,
+        "scale": 88,
+        "impact": 72
+      },
+      "120": {
+        "lane": 64,
+        "scale": 81,
+        "impact": 35
+      },
+      "126": {
+        "lane": 77,
+        "scale": 77,
+        "impact": 80
+      },
+      "128": {
+        "lane": 69,
+        "scale": 63,
+        "impact": 63
+      },
+      "129": {
+        "lane": 70,
+        "scale": 75,
+        "impact": 74
+      },
+      "135": {
+        "lane": 83,
+        "scale": 58,
+        "impact": 60
+      },
+      "136": {
+        "lane": 65,
+        "scale": 56,
+        "impact": 77
+      },
+      "137": {
+        "lane": 63,
+        "scale": 100,
+        "impact": 29
+      },
+      "150": {
+        "lane": 84,
+        "scale": 64,
+        "impact": 89
+      },
+      "155": {
+        "lane": 77,
+        "scale": 78,
+        "impact": 37
+      }
+    },
+    "4": {
+      "2": {
+        "lane": 99,
+        "scale": 98,
+        "impact": 80
+      },
+      "3": {
+        "lane": 53,
+        "scale": 89,
+        "impact": 78
+      },
+      "5": {
+        "lane": 59,
+        "scale": 64,
+        "impact": 94
+      },
+      "7": {
+        "lane": 71,
+        "scale": 56,
+        "impact": 71
+      },
+      "9": {
+        "lane": 89,
+        "scale": 92,
+        "impact": 70
+      },
+      "14": {
+        "lane": 87,
+        "scale": 46,
+        "impact": 47
+      },
+      "16": {
+        "lane": 86,
+        "scale": 99,
+        "impact": 78
+      },
+      "19": {
+        "lane": 57,
+        "scale": 85,
+        "impact": 71
+      },
+      "20": {
+        "lane": 59,
+        "scale": 58,
+        "impact": 66
+      },
+      "21": {
+        "lane": 86,
+        "scale": 14,
+        "impact": 87
+      },
+      "22": {
+        "lane": 81,
+        "scale": 88,
+        "impact": 98
+      },
+      "23": {
+        "lane": 88,
+        "scale": 75,
+        "impact": 89
+      },
+      "25": {
+        "lane": 88,
+        "scale": 28,
+        "impact": 82
+      },
+      "26": {
+        "lane": 56,
+        "scale": 91,
+        "impact": 14
+      },
+      "27": {
+        "lane": 54,
+        "scale": 52,
+        "impact": 94
+      },
+      "30": {
+        "lane": 78,
+        "scale": 62,
+        "impact": 74
+      },
+      "31": {
+        "lane": 61,
+        "scale": 74,
+        "impact": 75
+      },
+      "32": {
+        "lane": 74,
+        "scale": 90,
+        "impact": 95
+      },
+      "33": {
+        "lane": 90,
+        "scale": 93,
+        "impact": 89
+      },
+      "35": {
+        "lane": 97,
+        "scale": 84,
+        "impact": 87
+      },
+      "37": {
+        "lane": 77,
+        "scale": 4,
+        "impact": 90
+      },
+      "39": {
+        "lane": 68,
+        "scale": 87,
+        "impact": 84
+      },
+      "40": {
+        "lane": 97,
+        "scale": 16,
+        "impact": 97
+      },
+      "43": {
+        "lane": 92,
+        "scale": 19,
+        "impact": 93
+      },
+      "45": {
+        "lane": 78,
+        "scale": 1,
+        "impact": 98
+      },
+      "47": {
+        "lane": 92,
+        "scale": 43,
+        "impact": 86
+      },
+      "50": {
+        "lane": 73,
+        "scale": 51,
+        "impact": 39
+      },
+      "51": {
+        "lane": 53,
+        "scale": 67,
+        "impact": 76
+      },
+      "53": {
+        "lane": 95,
+        "scale": 48,
+        "impact": 97
+      },
+      "57": {
+        "lane": 70,
+        "scale": 53,
+        "impact": 53
+      },
+      "58": {
+        "lane": 70,
+        "scale": 31,
+        "impact": 86
+      },
+      "62": {
+        "lane": 84,
+        "scale": 78,
+        "impact": 52
+      },
+      "63": {
+        "lane": 95,
+        "scale": 66,
+        "impact": 83
+      },
+      "64": {
+        "lane": 65,
+        "scale": 36,
+        "impact": 91
+      },
+      "65": {
+        "lane": 82,
+        "scale": 96,
+        "impact": 74
+      },
+      "66": {
+        "lane": 96,
+        "scale": 57,
+        "impact": 95
+      },
+      "68": {
+        "lane": 51,
+        "scale": 82,
+        "impact": 55
+      },
+      "71": {
+        "lane": 90,
+        "scale": 83,
+        "impact": 40
+      },
+      "72": {
+        "lane": 67,
+        "scale": 60,
+        "impact": 95
+      },
+      "73": {
+        "lane": 100,
+        "scale": 100,
+        "impact": 36
+      },
+      "74": {
+        "lane": 79,
+        "scale": 81,
+        "impact": 84
+      },
+      "75": {
+        "lane": 80,
+        "scale": 72,
+        "impact": 99
+      },
+      "79": {
+        "lane": 75,
+        "scale": 76,
+        "impact": 83
+      },
+      "83": {
+        "lane": 57,
+        "scale": 86,
+        "impact": 79
+      },
+      "84": {
+        "lane": 55,
+        "scale": 33,
+        "impact": 63
+      },
+      "85": {
+        "lane": 99,
+        "scale": 11,
+        "impact": 48
+      },
+      "86": {
+        "lane": 76,
+        "scale": 24,
+        "impact": 67
+      },
+      "87": {
+        "lane": 51,
+        "scale": 61,
+        "impact": 86
+      },
+      "88": {
+        "lane": 61,
+        "scale": 66,
+        "impact": 79
+      },
+      "90": {
+        "lane": 93,
+        "scale": 26,
+        "impact": 72
+      },
+      "91": {
+        "lane": 64,
+        "scale": 41,
+        "impact": 67
+      },
+      "92": {
+        "lane": 84,
+        "scale": 53,
+        "impact": 99
+      },
+      "93": {
+        "lane": 76,
+        "scale": 97,
+        "impact": 75
+      },
+      "97": {
+        "lane": 82,
+        "scale": 38,
+        "impact": 20
+      },
+      "100": {
+        "lane": 69,
+        "scale": 71,
+        "impact": 30
+      },
+      "101": {
+        "lane": 80,
+        "scale": 21,
+        "impact": 93
+      },
+      "102": {
+        "lane": 58,
+        "scale": 55,
+        "impact": 56
+      },
+      "103": {
+        "lane": 63,
+        "scale": 63,
+        "impact": 87
+      },
+      "105": {
+        "lane": 85,
+        "scale": 54,
+        "impact": 99
+      },
+      "107": {
+        "lane": 63,
+        "scale": 91,
+        "impact": 90
+      },
+      "110": {
+        "lane": 91,
+        "scale": 59,
+        "impact": 94
+      },
+      "111": {
+        "lane": 67,
+        "scale": 9,
+        "impact": 91
+      },
+      "112": {
+        "lane": 52,
+        "scale": 6,
+        "impact": 84
+      },
+      "114": {
+        "lane": 83,
+        "scale": 95,
+        "impact": 74
+      },
+      "119": {
+        "lane": 66,
+        "scale": 73,
+        "impact": 98
+      },
+      "121": {
+        "lane": 74,
+        "scale": 79,
+        "impact": 97
+      },
+      "123": {
+        "lane": 62,
+        "scale": 68,
+        "impact": 66
+      },
+      "126": {
+        "lane": 72,
+        "scale": 94,
+        "impact": 63
+      },
+      "128": {
+        "lane": 72,
+        "scale": 70,
+        "impact": 72
+      },
+      "131": {
+        "lane": 55,
+        "scale": 77,
+        "impact": 63
+      },
+      "135": {
+        "lane": 94,
+        "scale": 69,
+        "impact": 66
+      },
+      "136": {
+        "lane": 60,
+        "scale": 80,
+        "impact": 80
+      },
+      "150": {
+        "lane": 98,
+        "scale": 78,
+        "impact": 53
+      },
+      "155": {
+        "lane": 65,
+        "scale": 65,
+        "impact": 36
+      }
+    },
+    "5": {
+      "2": {
+        "lane": 93,
+        "scale": 76,
+        "impact": 65
+      },
+      "3": {
+        "lane": 52,
+        "scale": 93,
+        "impact": 80
+      },
+      "5": {
+        "lane": 59,
+        "scale": 65,
+        "impact": 93
+      },
+      "7": {
+        "lane": 72,
+        "scale": 56,
+        "impact": 74
+      },
+      "9": {
+        "lane": 88,
+        "scale": 94,
+        "impact": 69
+      },
+      "14": {
+        "lane": 87,
+        "scale": 38,
+        "impact": 43
+      },
+      "19": {
+        "lane": 63,
+        "scale": 79,
+        "impact": 68
+      },
+      "20": {
+        "lane": 64,
+        "scale": 61,
+        "impact": 64
+      },
+      "21": {
+        "lane": 83,
+        "scale": 14,
+        "impact": 83
+      },
+      "22": {
+        "lane": 84,
+        "scale": 91,
+        "impact": 98
+      },
+      "25": {
+        "lane": 85,
+        "scale": 87,
+        "impact": 80
+      },
+      "26": {
+        "lane": 58,
+        "scale": 92,
+        "impact": 15
+      },
+      "27": {
+        "lane": 54,
+        "scale": 57,
+        "impact": 95
+      },
+      "30": {
+        "lane": 78,
+        "scale": 59,
+        "impact": 73
+      },
+      "31": {
+        "lane": 65,
+        "scale": 68,
+        "impact": 75
+      },
+      "32": {
+        "lane": 86,
+        "scale": 99,
+        "impact": 95
+      },
+      "33": {
+        "lane": 82,
+        "scale": 97,
+        "impact": 88
+      },
+      "35": {
+        "lane": 96,
+        "scale": 88,
+        "impact": 86
+      },
+      "37": {
+        "lane": 75,
+        "scale": 1,
+        "impact": 90
+      },
+      "39": {
+        "lane": 76,
+        "scale": 89,
+        "impact": 83
+      },
+      "40": {
+        "lane": 95,
+        "scale": 17,
+        "impact": 96
+      },
+      "43": {
+        "lane": 91,
+        "scale": 35,
+        "impact": 93
+      },
+      "45": {
+        "lane": 73,
+        "scale": 23,
+        "impact": 99
+      },
+      "47": {
+        "lane": 94,
+        "scale": 63,
+        "impact": 85
+      },
+      "50": {
+        "lane": 76,
+        "scale": 51,
+        "impact": 43
+      },
+      "51": {
+        "lane": 57,
+        "scale": 72,
+        "impact": 71
+      },
+      "53": {
+        "lane": 95,
+        "scale": 78,
+        "impact": 98
+      },
+      "57": {
+        "lane": 60,
+        "scale": 54,
+        "impact": 38
+      },
+      "58": {
+        "lane": 71,
+        "scale": 85,
+        "impact": 89
+      },
+      "62": {
+        "lane": 84,
+        "scale": 82,
+        "impact": 51
+      },
+      "63": {
+        "lane": 99,
+        "scale": 55,
+        "impact": 85
+      },
+      "64": {
+        "lane": 67,
+        "scale": 45,
+        "impact": 92
+      },
+      "65": {
+        "lane": 87,
+        "scale": 95,
+        "impact": 73
+      },
+      "66": {
+        "lane": 97,
+        "scale": 53,
+        "impact": 96
+      },
+      "68": {
+        "lane": 51,
+        "scale": 80,
+        "impact": 55
+      },
+      "71": {
+        "lane": 90,
+        "scale": 83,
+        "impact": 40
+      },
+      "72": {
+        "lane": 70,
+        "scale": 32,
+        "impact": 95
+      },
+      "73": {
+        "lane": 100,
+        "scale": 98,
+        "impact": 18
+      },
+      "74": {
+        "lane": 80,
+        "scale": 75,
+        "impact": 86
+      },
+      "75": {
+        "lane": 77,
+        "scale": 77,
+        "impact": 99
+      },
+      "79": {
+        "lane": 62,
+        "scale": 90,
+        "impact": 81
+      },
+      "83": {
+        "lane": 56,
+        "scale": 69,
+        "impact": 78
+      },
+      "84": {
+        "lane": 55,
+        "scale": 48,
+        "impact": 63
+      },
+      "85": {
+        "lane": 98,
+        "scale": 4,
+        "impact": 46
+      },
+      "86": {
+        "lane": 79,
+        "scale": 64,
+        "impact": 67
+      },
+      "87": {
+        "lane": 54,
+        "scale": 57,
+        "impact": 86
+      },
+      "88": {
+        "lane": 70,
+        "scale": 71,
+        "impact": 79
+      },
+      "90": {
+        "lane": 93,
+        "scale": 8,
+        "impact": 72
+      },
+      "91": {
+        "lane": 61,
+        "scale": 26,
+        "impact": 71
+      },
+      "93": {
+        "lane": 98,
+        "scale": 96,
+        "impact": 82
+      },
+      "97": {
+        "lane": 79,
+        "scale": 62,
+        "impact": 23
+      },
+      "100": {
+        "lane": 68,
+        "scale": 41,
+        "impact": 30
+      },
+      "101": {
+        "lane": 81,
+        "scale": 29,
+        "impact": 92
+      },
+      "102": {
+        "lane": 51,
+        "scale": 52,
+        "impact": 54
+      },
+      "105": {
+        "lane": 82,
+        "scale": 60,
+        "impact": 99
+      },
+      "107": {
+        "lane": 66,
+        "scale": 73,
+        "impact": 87
+      },
+      "110": {
+        "lane": 89,
+        "scale": 11,
+        "impact": 93
+      },
+      "111": {
+        "lane": 68,
+        "scale": 58,
+        "impact": 89
+      },
+      "112": {
+        "lane": 53,
+        "scale": 20,
+        "impact": 84
+      },
+      "114": {
+        "lane": 90,
+        "scale": 100,
+        "impact": 73
+      },
+      "119": {
+        "lane": 69,
+        "scale": 84,
+        "impact": 98
+      },
+      "121": {
+        "lane": 73,
+        "scale": 81,
+        "impact": 96
+      },
+      "123": {
+        "lane": 65,
+        "scale": 67,
+        "impact": 64
+      },
+      "128": {
+        "lane": 74,
+        "scale": 70,
+        "impact": 70
+      },
+      "131": {
+        "lane": 57,
+        "scale": 74,
+        "impact": 60
+      },
+      "136": {
+        "lane": 59,
+        "scale": 66,
+        "impact": 79
+      },
+      "150": {
+        "lane": 92,
+        "scale": 86,
+        "impact": 54
+      },
+      "155": {
+        "lane": 62,
+        "scale": 82,
+        "impact": 20
+      }
+    }
+  },
+  "roleWins": {
+    "1": {
+      "1": {
+        "wins": 26496,
+        "games": 56533
+      },
+      "4": {
+        "wins": 5682,
+        "games": 10569
+      },
+      "6": {
+        "wins": 19637,
+        "games": 41598
+      },
+      "8": {
+        "wins": 27599,
+        "games": 54041
+      },
+      "9": {
+        "wins": 661,
+        "games": 1549
+      },
+      "10": {
+        "wins": 10725,
+        "games": 21580
+      },
+      "11": {
+        "wins": 3938,
+        "games": 8741
+      },
+      "12": {
+        "wins": 19409,
+        "games": 37954
+      },
+      "14": {
+        "wins": 1529,
+        "games": 3233
+      },
+      "15": {
+        "wins": 1897,
+        "games": 3967
+      },
+      "18": {
+        "wins": 26008,
+        "games": 49186
+      },
+      "19": {
+        "wins": 4102,
+        "games": 8644
+      },
+      "20": {
+        "wins": 3277,
+        "games": 6162
+      },
+      "21": {
+        "wins": 5545,
+        "games": 10944
+      },
+      "32": {
+        "wins": 12464,
+        "games": 23911
+      },
+      "35": {
+        "wins": 5972,
+        "games": 12198
+      },
+      "36": {
+        "wins": 1316,
+        "games": 2666
+      },
+      "41": {
+        "wins": 21810,
+        "games": 43286
+      },
+      "42": {
+        "wins": 10375,
+        "games": 18684
+      },
+      "44": {
+        "wins": 30786,
+        "games": 59859
+      },
+      "46": {
+        "wins": 5933,
+        "games": 12428
+      },
+      "47": {
+        "wins": 739,
+        "games": 1633
+      },
+      "48": {
+        "wins": 23329,
+        "games": 46603
+      },
+      "49": {
+        "wins": 2205,
+        "games": 4374
+      },
+      "53": {
+        "wins": 2060,
+        "games": 4982
+      },
+      "54": {
+        "wins": 25592,
+        "games": 48801
+      },
+      "56": {
+        "wins": 8022,
+        "games": 14744
+      },
+      "61": {
+        "wins": 662,
+        "games": 1271
+      },
+      "63": {
+        "wins": 7905,
+        "games": 15074
+      },
+      "65": {
+        "wins": 1506,
+        "games": 3512
+      },
+      "67": {
+        "wins": 18920,
+        "games": 35676
+      },
+      "70": {
+        "wins": 13880,
+        "games": 27817
+      },
+      "72": {
+        "wins": 1769,
+        "games": 4952
+      },
+      "73": {
+        "wins": 3208,
+        "games": 6530
+      },
+      "75": {
+        "wins": 515,
+        "games": 1005
+      },
+      "76": {
+        "wins": 457,
+        "games": 1025
+      },
+      "77": {
+        "wins": 774,
+        "games": 1520
+      },
+      "80": {
+        "wins": 681,
+        "games": 1537
+      },
+      "81": {
+        "wins": 1709,
+        "games": 3453
+      },
+      "82": {
+        "wins": 633,
+        "games": 1181
+      },
+      "89": {
+        "wins": 1644,
+        "games": 3449
+      },
+      "93": {
+        "wins": 23225,
+        "games": 49188
+      },
+      "94": {
+        "wins": 4761,
+        "games": 9270
+      },
+      "95": {
+        "wins": 8642,
+        "games": 16155
+      },
+      "97": {
+        "wins": 915,
+        "games": 1973
+      },
+      "99": {
+        "wins": 443,
+        "games": 861
+      },
+      "102": {
+        "wins": 2617,
+        "games": 4986
+      },
+      "104": {
+        "wins": 754,
+        "games": 1543
+      },
+      "109": {
+        "wins": 4595,
+        "games": 9966
+      },
+      "113": {
+        "wins": 636,
+        "games": 1433
+      },
+      "114": {
+        "wins": 34740,
+        "games": 66507
+      },
+      "126": {
+        "wins": 5596,
+        "games": 11018
+      },
+      "136": {
+        "wins": 575,
+        "games": 1134
+      },
+      "138": {
+        "wins": 4819,
+        "games": 9172
+      },
+      "145": {
+        "wins": 7754,
+        "games": 18227
+      },
+      "150": {
+        "wins": 669,
+        "games": 1907
+      }
+    },
+    "2": {
+      "1": {
+        "wins": 1374,
+        "games": 2833
+      },
+      "2": {
+        "wins": 810,
+        "games": 1728
+      },
+      "4": {
+        "wins": 1838,
+        "games": 3366
+      },
+      "6": {
+        "wins": 795,
+        "games": 1654
+      },
+      "7": {
+        "wins": 18061,
+        "games": 35071
+      },
+      "8": {
+        "wins": 567,
+        "games": 1191
+      },
+      "9": {
+        "wins": 1312,
+        "games": 2713
+      },
+      "10": {
+        "wins": 815,
+        "games": 1772
+      },
+      "11": {
+        "wins": 15626,
+        "games": 32269
+      },
+      "13": {
+        "wins": 7247,
+        "games": 14176
+      },
+      "14": {
+        "wins": 9713,
+        "games": 20015
+      },
+      "15": {
+        "wins": 2554,
+        "games": 5244
+      },
+      "16": {
+        "wins": 16239,
+        "games": 30272
+      },
+      "17": {
+        "wins": 14512,
+        "games": 29208
+      },
+      "19": {
+        "wins": 3696,
+        "games": 7482
+      },
+      "20": {
+        "wins": 1588,
+        "games": 2968
+      },
+      "21": {
+        "wins": 10215,
+        "games": 19577
+      },
+      "22": {
+        "wins": 7309,
+        "games": 15896
+      },
+      "23": {
+        "wins": 5243,
+        "games": 9975
+      },
+      "25": {
+        "wins": 9195,
+        "games": 20742
+      },
+      "26": {
+        "wins": 6302,
+        "games": 12673
+      },
+      "28": {
+        "wins": 1334,
+        "games": 2463
+      },
+      "29": {
+        "wins": 474,
+        "games": 889
+      },
+      "32": {
+        "wins": 9574,
+        "games": 17094
+      },
+      "34": {
+        "wins": 7223,
+        "games": 14964
+      },
+      "35": {
+        "wins": 27539,
+        "games": 53519
+      },
+      "36": {
+        "wins": 10329,
+        "games": 22151
+      },
+      "38": {
+        "wins": 1593,
+        "games": 3043
+      },
+      "39": {
+        "wins": 20063,
+        "games": 41136
+      },
+      "41": {
+        "wins": 404,
+        "games": 846
+      },
+      "42": {
+        "wins": 705,
+        "games": 1265
+      },
+      "43": {
+        "wins": 3901,
+        "games": 8387
+      },
+      "44": {
+        "wins": 916,
+        "games": 1921
+      },
+      "45": {
+        "wins": 1444,
+        "games": 3248
+      },
+      "46": {
+        "wins": 2305,
+        "games": 4926
+      },
+      "47": {
+        "wins": 5956,
+        "games": 12242
+      },
+      "48": {
+        "wins": 895,
+        "games": 1845
+      },
+      "49": {
+        "wins": 4186,
+        "games": 8330
+      },
+      "50": {
+        "wins": 458,
+        "games": 844
+      },
+      "52": {
+        "wins": 1751,
+        "games": 3595
+      },
+      "53": {
+        "wins": 2584,
+        "games": 6102
+      },
+      "56": {
+        "wins": 5349,
+        "games": 9710
+      },
+      "57": {
+        "wins": 1948,
+        "games": 3542
+      },
+      "58": {
+        "wins": 805,
+        "games": 1421
+      },
+      "59": {
+        "wins": 3678,
+        "games": 7724
+      },
+      "60": {
+        "wins": 825,
+        "games": 1569
+      },
+      "61": {
+        "wins": 4916,
+        "games": 9292
+      },
+      "63": {
+        "wins": 1651,
+        "games": 3140
+      },
+      "64": {
+        "wins": 853,
+        "games": 1816
+      },
+      "65": {
+        "wins": 3353,
+        "games": 7149
+      },
+      "68": {
+        "wins": 1177,
+        "games": 2316
+      },
+      "69": {
+        "wins": 418,
+        "games": 944
+      },
+      "70": {
+        "wins": 909,
+        "games": 1765
+      },
+      "71": {
+        "wins": 968,
+        "games": 2279
+      },
+      "72": {
+        "wins": 504,
+        "games": 1199
+      },
+      "73": {
+        "wins": 1492,
+        "games": 3088
+      },
+      "74": {
+        "wins": 30659,
+        "games": 60318
+      },
+      "75": {
+        "wins": 4632,
+        "games": 8720
+      },
+      "76": {
+        "wins": 11931,
+        "games": 23895
+      },
+      "77": {
+        "wins": 1125,
+        "games": 2039
+      },
+      "80": {
+        "wins": 878,
+        "games": 1791
+      },
+      "82": {
+        "wins": 3380,
+        "games": 5966
+      },
+      "84": {
+        "wins": 3319,
+        "games": 6560
+      },
+      "86": {
+        "wins": 7481,
+        "games": 16521
+      },
+      "88": {
+        "wins": 2638,
+        "games": 5357
+      },
+      "90": {
+        "wins": 3114,
+        "games": 6086
+      },
+      "91": {
+        "wins": 894,
+        "games": 1862
+      },
+      "92": {
+        "wins": 1661,
+        "games": 2667
+      },
+      "93": {
+        "wins": 4168,
+        "games": 8146
+      },
+      "94": {
+        "wins": 545,
+        "games": 1111
+      },
+      "95": {
+        "wins": 362,
+        "games": 759
+      },
+      "97": {
+        "wins": 9053,
+        "games": 17514
+      },
+      "98": {
+        "wins": 876,
+        "games": 1895
+      },
+      "100": {
+        "wins": 1112,
+        "games": 2166
+      },
+      "101": {
+        "wins": 3402,
+        "games": 6971
+      },
+      "102": {
+        "wins": 718,
+        "games": 1376
+      },
+      "104": {
+        "wins": 2187,
+        "games": 4301
+      },
+      "105": {
+        "wins": 830,
+        "games": 1738
+      },
+      "106": {
+        "wins": 7541,
+        "games": 15536
+      },
+      "107": {
+        "wins": 1532,
+        "games": 3116
+      },
+      "110": {
+        "wins": 1235,
+        "games": 2466
+      },
+      "113": {
+        "wins": 10489,
+        "games": 19365
+      },
+      "114": {
+        "wins": 7061,
+        "games": 13488
+      },
+      "119": {
+        "wins": 536,
+        "games": 1152
+      },
+      "120": {
+        "wins": 3037,
+        "games": 6322
+      },
+      "126": {
+        "wins": 13648,
+        "games": 26634
+      },
+      "128": {
+        "wins": 1652,
+        "games": 4191
+      },
+      "129": {
+        "wins": 679,
+        "games": 1351
+      },
+      "135": {
+        "wins": 1064,
+        "games": 1995
+      },
+      "136": {
+        "wins": 4563,
+        "games": 8024
+      },
+      "137": {
+        "wins": 5579,
+        "games": 10560
+      },
+      "138": {
+        "wins": 945,
+        "games": 1756
+      },
+      "145": {
+        "wins": 3685,
+        "games": 7467
+      },
+      "150": {
+        "wins": 29246,
+        "games": 63280
+      }
+    },
+    "3": {
+      "1": {
+        "wins": 424,
+        "games": 943
+      },
+      "2": {
+        "wins": 28759,
+        "games": 58800
+      },
+      "4": {
+        "wins": 1221,
+        "games": 2269
+      },
+      "7": {
+        "wins": 12436,
+        "games": 25067
+      },
+      "8": {
+        "wins": 336,
+        "games": 763
+      },
+      "9": {
+        "wins": 443,
+        "games": 1007
+      },
+      "14": {
+        "wins": 16065,
+        "games": 32405
+      },
+      "15": {
+        "wins": 6347,
+        "games": 12522
+      },
+      "16": {
+        "wins": 15262,
+        "games": 30197
+      },
+      "18": {
+        "wins": 777,
+        "games": 1651
+      },
+      "19": {
+        "wins": 3004,
+        "games": 6820
+      },
+      "20": {
+        "wins": 1740,
+        "games": 3195
+      },
+      "21": {
+        "wins": 3991,
+        "games": 7713
+      },
+      "23": {
+        "wins": 8879,
+        "games": 17308
+      },
+      "26": {
+        "wins": 408,
+        "games": 961
+      },
+      "28": {
+        "wins": 9822,
+        "games": 20067
+      },
+      "29": {
+        "wins": 16344,
+        "games": 32621
+      },
+      "32": {
+        "wins": 1254,
+        "games": 2335
+      },
+      "33": {
+        "wins": 2220,
+        "games": 4388
+      },
+      "35": {
+        "wins": 776,
+        "games": 1686
+      },
+      "36": {
+        "wins": 7550,
+        "games": 16055
+      },
+      "38": {
+        "wins": 6769,
+        "games": 12977
+      },
+      "39": {
+        "wins": 815,
+        "games": 1762
+      },
+      "40": {
+        "wins": 604,
+        "games": 1371
+      },
+      "41": {
+        "wins": 864,
+        "games": 1726
+      },
+      "42": {
+        "wins": 21226,
+        "games": 38717
+      },
+      "43": {
+        "wins": 2838,
+        "games": 5930
+      },
+      "47": {
+        "wins": 4635,
+        "games": 9535
+      },
+      "49": {
+        "wins": 9793,
+        "games": 19784
+      },
+      "51": {
+        "wins": 1187,
+        "games": 2432
+      },
+      "53": {
+        "wins": 730,
+        "games": 1822
+      },
+      "54": {
+        "wins": 1026,
+        "games": 2300
+      },
+      "55": {
+        "wins": 4933,
+        "games": 10009
+      },
+      "57": {
+        "wins": 15412,
+        "games": 27681
+      },
+      "58": {
+        "wins": 563,
+        "games": 1035
+      },
+      "59": {
+        "wins": 1387,
+        "games": 3189
+      },
+      "60": {
+        "wins": 15818,
+        "games": 29980
+      },
+      "61": {
+        "wins": 1043,
+        "games": 2090
+      },
+      "63": {
+        "wins": 1233,
+        "games": 2387
+      },
+      "65": {
+        "wins": 2473,
+        "games": 5398
+      },
+      "69": {
+        "wins": 8022,
+        "games": 16884
+      },
+      "70": {
+        "wins": 1188,
+        "games": 2392
+      },
+      "71": {
+        "wins": 3793,
+        "games": 8669
+      },
+      "73": {
+        "wins": 1274,
+        "games": 2826
+      },
+      "74": {
+        "wins": 476,
+        "games": 1003
+      },
+      "75": {
+        "wins": 460,
+        "games": 930
+      },
+      "77": {
+        "wins": 6588,
+        "games": 12479
+      },
+      "78": {
+        "wins": 3813,
+        "games": 7220
+      },
+      "81": {
+        "wins": 4183,
+        "games": 8368
+      },
+      "84": {
+        "wins": 5953,
+        "games": 12028
+      },
+      "85": {
+        "wins": 5894,
+        "games": 12209
+      },
+      "86": {
+        "wins": 716,
+        "games": 1602
+      },
+      "88": {
+        "wins": 1250,
+        "games": 2492
+      },
+      "92": {
+        "wins": 1583,
+        "games": 2705
+      },
+      "93": {
+        "wins": 1599,
+        "games": 3125
+      },
+      "96": {
+        "wins": 6093,
+        "games": 13395
+      },
+      "97": {
+        "wins": 19901,
+        "games": 40123
+      },
+      "98": {
+        "wins": 6756,
+        "games": 15270
+      },
+      "99": {
+        "wins": 9729,
+        "games": 20275
+      },
+      "100": {
+        "wins": 1491,
+        "games": 3049
+      },
+      "102": {
+        "wins": 22121,
+        "games": 38832
+      },
+      "103": {
+        "wins": 1738,
+        "games": 3259
+      },
+      "104": {
+        "wins": 29667,
+        "games": 55884
+      },
+      "107": {
+        "wins": 843,
+        "games": 1838
+      },
+      "108": {
+        "wins": 8136,
+        "games": 17130
+      },
+      "110": {
+        "wins": 1471,
+        "games": 3123
+      },
+      "114": {
+        "wins": 2501,
+        "games": 4915
+      },
+      "120": {
+        "wins": 1622,
+        "games": 3693
+      },
+      "126": {
+        "wins": 1883,
+        "games": 3694
+      },
+      "128": {
+        "wins": 683,
+        "games": 1756
+      },
+      "129": {
+        "wins": 12663,
+        "games": 26573
+      },
+      "135": {
+        "wins": 14548,
+        "games": 28247
+      },
+      "136": {
+        "wins": 1491,
+        "games": 2880
+      },
+      "137": {
+        "wins": 10313,
+        "games": 21567
+      },
+      "150": {
+        "wins": 9152,
+        "games": 19624
+      },
+      "155": {
+        "wins": 2047,
+        "games": 4470
+      }
+    },
+    "4": {
+      "2": {
+        "wins": 689,
+        "games": 1564
+      },
+      "3": {
+        "wins": 1684,
+        "games": 3260
+      },
+      "5": {
+        "wins": 7013,
+        "games": 13313
+      },
+      "7": {
+        "wins": 9662,
+        "games": 18488
+      },
+      "9": {
+        "wins": 10324,
+        "games": 19896
+      },
+      "14": {
+        "wins": 21697,
+        "games": 45365
+      },
+      "16": {
+        "wins": 683,
+        "games": 1494
+      },
+      "19": {
+        "wins": 1885,
+        "games": 4122
+      },
+      "20": {
+        "wins": 5208,
+        "games": 9836
+      },
+      "21": {
+        "wins": 15011,
+        "games": 29618
+      },
+      "22": {
+        "wins": 9513,
+        "games": 18455
+      },
+      "23": {
+        "wins": 472,
+        "games": 1003
+      },
+      "25": {
+        "wins": 2390,
+        "games": 5046
+      },
+      "26": {
+        "wins": 15391,
+        "games": 30672
+      },
+      "27": {
+        "wins": 9271,
+        "games": 17147
+      },
+      "30": {
+        "wins": 10594,
+        "games": 20066
+      },
+      "31": {
+        "wins": 7104,
+        "games": 13691
+      },
+      "32": {
+        "wins": 1330,
+        "games": 2683
+      },
+      "33": {
+        "wins": 1847,
+        "games": 3909
+      },
+      "35": {
+        "wins": 4798,
+        "games": 10327
+      },
+      "37": {
+        "wins": 3819,
+        "games": 7555
+      },
+      "39": {
+        "wins": 2637,
+        "games": 5567
+      },
+      "40": {
+        "wins": 7501,
+        "games": 15364
+      },
+      "43": {
+        "wins": 656,
+        "games": 1347
+      },
+      "45": {
+        "wins": 3788,
+        "games": 7386
+      },
+      "47": {
+        "wins": 1050,
+        "games": 2110
+      },
+      "50": {
+        "wins": 4190,
+        "games": 7883
+      },
+      "51": {
+        "wins": 2435,
+        "games": 4828
+      },
+      "53": {
+        "wins": 2960,
+        "games": 7543
+      },
+      "57": {
+        "wins": 1371,
+        "games": 2562
+      },
+      "58": {
+        "wins": 1747,
+        "games": 3563
+      },
+      "62": {
+        "wins": 6591,
+        "games": 12582
+      },
+      "63": {
+        "wins": 5201,
+        "games": 10148
+      },
+      "64": {
+        "wins": 5071,
+        "games": 10514
+      },
+      "65": {
+        "wins": 1201,
+        "games": 2741
+      },
+      "66": {
+        "wins": 702,
+        "games": 1354
+      },
+      "68": {
+        "wins": 9181,
+        "games": 17312
+      },
+      "71": {
+        "wins": 15998,
+        "games": 33032
+      },
+      "72": {
+        "wins": 3905,
+        "games": 7701
+      },
+      "73": {
+        "wins": 704,
+        "games": 1492
+      },
+      "74": {
+        "wins": 7498,
+        "games": 15062
+      },
+      "75": {
+        "wins": 10800,
+        "games": 20491
+      },
+      "79": {
+        "wins": 3681,
+        "games": 7289
+      },
+      "83": {
+        "wins": 799,
+        "games": 1754
+      },
+      "84": {
+        "wins": 9739,
+        "games": 19221
+      },
+      "85": {
+        "wins": 6618,
+        "games": 12891
+      },
+      "86": {
+        "wins": 23070,
+        "games": 46472
+      },
+      "87": {
+        "wins": 6198,
+        "games": 12167
+      },
+      "88": {
+        "wins": 10380,
+        "games": 18900
+      },
+      "90": {
+        "wins": 1330,
+        "games": 2736
+      },
+      "91": {
+        "wins": 1042,
+        "games": 2117
+      },
+      "92": {
+        "wins": 375,
+        "games": 670
+      },
+      "93": {
+        "wins": 596,
+        "games": 1271
+      },
+      "97": {
+        "wins": 5321,
+        "games": 10628
+      },
+      "100": {
+        "wins": 4096,
+        "games": 8387
+      },
+      "101": {
+        "wins": 10688,
+        "games": 21109
+      },
+      "102": {
+        "wins": 3244,
+        "games": 5927
+      },
+      "103": {
+        "wins": 690,
+        "games": 1242
+      },
+      "105": {
+        "wins": 8875,
+        "games": 16871
+      },
+      "107": {
+        "wins": 2028,
+        "games": 4310
+      },
+      "110": {
+        "wins": 2714,
+        "games": 5339
+      },
+      "111": {
+        "wins": 1926,
+        "games": 3775
+      },
+      "112": {
+        "wins": 2850,
+        "games": 5696
+      },
+      "114": {
+        "wins": 1028,
+        "games": 2279
+      },
+      "119": {
+        "wins": 6253,
+        "games": 12480
+      },
+      "121": {
+        "wins": 8545,
+        "games": 15941
+      },
+      "123": {
+        "wins": 7379,
+        "games": 15959
+      },
+      "126": {
+        "wins": 385,
+        "games": 858
+      },
+      "128": {
+        "wins": 4699,
+        "games": 10173
+      },
+      "131": {
+        "wins": 7561,
+        "games": 15527
+      },
+      "135": {
+        "wins": 526,
+        "games": 1027
+      },
+      "136": {
+        "wins": 1226,
+        "games": 2618
+      },
+      "150": {
+        "wins": 49821,
+        "games": 103801
+      },
+      "155": {
+        "wins": 1049,
+        "games": 2000
+      }
+    },
+    "5": {
+      "2": {
+        "wins": 346,
+        "games": 861
+      },
+      "3": {
+        "wins": 2676,
+        "games": 5138
+      },
+      "5": {
+        "wins": 18582,
+        "games": 36175
+      },
+      "7": {
+        "wins": 3686,
+        "games": 7165
+      },
+      "9": {
+        "wins": 5349,
+        "games": 10719
+      },
+      "14": {
+        "wins": 16846,
+        "games": 35473
+      },
+      "19": {
+        "wins": 728,
+        "games": 1658
+      },
+      "20": {
+        "wins": 5689,
+        "games": 10968
+      },
+      "21": {
+        "wins": 5966,
+        "games": 12248
+      },
+      "22": {
+        "wins": 4889,
+        "games": 9889
+      },
+      "25": {
+        "wins": 1336,
+        "games": 2894
+      },
+      "26": {
+        "wins": 25234,
+        "games": 50857
+      },
+      "27": {
+        "wins": 21196,
+        "games": 39681
+      },
+      "30": {
+        "wins": 23862,
+        "games": 45957
+      },
+      "31": {
+        "wins": 16074,
+        "games": 30905
+      },
+      "32": {
+        "wins": 433,
+        "games": 924
+      },
+      "33": {
+        "wins": 822,
+        "games": 1740
+      },
+      "35": {
+        "wins": 1711,
+        "games": 3816
+      },
+      "37": {
+        "wins": 9386,
+        "games": 18358
+      },
+      "39": {
+        "wins": 1063,
+        "games": 2439
+      },
+      "40": {
+        "wins": 7052,
+        "games": 14497
+      },
+      "43": {
+        "wins": 428,
+        "games": 922
+      },
+      "45": {
+        "wins": 3209,
+        "games": 6365
+      },
+      "47": {
+        "wins": 764,
+        "games": 1521
+      },
+      "50": {
+        "wins": 15342,
+        "games": 27908
+      },
+      "51": {
+        "wins": 1742,
+        "games": 3558
+      },
+      "53": {
+        "wins": 1312,
+        "games": 3325
+      },
+      "57": {
+        "wins": 1720,
+        "games": 3192
+      },
+      "58": {
+        "wins": 1684,
+        "games": 3426
+      },
+      "62": {
+        "wins": 1572,
+        "games": 3239
+      },
+      "63": {
+        "wins": 2142,
+        "games": 4130
+      },
+      "64": {
+        "wins": 8437,
+        "games": 17364
+      },
+      "65": {
+        "wins": 741,
+        "games": 1709
+      },
+      "66": {
+        "wins": 2267,
+        "games": 4268
+      },
+      "68": {
+        "wins": 14724,
+        "games": 28190
+      },
+      "71": {
+        "wins": 3615,
+        "games": 7599
+      },
+      "72": {
+        "wins": 2092,
+        "games": 4232
+      },
+      "73": {
+        "wins": 393,
+        "games": 876
+      },
+      "74": {
+        "wins": 3832,
+        "games": 7765
+      },
+      "75": {
+        "wins": 11417,
+        "games": 21787
+      },
+      "79": {
+        "wins": 4729,
+        "games": 9806
+      },
+      "83": {
+        "wins": 1220,
+        "games": 2757
+      },
+      "84": {
+        "wins": 10339,
+        "games": 20812
+      },
+      "85": {
+        "wins": 6066,
+        "games": 11805
+      },
+      "86": {
+        "wins": 13844,
+        "games": 28734
+      },
+      "87": {
+        "wins": 14762,
+        "games": 28224
+      },
+      "88": {
+        "wins": 3273,
+        "games": 6167
+      },
+      "90": {
+        "wins": 729,
+        "games": 1589
+      },
+      "91": {
+        "wins": 2932,
+        "games": 6045
+      },
+      "93": {
+        "wins": 563,
+        "games": 1291
+      },
+      "97": {
+        "wins": 3403,
+        "games": 6673
+      },
+      "100": {
+        "wins": 3327,
+        "games": 6873
+      },
+      "101": {
+        "wins": 7466,
+        "games": 15219
+      },
+      "102": {
+        "wins": 4635,
+        "games": 8251
+      },
+      "105": {
+        "wins": 6561,
+        "games": 12878
+      },
+      "107": {
+        "wins": 712,
+        "games": 1514
+      },
+      "110": {
+        "wins": 1626,
+        "games": 3246
+      },
+      "111": {
+        "wins": 6285,
+        "games": 11977
+      },
+      "112": {
+        "wins": 5754,
+        "games": 11690
+      },
+      "114": {
+        "wins": 386,
+        "games": 953
+      },
+      "119": {
+        "wins": 6175,
+        "games": 12537
+      },
+      "121": {
+        "wins": 10973,
+        "games": 20865
+      },
+      "123": {
+        "wins": 6064,
+        "games": 13178
+      },
+      "128": {
+        "wins": 3343,
+        "games": 7483
+      },
+      "131": {
+        "wins": 10962,
+        "games": 22740
+      },
+      "136": {
+        "wins": 904,
+        "games": 2059
+      },
+      "150": {
+        "wins": 38656,
+        "games": 83015
+      },
+      "155": {
+        "wins": 881,
+        "games": 1833
+      }
+    }
+  }
+}
