@@ -2,7 +2,7 @@ import type { HeroShape } from "../data/hero_shape.js";
 import { laneScores } from "./lane.js";
 import { scaleScores, type ScaleSample } from "./scale.js";
 
-const MIN_GAMES = 200;
+const MIN_GAMES = 100;
 
 export interface RoleSample {
   heroId: number;
@@ -13,6 +13,7 @@ export interface RoleSample {
   tower: number;
   heroDamage: number;
   disable: number;
+  stun: number;
   lateGames: number;
 }
 
@@ -39,6 +40,7 @@ export function shapesByRole(samples: RoleSample[]): Record<number, Record<numbe
     const towers = group.map((sample) => sample.tower);
     const damages = group.map((sample) => sample.heroDamage);
     const disables = group.map((sample) => sample.disable);
+    const stuns = group.map((sample) => sample.stun);
     const roleOut: Record<number, HeroShape> = {};
     group.forEach((sample, index) => {
       const scale = scales[index];
@@ -49,7 +51,8 @@ export function shapesByRole(samples: RoleSample[]): Record<number, Record<numbe
         impact: Math.max(
           rankScore(sample.tower, towers),
           rankScore(sample.heroDamage, damages),
-          rankScore(sample.disable, disables)
+          rankScore(sample.disable, disables),
+          rankScore(sample.stun, stuns)
         ),
       };
     });

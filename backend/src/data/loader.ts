@@ -83,6 +83,7 @@ interface DataFileMeta {
 let matchupTable: MatchupTable = {};
 let heroMetaTable: HeroMetaTable = {};
 let carryPriorTable: Record<number, number> = {};
+let carryGamesTable: Record<number, number> = {};
 let fileMeta: DataFileMeta = {};
 let dataLoadedAt: string | null = null;
 
@@ -96,12 +97,27 @@ export function reloadDynamicData(): void {
   heroMetaTable = meta;
   fileMeta = _meta ?? {};
 
-  const { _meta: _carryMeta, ...carryPrior } = loadJsonIfExists<
-    Record<string, number> & { _meta?: DataFileMeta }
-  >("carry_prior.json", {});
+  const carryFile = loadJsonIfExists<{
+    _meta?: DataFileMeta;
+    heroes?: Record<string, { carry?: number; games?: number } | number>;
+  } & Record<string, { carry?: number; games?: number } | number | DataFileMeta | undefined>>(
+    "carry_prior.json",
+    {}
+  );
   carryPriorTable = {};
-  for (const [id, games] of Object.entries(carryPrior)) {
-    if (typeof games === "number" && games > 0) carryPriorTable[Number(id)] = games;
+  carryGamesTable = {};
+  const carryRows = carryFile.heroes ?? carryFile;
+  for (const [id, row] of Object.entries(carryRows)) {
+    if (id === "_meta" || id === "heroes") continue;
+    if (typeof row === "number" && row > 0) {
+      carryPriorTable[Number(id)] = row;
+      continue;
+    }
+    if (!row || typeof row !== "object") continue;
+    const carry = "carry" in row ? row.carry : undefined;
+    const games = "games" in row ? row.games : undefined;
+    if (typeof carry === "number" && carry > 0) carryPriorTable[Number(id)] = carry;
+    if (typeof games === "number" && games > 0) carryGamesTable[Number(id)] = games;
   }
 
   dataLoadedAt = existsSync(join(DATA_DIR, "matchups.json"))
@@ -129,6 +145,10 @@ export function getHeroMeta(): HeroMetaTable {
 
 export function getCarryPrior(): Record<number, number> {
   return carryPriorTable;
+}
+
+export function getCarryGames(): Record<number, number> {
+  return carryGamesTable;
 }
 
 export function getDataStatus() {

@@ -9,6 +9,7 @@ import {
   getMatchups,
   getHeroMeta,
   getCarryPrior,
+  getCarryGames,
   getDataStatus,
   reloadDynamicData,
 } from "./data/loader.js";
@@ -296,9 +297,10 @@ function buildRecommendations(draft: DraftState) {
       meta: getHeroMeta(),
       profile: getProfile(),
       carryPrior: getCarryPrior(),
+      carryGames: getCarryGames(),
       draft,
     },
-    draft.yourRole === 0 ? 0 : 15
+    0
   );
 }
 

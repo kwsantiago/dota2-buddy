@@ -4,8 +4,8 @@
 import { createRequire } from "node:module";
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { HERO_POSITIONS } from "./hero_positions.js";
 import { DATA_DIR, getHero, getHeroes } from "./loader.js";
+import { roleShape } from "./hero_shape.js";
 import { fetchStratzHero, fetchStratzWide, stratzPositionNote, stratzWideNote } from "./stratz_lanes.js";
 import { coreBuild, type ItemSample, type SampleItem, type SamplePair, type StandardBuild } from "../engine/items.js";
 
@@ -267,6 +267,7 @@ interface CacheFile {
   data: ItemSample;
   skills: SkillStep[];
   positionNote: string;
+  itemQuery?: string;
 }
 
 function cacheKey(heroId: number, role: number): string {
@@ -312,7 +313,17 @@ function writeCache(
   const tmp = `${dest}.${process.pid}.tmp`;
   const written =
     note ?? (source === "stratz" ? stratzPositionNote(role) : positionNote(role));
-  writeFileSync(tmp, JSON.stringify({ fetchedAt, source, data, skills, positionNote: written }));
+  writeFileSync(
+    tmp,
+    JSON.stringify({
+      fetchedAt,
+      source,
+      data,
+      skills,
+      positionNote: written,
+      ...(source === "stratz" ? { itemQuery: "matchLimit0" } : {}),
+    })
+  );
   renameSync(tmp, dest);
   return fetchedAt;
 }
@@ -612,6 +623,8 @@ function isFresh(cached: CacheFile | null): cached is CacheFile {
   if (cached == null || cached.data.sampleMatches < 1) return false;
   if (Date.now() - Date.parse(cached.fetchedAt) >= CACHE_MS) return false;
   const note = cached.positionNote;
+  if (typeof note === "string" && note.includes("Legend and Ancient")) return false;
+  if (cached.source === "stratz" && cached.itemQuery !== "matchLimit0") return false;
   return cached.source === "ranked" || (typeof note === "string" && note.length > 0);
 }
 
@@ -731,10 +744,18 @@ function buildList(first: Array<[number, number]>, rest: boolean): Array<{ heroI
   };
   for (const [heroId, role] of first) add(heroId, role);
   if (!rest) return out;
-  for (const [id, roles] of Object.entries(HERO_POSITIONS)) {
-    for (const role of roles) add(Number(id), role);
+  for (const hero of getHeroes()) {
+    for (const role of pickerRoles(hero)) add(hero.id, role);
   }
   return out;
+}
+
+function pickerRoles(hero: { id: number; positions: number[] }): number[] {
+  const roles = new Set(hero.positions.filter((role) => role >= 1 && role <= 5));
+  for (const role of [1, 2, 3, 4, 5]) {
+    if (roleShape(hero.id, role)) roles.add(role);
+  }
+  return [...roles].sort((a, b) => a - b);
 }
 
 export function priorityBuilds(): Array<{ heroId: number; role: number }> {
@@ -814,6 +835,36 @@ export async function fillMissingPurchaseBuilds(
   return { saved, empty, failed };
 }
 
+async function refreshStaleSupportBuilds(): Promise<{ saved: number; failed: number }> {
+  const catalog = itemCatalog();
+  const finished = new Set(finishedItemIds());
+  let saved = 0;
+  let failed = 0;
+  for (const hero of getHeroes()) {
+    const roles = pickerRoles(hero).filter((role) => role === 4 || role === 5);
+    if (roles.length === 0) continue;
+    const cached = readCache(hero.id, roles[0]);
+    if (cached && isFresh(cached) && cached.source === "stratz") continue;
+    try {
+      const wide = await fetchStratzWide(hero.id, catalog, finished);
+      if (!wide) {
+        failed += 1;
+        continue;
+      }
+      writeCache(hero.id, roles[0], wide, cached?.skills ?? [], "stratz", stratzWideNote(roles[0]));
+      saved += 1;
+      console.log(`[items] support saved for hero ${hero.id} (${wide.sampleMatches} games)`);
+    } catch (e) {
+      failed += 1;
+      const message = e instanceof Error ? e.message : String(e);
+      console.error(`[items] hero ${hero.id} support fetch failed:`, message);
+      if (message.includes("429")) break;
+    }
+    await sleep(600);
+  }
+  return { saved, failed };
+}
+
 async function fillMissingStratzLanes(
   pairs: Array<{ heroId: number; role: number }>
 ): Promise<{ saved: number; failed: number }> {
@@ -821,8 +872,7 @@ async function fillMissingStratzLanes(
   for (const { heroId, role } of pairs) {
     if (role < 1 || role > 3) continue;
     const cached = readCache(heroId, role);
-    if (cached && cached.source !== "stratz") continue;
-    if (cached && isFresh(cached)) continue;
+    if (cached && isFresh(cached) && cached.source === "stratz") continue;
     const roles = byHero.get(heroId) ?? [];
     if (!roles.includes(role)) roles.push(role);
     byHero.set(heroId, roles);
@@ -853,7 +903,7 @@ async function fillMissingStratzLanes(
         );
         saved += 1;
         console.log(
-          `[items] legend lane saved for hero ${heroId} role ${lane.role} (${lane.sample.sampleMatches} games)`
+          `[items] lane saved for hero ${heroId} role ${lane.role} (${lane.sample.sampleMatches} games)`
         );
       }
     } catch (e) {
@@ -877,7 +927,7 @@ export async function repairThinLaneFiles(): Promise<{
   const upgrades = itemUpgrades();
   const pending = new Map<number, number[]>();
   for (const hero of getHeroes()) {
-    for (const role of hero.positions) {
+    for (const role of pickerRoles(hero)) {
       if (role < 1 || role > 5) continue;
       const loaded = loadItemSample(hero.id, role);
       const count = loaded ? (coreBuild(loaded.sample, upgrades)?.items.length ?? 0) : 0;
@@ -933,9 +983,10 @@ export async function refreshStaleItemSamples(
     console.error(`[items] still thin: ${repaired.stillThin.join("; ")}`);
   }
   const lanes = await fillMissingStratzLanes(pairs);
-  let fetched = lanes.saved + repaired.filled;
+  const supports = await refreshStaleSupportBuilds();
+  let fetched = lanes.saved + repaired.filled + supports.saved;
   let skipped = 0;
-  let failed = lanes.failed + repaired.failed;
+  let failed = lanes.failed + repaired.failed + supports.failed;
   const seen = new Set<number>();
   for (const { heroId, role } of pairs) {
     if (isFresh(readCache(heroId, role))) {

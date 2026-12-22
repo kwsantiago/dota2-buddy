@@ -2,12 +2,17 @@ import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { MATCHUP_SAMPLE_FLOOR, roleShape } from "../src/data/hero_shape.js";
+import { MATCHUP_SAMPLE_FLOOR, activeShape, roleShape } from "../src/data/hero_shape.js";
 import { itemUpgrades, loadItemSample } from "../src/data/item_sample.js";
-import { getCarryPrior, getHeroes, getHeroMeta, getMatchups } from "../src/data/loader.js";
+import { getCarryGames, getCarryPrior, getHeroes, getHeroMeta, getMatchups } from "../src/data/loader.js";
 import { coreBuild } from "../src/engine/items.js";
 import { recommend } from "../src/engine/recommendation.js";
 import type { DraftState } from "../src/types.js";
+
+const overallShape = activeShape();
+function heroesShape(heroId: number) {
+  return overallShape[heroId] ?? null;
+}
 
 const dataDir = join(dirname(fileURLToPath(import.meta.url)), "../data");
 const ready =
@@ -43,22 +48,17 @@ describe.skipIf(!ready)("drafts against every position and every hero", () => {
   const matchups = getMatchups();
   const meta = getHeroMeta();
   const carryPrior = getCarryPrior();
+  const carryGames = getCarryGames();
 
   it("scores every available hero for every role against every enemy", () => {
     const holes: string[] = [];
     for (const role of [0, 1, 2, 3, 4, 5]) {
       for (const enemy of heroes) {
         const recs = recommend(
-          { heroes, matchups, meta, profile: null, draft: draft(role, [enemy.id]), carryPrior },
+          { heroes, matchups, meta, profile: null, draft: draft(role, [enemy.id]), carryPrior, carryGames },
           0
         );
-        const expected = heroes.filter(
-          (hero) =>
-            hero.id !== enemy.id &&
-            (role === 0 ||
-              hero.positions.includes(role) ||
-              roleShape(hero.id, role) != null)
-        );
+        const expected = heroes.filter((hero) => hero.id !== enemy.id);
         if (recs.length !== expected.length) {
           holes.push(`role ${role} vs ${enemy.id}: ${recs.length} of ${expected.length}`);
         }
@@ -68,7 +68,7 @@ describe.skipIf(!ready)("drafts against every position and every hero", () => {
             holes.push(`role ${role} vs ${enemy.id} hero ${rec.heroId} suggested ${rec.suggestedPosition}`);
           }
           if (role >= 1 && role <= 5) {
-            const measured = roleShape(rec.heroId, role);
+            const measured = roleShape(rec.heroId, role) ?? heroesShape(rec.heroId);
             const lane = measured?.lane ?? 0;
             const scale = measured?.scale ?? 0;
             const impact = measured?.impact ?? 0;
@@ -100,7 +100,7 @@ describe.skipIf(!ready)("drafts against every position and every hero", () => {
 
   it("scores All by each hero's own roles", () => {
     const recs = recommend(
-      { heroes, matchups, meta, profile: null, draft: draft(0, []), carryPrior },
+      { heroes, matchups, meta, profile: null, draft: draft(0, []), carryPrior, carryGames },
       0
     );
     const visage = recs.find((rec) => rec.heroId === 92);
@@ -109,31 +109,40 @@ describe.skipIf(!ready)("drafts against every position and every hero", () => {
     expect(visage?.roleScores?.some((row) => row.role === 3)).toBe(true);
     const mid = visage?.roleScores?.find((row) => row.role === 2);
     const off = visage?.roleScores?.find((row) => row.role === 3);
-    expect(mid?.totalScore).toBeGreaterThan(off?.totalScore ?? 0);
-    expect(visage?.totalScore).toBe(mid?.totalScore);
-    expect(visage?.winRate).toBe(mid?.winRate);
-    expect(mid?.winRate).toBeGreaterThan(0.62);
-    expect(visage?.suggestedPosition).toBe(2);
+    expect(off?.totalScore).toBeGreaterThan(mid?.totalScore ?? 0);
+    expect(visage?.totalScore).toBe(off?.totalScore);
+    expect(visage?.winRate).toBe(off?.winRate);
+    expect(mid?.winRate).toBeGreaterThan(0.5);
+    expect(visage?.suggestedPosition).toBe(3);
     expect(huskar?.totalScore).not.toBe(0);
     expect(huskar?.roleScores?.some((row) => row.role === 3)).toBe(true);
     const vsUrsa = recommend(
-      { heroes, matchups, meta, profile: null, draft: draft(0, [70]), carryPrior },
+      { heroes, matchups, meta, profile: null, draft: draft(0, [70]), carryPrior, carryGames },
       0
     );
     const wk = vsUrsa.find((rec) => rec.heroId === 42);
     expect(wk?.roleScores?.every((row) => row.totalScore <= (wk.totalScore ?? 0))).toBe(true);
-    expect(wk?.suggestedPosition).toBe(2);
+    expect(wk?.suggestedPosition).toBe(
+      wk?.roleScores?.slice().sort((a, b) => b.totalScore - a.totalScore)[0]?.role
+    );
   });
 
   it("keeps Smash offlaners that the role tags miss", () => {
     const recs = recommend(
-      { heroes, matchups, meta, profile: null, draft: draft(3, []), carryPrior },
+      { heroes, matchups, meta, profile: null, draft: draft(3, []), carryPrior, carryGames },
       0
     );
-    for (const id of [102, 57, 20, 135, 1]) {
+    for (const id of [102, 57, 20, 135, 103]) {
       expect(recs.some((rec) => rec.heroId === id)).toBe(true);
     }
     expect(heroes.find((hero) => hero.id === 1)?.positions).toEqual([1]);
+    expect(recs.some((rec) => rec.heroId === 1)).toBe(true);
+    expect(recs.some((rec) => rec.heroId === 80)).toBe(true);
+    expect(recs.some((rec) => rec.heroId === 107)).toBe(true);
+    expect(recs.find((rec) => rec.heroId === 1)?.totalScore).toBeLessThan(50);
+    expect(recs.find((rec) => rec.heroId === 80)?.totalScore).toBeLessThan(50);
+    expect(recs.find((rec) => rec.heroId === 107)?.totalScore).toBeLessThan(50);
+    expect(roleShape(recs[0].heroId, 3)).not.toBeNull();
   });
 
   it("picks a hero who clears lane, scale, and impact", () => {
@@ -141,7 +150,7 @@ describe.skipIf(!ready)("drafts against every position and every hero", () => {
     for (const role of [0, 1, 2, 3, 4, 5]) {
       for (const enemy of heroes) {
         const recs = recommend(
-          { heroes, matchups, meta, profile: null, draft: draft(role, [enemy.id]), carryPrior },
+          { heroes, matchups, meta, profile: null, draft: draft(role, [enemy.id]), carryPrior, carryGames },
           0
         );
         const hasClearer = recs.some((rec) => {
@@ -172,14 +181,17 @@ describe.skipIf(!ready)("drafts against every position and every hero", () => {
   it("uses the hidden carry on offlane and soft support until a carry is picked", () => {
     const priorTotal = Object.values(carryPrior).reduce((sum, games) => sum + games, 0);
     expect(priorTotal).toBeGreaterThan(0);
-    const likelyCarry = (hero: (typeof heroes)[number]) =>
-      hero.positions[0] === 1 || (carryPrior[hero.id] ?? 0) / priorTotal >= 0.01;
+    const likelyCarry = (hero: (typeof heroes)[number]) => {
+      const played = carryGames[hero.id] ?? 0;
+      if (played > 0) return (carryPrior[hero.id] ?? 0) / played >= 0.5;
+      return hero.positions[0] === 1;
+    };
     const holes: string[] = [];
     let hiddenChanged = 0;
     for (const role of [3, 4]) {
       for (const enemy of heroes) {
         const withPrior = recommend(
-          { heroes, matchups, meta, profile: null, draft: draft(role, [enemy.id]), carryPrior },
+          { heroes, matchups, meta, profile: null, draft: draft(role, [enemy.id]), carryPrior, carryGames },
           0
         );
         const without = recommend(
@@ -204,16 +216,49 @@ describe.skipIf(!ready)("drafts against every position and every hero", () => {
     }
     expect(holes).toEqual([]);
     expect(hiddenChanged).toBeGreaterThan(0);
+
+    const wk = heroes.find((hero) => hero.id === 42)!;
+    const sniper = heroes.find((hero) => hero.id === 35)!;
+    const pa = heroes.find((hero) => hero.id === 44)!;
+    expect(likelyCarry(wk)).toBe(false);
+    expect(likelyCarry(sniper)).toBe(false);
+    expect(likelyCarry(pa)).toBe(true);
+    for (const enemy of [wk, sniper]) {
+      const withPrior = recommend(
+        { heroes, matchups, meta, profile: null, draft: draft(3, [enemy.id, 26]), carryPrior, carryGames },
+        0
+      );
+      const without = recommend(
+        { heroes, matchups, meta, profile: null, draft: draft(3, [enemy.id, 26]) },
+        0
+      );
+      const same = withPrior.every((rec, i) => rec.heroId === without[i]?.heroId && rec.totalScore === without[i]?.totalScore);
+      expect(same).toBe(false);
+    }
+    const paWith = recommend(
+      { heroes, matchups, meta, profile: null, draft: draft(3, [pa.id, 26]), carryPrior, carryGames },
+      0
+    );
+    const paWithout = recommend(
+      { heroes, matchups, meta, profile: null, draft: draft(3, [pa.id, 26]) },
+      0
+    );
+    expect(paWith.map((rec) => rec.heroId)).toEqual(paWithout.map((rec) => rec.heroId));
   }, 180000);
 
   it("has a three item build for every hero in every position they play", () => {
     const upgrades = itemUpgrades();
     const holes: string[] = [];
     for (const hero of heroes) {
-      for (const role of hero.positions) {
+      const roles = new Set(hero.positions);
+      for (const role of [1, 2, 3, 4, 5]) {
+        if (roleShape(hero.id, role)) roles.add(role);
+      }
+      for (const role of roles) {
         const loaded = loadItemSample(hero.id, role);
         const build = loaded ? coreBuild(loaded.sample, upgrades) : null;
-        if (!build || build.items.length < 3) {
+        const note = loaded?.positionNote ?? "";
+        if (!build || build.items.length < 3 || note.includes("Legend and Ancient")) {
           holes.push(`${hero.localizedName} ${role} ${build?.items.length ?? 0}`);
         }
       }

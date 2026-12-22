@@ -1,9 +1,9 @@
-// Lane, scale, and impact for every hero, from Legend and Ancient games.
+// Lane, scale, and impact for every hero, from Crusader and Archon games.
 // Lane is net worth at 10 minutes. A hero within one wave of the middle of the role still lanes.
 // Scale compares games still going at 35 minutes with the games that ended
 // after minute 15 and before then. A hero scales when the long game is not
 // worse by more than a point, or is still won at least half the time.
-// Impact is the best of tower damage, hero damage, and disable time in the long games.
+// Impact is the best of tower damage, hero damage, disable time, and stun time in the long games.
 // Role win rate is games in that role that reached minute 15.
 import "dotenv/config";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -31,6 +31,7 @@ interface StatRow {
   towerDamage: number;
   heroDamage: number;
   disableDuration: number;
+  stunDuration: number;
 }
 
 async function query(graphql: string): Promise<StatRow[]> {
@@ -62,7 +63,7 @@ function roleOf(position: string): number {
 
 function best(rows: StatRow[], heroId: number): StatRow | undefined {
   return rows
-    .filter((row) => row.heroId === heroId && row.matchCount >= 200 && roleOf(row.position) > 0)
+    .filter((row) => row.heroId === heroId && row.matchCount >= 100 && roleOf(row.position) > 0)
     .sort((a, b) => b.matchCount - a.matchCount)[0];
 }
 
@@ -78,16 +79,17 @@ function rankScore(value: number, values: number[]): number {
 
 const ids = [...new Set(Object.values(heroes).map((hero) => hero.id))].sort((a, b) => a - b);
 const idList = ids.join(",");
-const select = "heroId position matchCount winCount networth towerDamage heroDamage disableDuration";
+const select =
+  "heroId position matchCount winCount networth towerDamage heroDamage disableDuration stunDuration";
 
 const laneRows = await query(
-  `{ heroStats { rows: stats(heroIds: [${idList}], bracketBasicIds: [LEGEND_ANCIENT], minTime: 10, maxTime: 10, groupByPosition: true) { ${select} } } }`
+  `{ heroStats { rows: stats(heroIds: [${idList}], bracketBasicIds: [CRUSADER_ARCHON], minTime: 10, maxTime: 10, groupByPosition: true) { ${select} } } }`
 );
 const openedRows = await query(
-  `{ heroStats { rows: stats(heroIds: [${idList}], bracketBasicIds: [LEGEND_ANCIENT], minTime: 15, maxTime: 15, groupByPosition: true) { ${select} } } }`
+  `{ heroStats { rows: stats(heroIds: [${idList}], bracketBasicIds: [CRUSADER_ARCHON], minTime: 15, maxTime: 15, groupByPosition: true) { ${select} } } }`
 );
 const lateRows = await query(
-  `{ heroStats { rows: stats(heroIds: [${idList}], bracketBasicIds: [LEGEND_ANCIENT], minTime: 35, groupByPosition: true) { ${select} } } }`
+  `{ heroStats { rows: stats(heroIds: [${idList}], bracketBasicIds: [CRUSADER_ARCHON], minTime: 35, groupByPosition: true) { ${select} } } }`
 );
 
 interface Measured {
@@ -105,6 +107,7 @@ const draft: Array<
     tower: number;
     heroDamage: number;
     disable: number;
+    stun: number;
     impactKnown: boolean;
   }
 > = [];
@@ -118,14 +121,14 @@ for (const heroId of ids) {
   const role = roleOf(main.position);
   const opened = at(openedRows, heroId, role);
   const late = at(lateRows, heroId, role);
-  const impactRow = late && late.matchCount >= 200 ? late : null;
+  const impactRow = late && late.matchCount >= 100 ? late : null;
   const earlyGames = opened && late ? opened.matchCount - late.matchCount : 0;
   const earlyWins = opened && late ? opened.winCount - late.winCount : 0;
   const scaleSample =
     opened &&
     late &&
-    late.matchCount >= 200 &&
-    earlyGames >= 200 &&
+    late.matchCount >= 100 &&
+    earlyGames >= 100 &&
     earlyWins >= 0 &&
     earlyWins <= earlyGames
       ? { earlyWins, earlyGames, lateWins: late.winCount, lateGames: late.matchCount }
@@ -142,6 +145,7 @@ for (const heroId of ids) {
     tower: impactRow?.towerDamage ?? 0,
     heroDamage: impactRow?.heroDamage ?? 0,
     disable: impactRow?.disableDuration ?? 0,
+    stun: impactRow?.stunDuration ?? 0,
     impactKnown: impactRow != null,
   });
 }
@@ -161,13 +165,15 @@ for (const role of [1, 2, 3, 4, 5]) {
   const towerValues = impactGroup.map((row) => row.tower);
   const heroValues = impactGroup.map((row) => row.heroDamage);
   const disableValues = impactGroup.map((row) => row.disable);
+  const stunValues = impactGroup.map((row) => row.stun);
   group.forEach((row, index) => {
     row.lane = scoredLane[index] ?? 0;
     if (!row.impactKnown) return;
     row.impact = Math.max(
       rankScore(row.tower, towerValues),
       rankScore(row.heroDamage, heroValues),
-      rankScore(row.disable, disableValues)
+      rankScore(row.disable, disableValues),
+      rankScore(row.stun, stunValues)
     );
   });
 }
@@ -188,8 +194,8 @@ for (const heroId of ids) {
     const earlyWins = opened ? opened.winCount - late.winCount : 0;
     const scaleSample =
       opened &&
-      late.matchCount >= 200 &&
-      earlyGames >= 200 &&
+      late.matchCount >= 100 &&
+      earlyGames >= 100 &&
       earlyWins >= 0 &&
       earlyWins <= earlyGames
         ? { earlyWins, earlyGames, lateWins: late.winCount, lateGames: late.matchCount }
@@ -202,7 +208,8 @@ for (const heroId of ids) {
       scale: scaleSample,
       tower: late.towerDamage,
       heroDamage: late.heroDamage,
-      disable: late.disableDuration,
+      disable: late.disableDuration ?? 0,
+      stun: late.stunDuration ?? 0,
       lateGames: late.matchCount,
     });
   }
@@ -213,7 +220,7 @@ for (const [role, heroes] of Object.entries(roles)) {
   const wins: Record<string, { wins: number; games: number }> = {};
   for (const heroId of Object.keys(heroes)) {
     const opened = at(openedRows, Number(heroId), Number(role));
-    if (!opened || opened.matchCount < 200) continue;
+    if (!opened || opened.matchCount < 100) continue;
     wins[heroId] = { wins: opened.winCount, games: opened.matchCount };
   }
   roleWins[role] = wins;
@@ -225,7 +232,7 @@ writeFileSync(
     {
       _meta: {
         source: "stratz",
-        bracket: "LEGEND_ANCIENT",
+        bracket: "CRUSADER_ARCHON",
         generatedAt: new Date().toISOString(),
       },
       heroes: heroesOut,

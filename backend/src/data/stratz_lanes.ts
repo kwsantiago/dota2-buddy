@@ -1,4 +1,4 @@
-// Legend and Ancient item builds by lane. OpenDota's public SQL set has no ranked games.
+// Crusader and Archon item builds by lane. OpenDota's public SQL set has no ranked games.
 
 import { config } from "dotenv";
 import { existsSync } from "node:fs";
@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { coreBuild, type ItemSample, type SampleItem } from "../engine/items.js";
 
 const STRATZ_GRAPHQL = "https://api.stratz.com/graphql";
-const BRACKET = "LEGEND_ANCIENT";
+const BRACKET = "CRUSADER_ARCHON";
 const MIN_GAMES = 100;
 const MIN_ITEM_GAMES = 15;
 const MAX_ITEMS = 24;
@@ -177,15 +177,15 @@ function levelOneGames(value: unknown): number {
 }
 
 export function stratzPositionNote(role: number): string {
-  if (role === 1) return "Safelane games at Legend and Ancient.";
-  if (role === 2) return "Mid games at Legend and Ancient.";
-  return "Offlane games at Legend and Ancient.";
+  if (role === 1) return "Safelane games at Crusader and Archon.";
+  if (role === 2) return "Mid games at Crusader and Archon.";
+  return "Offlane games at Crusader and Archon.";
 }
 
 export function stratzWideNote(role: number): string {
   const lane =
     role === 1 ? "Safelane" : role === 2 ? "Mid" : role === 4 || role === 5 ? "Support" : "Offlane";
-  return `${lane} item games were too thin, so this is what the hero buys across roles at Legend and Ancient.`;
+  return `${lane} item games were too thin, so this is what the hero buys across roles at Crusader and Archon.`;
 }
 
 function shownItems(sample: ItemSample | null): number {
@@ -200,7 +200,7 @@ export async function fetchStratzWide(
 ): Promise<ItemSample | null> {
   if (!stratzKey()) return null;
   const stats = await stratzQuery(`{ heroStats {
-    items: itemFullPurchase(heroId: ${heroId}, bracketBasicIds: [${BRACKET}]) { itemId matchCount winCount time }
+    items: itemFullPurchase(heroId: ${heroId}, bracketBasicIds: [${BRACKET}], matchLimit: 0) { itemId matchCount winCount time }
     boots: itemBootPurchase(heroId: ${heroId}, bracketBasicIds: [${BRACKET}]) { itemId matchCount winCount }
     levels: abilityMinLevel(heroId: ${heroId}, bracketBasicIds: [${BRACKET}]) { level matchCount }
   } }`);
@@ -228,7 +228,7 @@ export async function fetchStratzHero(
     .map((role) => {
       const pos = positionEnum(role);
       return `
-        items_${role}: itemFullPurchase(heroId: ${heroId}, bracketBasicIds: [${BRACKET}], positionIds: [${pos}]) { itemId matchCount winCount time }
+        items_${role}: itemFullPurchase(heroId: ${heroId}, bracketBasicIds: [${BRACKET}], positionIds: [${pos}], matchLimit: 0) { itemId matchCount winCount time }
         boots_${role}: itemBootPurchase(heroId: ${heroId}, bracketBasicIds: [${BRACKET}], positionIds: [${pos}]) { itemId matchCount winCount }
         levels_${role}: abilityMinLevel(heroId: ${heroId}, bracketBasicIds: [${BRACKET}], positionIds: [${pos}]) { level matchCount }
       `;

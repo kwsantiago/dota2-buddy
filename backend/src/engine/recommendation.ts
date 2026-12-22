@@ -23,6 +23,8 @@ import {
 const POOL_STARS = 3;
 // 50 is the middle. A check under it is a miss, and a miss does not stay on top.
 const PASS = 50;
+// 70 is a strong check. Smash ranks a strong lane, then scale, then impact.
+const STRONG = 70;
 
 // A lane matchup lasts ten minutes; the rest you only meet in fights.
 const LANE_OPPONENTS: Record<number, number[]> = {
@@ -33,7 +35,7 @@ const LANE_OPPONENTS: Record<number, number[]> = {
   5: [3, 4],
 };
 const LANE_WEIGHT = 2;
-// A hero under this share of Crusader-Archon safelane games is not treated as the carry.
+// A carry under this share of Crusader-Archon safelane games is left out of the hidden-carry mix.
 const CARRY_SHARE_FLOOR = 0.01;
 
 interface WeightedHero {
@@ -51,6 +53,7 @@ interface Inputs {
   roleWins?: Record<number, { rate: number; games: number }>;
   kit?: Record<number, Record<number, number>>;
   carryPrior?: Record<number, number>;
+  carryGames?: Record<number, number>;
 }
 
 // reloadDynamicData swaps the tables wholesale rather than mutating them.
@@ -67,7 +70,7 @@ function counterModel(
   return model;
 }
 
-export function recommend(inputs: Inputs, limit = 15): Recommendation[] {
+export function recommend(inputs: Inputs, limit = 0): Recommendation[] {
   const { heroes, matchups, meta, profile, draft, shape, roleWins, kit } = inputs;
   const heroById = new Map(heroes.map((h) => [h.id, h]));
   const model = counterModel(matchups, meta);
@@ -79,16 +82,8 @@ export function recommend(inputs: Inputs, limit = 15): Recommendation[] {
   ]);
 
   const available = heroes.filter((h) => !used.has(h.id));
-  // Role tags do not decide who can play a lane. Games in that lane do.
-  const rolePool =
-    draft.yourRole === 0
-      ? available
-      : available.filter(
-          (h) =>
-            h.positions.includes(draft.yourRole) ||
-            (shape ? false : roleShape(h.id, draft.yourRole) != null)
-        );
-  let pool = rolePool.length > 0 ? rolePool : available;
+  // Every available hero is scored against this draft. The score decides the order.
+  let pool = available;
   if (draft.poolOnly) {
     pool = pool.filter(
       (hero) => (profile?.heroComfort?.[hero.id]?.comfortLevel ?? 0) >= POOL_STARS
@@ -107,7 +102,8 @@ export function recommend(inputs: Inputs, limit = 15): Recommendation[] {
     enemies,
     heroes,
     used,
-    inputs.carryPrior ?? {}
+    inputs.carryPrior ?? {},
+    inputs.carryGames ?? {}
   );
 
   const recs: Recommendation[] = [];
@@ -171,7 +167,18 @@ export function recommend(inputs: Inputs, limit = 15): Recommendation[] {
       (gamesByHero.get(b.heroId) ?? 0) - (gamesByHero.get(a.heroId) ?? 0) ||
       a.heroId - b.heroId
   );
-  return limit > 0 ? recs.slice(0, limit) : recs;
+  if (limit <= 0) return recs;
+  return recs.filter((rec, index) => index < limit || clearsPick(rec));
+}
+
+function clearsPick(rec: Recommendation): boolean {
+  const score = rec.breakdown;
+  return (
+    (score.laneScore ?? 0) >= PASS &&
+    (score.scaleScore ?? 0) >= PASS &&
+    (score.impactScore ?? 0) >= PASS &&
+    (rec.winRate ?? 0) >= 0.5
+  );
 }
 
 // Average win rate against the drafted enemies. A thin sample counts as an even
@@ -288,14 +295,18 @@ function scoreRole(
   const counterScore = scoreCounter(hero, enemies, unseenCarries, role, matchups, meta, model, kit);
   const synergyScore = scoreSynergy(hero, allyHeroes, allyRoles, role);
   // A passed-in table is a test. Live drafts use this role's games.
-  // No games in that role is a miss, not a free pass.
+  // A thin role sample falls back to the hero's overall games, not a zero.
+  // No games in the queued role is still a miss, so that hero cannot lead.
+  const roleMeasured = shape === undefined ? roleShape(hero.id, role) : undefined;
   const measured =
     shape !== undefined
       ? hasShape(hero.id, shape)
         ? shapeFor(hero.id, shape)
         : null
-      : roleShape(hero.id, role) ?? { lane: 0, scale: 0, impact: 0 };
+      : roleMeasured ??
+        (hasShape(hero.id) ? shapeFor(hero.id) : { lane: 0, scale: 0, impact: 0 });
   const noted = measured != null;
+  const roleSample = shape !== undefined || roleMeasured != null;
   const shapeChecks: number[] = [];
   if (factors.lane && noted) shapeChecks.push(measured.lane);
   if (factors.scale && noted) shapeChecks.push(measured.scale);
@@ -309,11 +320,10 @@ function scoreRole(
   const record = drafted ? draftWinRate(hero.id, enemies, matchups, unseenCarries) : roleRecord;
   const weakest = shapeChecks.length > 0 ? Math.min(...shapeChecks) : PASS;
   // A hero has to clear lane, scale, and impact, and win at least half the
-  // games. The score then mixes that win rate with the checks and, once an
-  // enemy is picked, the counter edge. Ally picks also mix in how the hero
-  // fits the team, including a front line when the allies are soft. A miss
-  // stays under 50 so it cannot lead.
-  const shapePass = shapeChecks.every((score) => score >= PASS);
+  // games. Clearers then rank by a strong lane, then scale, then impact, then
+  // the matchup. Ally fit breaks a remaining tie. A miss stays under 50 so it
+  // cannot lead. A hero with no note still uses the old blend.
+  const shapePass = roleSample && shapeChecks.every((score) => score >= PASS);
   const orderByWinRate = drafted || shape === undefined || roleWins != null;
   const shapeAverage =
     shapeChecks.length > 0
@@ -344,13 +354,35 @@ function scoreRole(
     : shapePass && record
       ? record.rate < 0.5
         ? Math.min(record.rate * 100, PASS - 0.1)
-        : blend
-      : shapeChecks.length > 0
-        ? Math.min(weakest, PASS - 0.1)
-        : 0;
+        : noted
+          ? smashScore(
+              factors.lane ? measured.lane : null,
+              factors.scale ? measured.scale : null,
+              factors.impact ? measured.impact : null,
+              drafted,
+              counterScore,
+              synergyScore,
+              useSynergy,
+              record.rate,
+              factors
+            )
+          : blend
+      : !roleSample
+        ? Math.min(
+            shapeChecks.length > 0 ? weakest : 0,
+            record && record.rate >= 0 ? record.rate * 100 : PASS - 0.1,
+            PASS - 0.1
+          )
+        : shapeChecks.length > 0
+          ? Math.min(weakest, PASS - 0.1)
+          : 0;
   return {
     role,
-    totalScore: round1(total),
+    totalScore:
+      orderByWinRate && noted && shapePass && record && record.rate >= 0.5
+        ? round6(total)
+        : round1(total),
+    winRate: record && record.rate >= 0 ? record.rate : null,
     games: record?.games ?? 0,
     rate: record?.rate ?? -1,
     roleRate: roleRecord?.rate ?? -1,
@@ -471,22 +503,23 @@ function unseenCarryWeights(
   enemies: Hero[],
   heroes: Hero[],
   used: Set<number>,
-  prior: Record<number, number>
+  prior: Record<number, number>,
+  games: Record<number, number>
 ): WeightedHero[] {
   if (yourRole !== 3 && yourRole !== 4) return [];
-  if (enemies.length === 0) return [];
-  const total = Object.values(prior).reduce((sum, games) => sum + games, 0);
+  if (enemies.length === 0 || enemies.length >= 5) return [];
+  const total = Object.values(prior).reduce((sum, count) => sum + count, 0);
   if (total <= 0) return [];
-  if (enemies.some((enemy) => isLikelyCarry(enemy, prior, total))) return [];
+  if (enemies.some((enemy) => isLikelyCarry(enemy, prior, games))) return [];
 
   const open: WeightedHero[] = [];
   let sum = 0;
   for (const hero of heroes) {
     if (used.has(hero.id)) continue;
-    const games = prior[hero.id] ?? 0;
-    if (games / total < CARRY_SHARE_FLOOR) continue;
-    open.push({ hero, weight: games });
-    sum += games;
+    const count = prior[hero.id] ?? 0;
+    if (count / total < CARRY_SHARE_FLOOR) continue;
+    open.push({ hero, weight: count });
+    sum += count;
   }
   if (sum <= 0) return [];
   return open.map((row) => ({ hero: row.hero, weight: row.weight / sum }));
@@ -495,13 +528,15 @@ function unseenCarryWeights(
 function isLikelyCarry(
   hero: Hero,
   prior: Record<number, number>,
-  total: number
+  games: Record<number, number>
 ): boolean {
-  return hero.positions[0] === 1 || (prior[hero.id] ?? 0) / total >= CARRY_SHARE_FLOOR;
+  const played = games[hero.id] ?? 0;
+  if (played > 0) return (prior[hero.id] ?? 0) / played >= 0.5;
+  return hero.positions[0] === 1;
 }
 
-// Rewards heroes whose roles fill gaps in the ally team and penalizes stacking
-// another carry on a team that already has one.
+// Rewards heroes whose roles fill gaps in the ally team. A second carry is a
+// problem on safelane. Offlane cores tagged Carry are not a second carry.
 function scoreSynergy(
   hero: Hero,
   allies: Hero[],
@@ -519,7 +554,7 @@ function scoreSynergy(
     }
   }
 
-  if (allyRoles.has("Carry") && hero.roles.includes("Carry")) {
+  if (yourRole === 1 && allyRoles.has("Carry") && hero.roles.includes("Carry")) {
     score -= 18;
   }
 
@@ -558,6 +593,41 @@ function clamp(v: number): number {
   return Math.max(0, Math.min(100, v));
 }
 
+function checkTier(score: number): number {
+  if (score >= STRONG) return 2;
+  if (score >= PASS) return 1;
+  return 0;
+}
+
+function smashScore(
+  lane: number | null,
+  scale: number | null,
+  impact: number | null,
+  drafted: boolean,
+  counterScore: number,
+  synergyScore: number,
+  useSynergy: boolean,
+  winRate: number,
+  factors: ScoreFactors
+): number {
+  let score = PASS;
+  if (lane != null) score += checkTier(lane) * 12;
+  if (scale != null) score += checkTier(scale) * 4;
+  if (impact != null) score += checkTier(impact) * 1.2;
+  if (drafted && factors.counter) score += counterScore / 100;
+  if (useSynergy) score += synergyScore / 10000;
+  else if (!(drafted && factors.counter) && factors.winRate) score += winRate;
+  if (factors.winRate) score += winRate / 10000;
+  if (lane != null) score += lane / 1_000_000;
+  if (scale != null) score += scale / 100_000_000;
+  if (impact != null) score += impact / 10_000_000_000;
+  return score;
+}
+
 function round1(n: number): number {
   return Math.round(n * 10) / 10;
+}
+
+function round6(n: number): number {
+  return Math.round(n * 1_000_000) / 1_000_000;
 }

@@ -42,7 +42,7 @@ whatever is in `backend/data/`, so run `npm run fetch-data` first to get full co
 
 | | Stratz (optional) | OpenDota (default) |
 |---|---|---|
-| Matchup data | Bracket-filtered (Legend+Ancient) | Global (all brackets) |
+| Matchup data | Bracket-filtered (Crusader+Archon) | Global (all brackets) |
 | Auth | `STRATZ_API_KEY` in `.env` ([get one free](https://stratz.com/api)) | None needed |
 | Speed | ~80 seconds (150 req/min limit) | ~3 minutes (60 req/min limit) |
 | Quality | More accurate for your rank | Good enough — counter relationships are similar across brackets |

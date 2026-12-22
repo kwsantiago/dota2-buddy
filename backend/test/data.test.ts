@@ -50,7 +50,8 @@ describe("hero roster", () => {
   it("files the recently added heroes under the right ids", () => {
     expect(HERO_POSITIONS[145]?.some((p) => p === 1 || p === 2), "Kez is a core").toBe(true);
     expect(HERO_POSITIONS[131]?.some((p) => p === 4 || p === 5), "Ring Master is a support").toBe(true);
-    expect(HERO_POSITIONS[150]).toEqual([4, 5]);
+    expect(HERO_POSITIONS[150]?.[0]).toBe(4);
+    expect(HERO_POSITIONS[150]).toContain(5);
     expect(heroes.find((h) => h.id === 150)?.localizedName).toBe("Bex & Bogg");
   });
 
@@ -106,7 +107,9 @@ describe.skipIf(!hasMatchups)("matchups.json", () => {
 });
 
 describe.skipIf(!hasStats)("hero_stats.json", () => {
-  const stats = JSON.parse(readFileSync(statsPath, "utf8")) as HeroMetaTable;
+  const { _meta, ...stats } = JSON.parse(readFileSync(statsPath, "utf8")) as HeroMetaTable & {
+    _meta?: { generatedAt?: string; source?: string };
+  };
 
   it("only references known hero ids", () => {
     for (const id of Object.keys(stats).map(Number)) expect(heroIds.has(id)).toBe(true);

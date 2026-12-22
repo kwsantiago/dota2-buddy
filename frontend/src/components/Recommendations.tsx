@@ -87,7 +87,7 @@ function ScoreLegend({ store }: { store: DraftStore }) {
   return (
     <div className="px-4 py-2 border-b border-white/5 text-[10px] text-muted flex items-center gap-2 flex-wrap">
       <span className="text-slate-400">
-        Score mixes win rate with lane, scale, and impact. Impact counts disable as well as damage. After a pick it also uses the counter, and after an ally it uses how the hero fits the team. Offlane and soft support also count the usual enemy carry while that carry is still hidden. A miss shows the failed check.
+        Every available hero is ranked against this draft. Order is a good lane, then scale, then impact, then the matchup. A check at 70 is strong. Impact counts disable as well as damage. After an ally it also uses how the hero fits the team. Offlane and soft support also count the usual enemy carry while that carry is still hidden. A miss shows the failed check.
       </span>
       {FACTORS.map((factor) => (
         <FactorButton
@@ -189,9 +189,8 @@ function scoreLabel(
   if (missingGames(breakdown)) return "no games";
   const miss = failedCheck(breakdown);
   if (miss) return miss;
-  if (winRate != null && winRate < 0.5) return `${(winRate * 100).toFixed(0)}%`;
-  if (clears(breakdown) && totalScore > 0) return totalScore.toFixed(0);
-  if (winRate != null) return `${(winRate * 100).toFixed(0)}%`;
+  if (clears(breakdown) && totalScore >= 50) return totalScore.toFixed(0);
+  if (winRate != null && winRate < 0.5) return totalScore.toFixed(0);
   if (clears(breakdown) && totalScore === 0) return drafted ? "no sample" : "no games";
   return totalScore.toFixed(0);
 }
@@ -273,13 +272,13 @@ function RecRow({
               className="text-right"
               title={
                 drafted
-                  ? "Score from the matchup win rate, the counter, lane, scale, impact, and how the hero fits the allies. While the enemy carry is hidden, offlane and soft support also count the usual carries. A miss names the check that failed."
-                  : "Score from the role win rate, lane, scale, impact, and how the hero fits the allies. A miss names the check that failed."
+                  ? "Order from a strong lane, then scale, then impact, then the counter. While the enemy carry is hidden, offlane and soft support also count the usual carries. A miss names the check that failed."
+                  : "Order from a strong lane, then scale, then impact, then the role win rate. A miss names the check that failed."
               }
             >
               <div
                 className={`font-bold text-lg leading-none ${
-                  failedCheck(rec.breakdown) || missingGames(rec.breakdown)
+                  failedCheck(rec.breakdown) || missingGames(rec.breakdown) || rec.totalScore < 50
                     ? "text-enemy"
                     : "text-accent"
                 }`}
@@ -324,7 +323,7 @@ function RecRow({
             {rec.winRate != null && (
               <span className="tabular-nums">
                 <span className="text-muted">wins</span>{" "}
-                <span className="text-slate-300">{(rec.winRate * 100).toFixed(0)}%</span>
+                <span className="text-slate-300">{(rec.winRate * 100).toFixed(1)}%</span>
               </span>
             )}
             {draftEnemies.length > 0 && factors?.counter !== false && (

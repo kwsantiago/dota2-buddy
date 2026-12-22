@@ -23,34 +23,30 @@ const flatMeta = meta(
 );
 
 describe("role filtering", () => {
-  it("never recommends an off-role hero while enough on-role heroes exist", () => {
+  it("ranks every available hero, including off-role heroes, by score", () => {
     const recs = recommend(
       {
         heroes,
         matchups: {},
         meta: flatMeta,
-        // A 5-star carry must not outrank on-role offlaners for a pos 3 request.
         profile: profile({ [CARRY_A]: 5, [CARRY_B]: 5, [CARRY_C]: 5 }),
         draft: draft({ yourRole: 3 }),
         shape: {},
       },
-      3
+      0
     );
-    expect(recs).toHaveLength(3);
-    for (const r of recs) {
-      expect(heroes.find((h) => h.id === r.heroId)!.positions).toContain(3);
-    }
+    expect(recs).toHaveLength(heroes.length);
+    expect(recs.some((r) => r.heroId === CARRY_A)).toBe(true);
+    expect(recs.some((r) => r.heroId === OFF_A)).toBe(true);
   });
 
-  it("returns a short list rather than padding it with off-role heroes", () => {
+  it("keeps comfort out of that full ranking until the pool filter is on", () => {
     const recs = recommend(
       { heroes, matchups: {}, meta: flatMeta, profile: null, draft: draft({ yourRole: 3 }), shape: {} },
-      6
+      0
     );
-    expect(recs.length).toBe(3);
-    for (const r of recs) {
-      expect(heroes.find((h) => h.id === r.heroId)!.positions).toContain(3);
-    }
+    expect(recs.length).toBe(heroes.length);
+    expect(recs.some((r) => r.heroId === CARRY_A)).toBe(true);
   });
 
   it("includes every role when the request is all", () => {
@@ -63,26 +59,73 @@ describe("role filtering", () => {
     expect(recs.some((r) => r.heroId === OFF_A)).toBe(true);
   });
 
-  it("stops a position list at fifteen", () => {
+  it("keeps every hero that clears lane, scale, impact, and half the games", () => {
     const many = Array.from({ length: 16 }, (_, i) =>
-      hero({ id: i + 1, positions: [3], roles: ["Initiator", "Durable"] })
+      hero({ id: 900 + i, positions: [3], roles: ["Initiator", "Durable"] })
     );
+    const shape = Object.fromEntries(many.map((h) => [h.id, { lane: 70, scale: 70, impact: 70 }]));
+    const roleWins = Object.fromEntries(many.map((h) => [h.id, { rate: 0.55, games: 400 }]));
     const recs = recommend({
       heroes: many,
       matchups: {},
-      meta: meta(Object.fromEntries(many.map((h) => [h.id, 0.5]))),
+      meta: meta(Object.fromEntries(many.map((h) => [h.id, 0.55]))),
       profile: null,
       draft: draft({ yourRole: 3 }),
+      shape,
+      roleWins,
     });
-    expect(recs).toHaveLength(15);
+    expect(recs).toHaveLength(16);
   });
 
-  it("falls back to the full pool only when no hero can play the role", () => {
+  it("still ranks a hero who misses a check, under the heroes who clear", () => {
+    const many = Array.from({ length: 16 }, (_, i) =>
+      hero({ id: 900 + i, positions: [3], roles: ["Initiator", "Durable"] })
+    );
+    const shape = Object.fromEntries(
+      many.map((h, i) => [h.id, { lane: i < 15 ? 70 : 40, scale: 70, impact: 70 }])
+    );
+    const roleWins = Object.fromEntries(many.map((h) => [h.id, { rate: 0.55, games: 400 }]));
+    const recs = recommend({
+      heroes: many,
+      matchups: {},
+      meta: meta(Object.fromEntries(many.map((h) => [h.id, 0.55]))),
+      profile: null,
+      draft: draft({ yourRole: 3 }),
+      shape,
+      roleWins,
+    });
+    expect(recs).toHaveLength(16);
+    expect(recs[15]?.heroId).toBe(915);
+    expect(recs[15]?.totalScore).toBeLessThan(50);
+  });
+
+  it("keeps every clearing hero after an enemy pick, even past fifteenth", () => {
+    const many = Array.from({ length: 16 }, (_, i) =>
+      hero({ id: 900 + i, positions: [3], roles: ["Initiator", "Durable"] })
+    );
+    const enemy = hero({ id: 301, positions: [1], roles: ["Carry"] });
+    const shape = Object.fromEntries(many.map((h) => [h.id, { lane: 70, scale: 70, impact: 70 }]));
+    const matchups = matchup(
+      Object.fromEntries(many.map((h) => [h.id, { 301: [400, 0.56] }]))
+    );
+    const recs = recommend({
+      heroes: [...many, enemy],
+      matchups,
+      meta: meta(Object.fromEntries([...many.map((h) => [h.id, 0.55]), [301, 0.5]])),
+      profile: null,
+      draft: draft({ yourRole: 3, enemyPicks: [301] }),
+      shape,
+    });
+    expect(recs).toHaveLength(16);
+    expect(recs.some((rec) => rec.heroId === 915)).toBe(true);
+  });
+
+  it("ranks the full pool for a role even when few heroes usually play it", () => {
     const recs = recommend(
       { heroes, matchups: {}, meta: flatMeta, profile: null, draft: draft({ yourRole: 5 }), shape: {} },
-      3
+      0
     );
-    expect(recs.length).toBe(3);
+    expect(recs.length).toBe(heroes.length);
   });
 
   it("suggestedPosition matches the requested role when the hero can play it", () => {
@@ -98,7 +141,7 @@ describe("role filtering", () => {
       {
         heroes: [
           ...heroes,
-          hero({ id: 58, positions: [4, 5], roles: ["Initiator", "Durable"] }),
+          hero({ id: 20, positions: [5, 4], roles: ["Support"] }),
         ],
         matchups: {},
         meta: flatMeta,
@@ -107,8 +150,8 @@ describe("role filtering", () => {
       },
       0
     );
-    const enchantress = recs.find((r) => r.heroId === 58);
-    expect(enchantress?.suggestedPosition).toBe(3);
+    const vengeful = recs.find((r) => r.heroId === 20);
+    expect(vengeful?.suggestedPosition).toBe(3);
   });
 });
 
@@ -293,7 +336,7 @@ describe("lane, scale, and impact", () => {
     expect(recs[0].totalScore).toBeGreaterThan(50);
   });
 
-  it("mixes win rate with lane, scale, impact, and counter", () => {
+  it("ranks a strong lane, scale, and impact above a higher win rate", () => {
     const recs = recommend(
       {
         heroes,
@@ -311,9 +354,31 @@ describe("lane, scale, and impact", () => {
       },
       3
     );
-    expect(recs[0].winRate).toBeGreaterThan(recs[1].winRate ?? 0);
+    expect(recs[0].heroId).toBe(OFF_B);
+    expect(recs[0].winRate).toBeLessThan(recs[1].winRate ?? 1);
     expect(recs[0].totalScore).not.toBeCloseTo((recs[0].winRate ?? 0) * 100, 0);
     expect(recs.find((row) => row.heroId === OFF_B)?.totalScore).toBeGreaterThan(50);
+  });
+
+  it("ranks a strong scale above an ordinary scale when both lanes are strong", () => {
+    const recs = recommend(
+      {
+        heroes,
+        matchups: matchup({
+          [OFF_A]: { [ENEMY]: [800, 0.58] },
+          [OFF_B]: { [ENEMY]: [800, 0.52] },
+        }),
+        meta: flatMeta,
+        profile: null,
+        draft: draft({ yourRole: 3, enemyPicks: [ENEMY] }),
+        shape: {
+          [OFF_A]: { lane: 95, scale: 53, impact: 73 },
+          [OFF_B]: { lane: 88, scale: 74, impact: 98 },
+        },
+      },
+      3
+    );
+    expect(recs[0].heroId).toBe(OFF_B);
   });
 
   it("drops a hero who loses the matchup below one who clears lane, scale, and impact", () => {
@@ -377,13 +442,36 @@ describe("lane, scale, and impact", () => {
           [OFF_B]: { lane: 70, scale: 50, impact: 50 },
         },
       },
-      3
+      0
     );
     expect(recs.findIndex((r) => r.heroId === OFF_B)).toBeLessThan(
       recs.findIndex((r) => r.heroId === OFF_A)
     );
     expect(recs.find((r) => r.heroId === OFF_A)!.breakdown.laneScore).toBe(30);
     expect(recs.find((r) => r.heroId === OFF_B)!.breakdown.laneScore).toBe(70);
+  });
+
+  it("orders clearers by lane, scale, and impact before the role win rate", () => {
+    const recs = recommend(
+      {
+        heroes,
+        matchups: {},
+        meta: flatMeta,
+        profile: null,
+        draft: draft({ yourRole: 3 }),
+        shape: {
+          [OFF_A]: { lane: 90, scale: 90, impact: 90 },
+          [OFF_B]: { lane: 60, scale: 60, impact: 60 },
+        },
+        roleWins: {
+          [OFF_A]: { rate: 0.51, games: 800 },
+          [OFF_B]: { rate: 0.57, games: 800 },
+        },
+      },
+      3
+    );
+    expect(recs[0].heroId).toBe(OFF_A);
+    expect(recs[0].totalScore).toBeGreaterThan(recs[1].totalScore);
   });
 
   it("orders an empty card by the role win rate among heroes who clear", () => {
@@ -438,6 +526,55 @@ describe("lane, scale, and impact", () => {
     expect(recs[0].heroId).toBe(OFF_A);
   });
 
+  it("does not dock an offlane core for the Carry tag", () => {
+    const carryCore = hero({ id: 104, positions: [3], roles: ["Carry", "Durable"] });
+    const saveCore = hero({ id: 105, positions: [3], roles: ["Durable"] });
+    const recs = recommend(
+      {
+        heroes: [...heroes, carryCore, saveCore],
+        matchups: {},
+        meta: flatMeta,
+        profile: null,
+        draft: draft({ yourRole: 3, allyPicks: [CARRY_B] }),
+        shape: {
+          [carryCore.id]: { lane: 70, scale: 70, impact: 70 },
+          [saveCore.id]: { lane: 70, scale: 70, impact: 70 },
+        },
+        roleWins: {
+          [carryCore.id]: { rate: 0.55, games: 800 },
+          [saveCore.id]: { rate: 0.55, games: 800 },
+        },
+      },
+      10
+    );
+    expect(recs.find((r) => r.heroId === carryCore.id)!.breakdown.synergyScore).toBe(
+      recs.find((r) => r.heroId === saveCore.id)!.breakdown.synergyScore
+    );
+  });
+
+  it("still docks a second carry on safelane", () => {
+    const recs = recommend(
+      {
+        heroes,
+        matchups: {},
+        meta: flatMeta,
+        profile: null,
+        draft: draft({ yourRole: 1, allyPicks: [CARRY_B] }),
+        shape: {
+          [CARRY_A]: { lane: 70, scale: 70, impact: 70 },
+          [CARRY_C]: { lane: 70, scale: 70, impact: 70 },
+        },
+        roleWins: {
+          [CARRY_A]: { rate: 0.55, games: 800 },
+          [CARRY_C]: { rate: 0.55, games: 800 },
+        },
+      },
+      0
+    );
+    expect(recs.find((r) => r.heroId === CARRY_A)!.breakdown.synergyScore).toBe(32);
+    expect(recs.find((r) => r.heroId === CARRY_C)!.breakdown.synergyScore).toBe(32);
+  });
+
   it("leaves ally fit out of the score when synergy is off", () => {
     const recs = recommend(
       {
@@ -487,7 +624,7 @@ describe("hero pool filter", () => {
           [OFF_B]: { lane: 70, scale: 50, impact: 50 },
         },
       },
-      3
+      0
     );
     expect(open.findIndex((r) => r.heroId === OFF_B)).toBeLessThan(
       open.findIndex((r) => r.heroId === OFF_A)
@@ -559,6 +696,7 @@ describe("hidden enemy carry", () => {
     hero({ id: SUPPORT, positions: [5], roles: ["Support"] }),
   ];
   const carryPrior = { [CARRY_A]: 80, [CARRY_B]: 20 };
+  const carryGames = { [CARRY_A]: 100, [CARRY_B]: 100 };
   const carryMeta = meta(Object.fromEntries(roster.map((h) => [h.id, 0.5])));
   const carryShape = {
     [OFF_A]: { lane: 70, scale: 70, impact: 70 },
@@ -581,6 +719,7 @@ describe("hidden enemy carry", () => {
         draft: draft({ yourRole: 3, enemyPicks: [SUPPORT] }),
         shape: carryShape,
         carryPrior,
+        carryGames,
       },
       3
     );
@@ -600,6 +739,7 @@ describe("hidden enemy carry", () => {
         draft: draft({ yourRole: 3, enemyPicks: [SUPPORT] }),
         shape: carryShape,
         carryPrior,
+        carryGames,
       },
       3
     );
@@ -609,9 +749,10 @@ describe("hidden enemy carry", () => {
         matchups: carryMatchups,
         meta: carryMeta,
         profile: null,
-        draft: draft({ yourRole: 3, enemyPicks: [SUPPORT, CARRY_B] }),
+        draft: draft({ yourRole: 3, enemyPicks: [SUPPORT, CARRY_A] }),
         shape: carryShape,
         carryPrior,
+        carryGames,
       },
       3
     );
@@ -619,7 +760,7 @@ describe("hidden enemy carry", () => {
       shown.find((r) => r.heroId === OFF_A)!.winRate ?? 0,
       3
     );
-    expect(shown.find((r) => r.heroId === OFF_A)!.winRate).toBeCloseTo(0.55, 2);
+    expect(shown.find((r) => r.heroId === OFF_A)!.winRate).toBeCloseTo(0.57, 2);
   });
 
   it("leaves the hidden carry out of a mid draft", () => {
@@ -632,6 +773,7 @@ describe("hidden enemy carry", () => {
         draft: draft({ yourRole: 2, enemyPicks: [SUPPORT] }),
         shape: carryShape,
         carryPrior,
+        carryGames,
       },
       0
     );
@@ -649,6 +791,79 @@ describe("hidden enemy carry", () => {
     expect(withPrior).toEqual(without);
   });
 
+  it("keeps guessing the carry when the shown core is usually not the carry", () => {
+    const FLEX = 601;
+    const flexRoster = [
+      ...roster,
+      hero({ id: FLEX, positions: [1, 3], roles: ["Carry"] }),
+    ];
+    const flexMatchups = matchup({
+      [OFF_A]: { [SUPPORT]: [800, 0.52], [FLEX]: [800, 0.51], [CARRY_A]: [800, 0.62], [CARRY_B]: [800, 0.58] },
+      [OFF_B]: { [SUPPORT]: [800, 0.52], [FLEX]: [800, 0.51], [CARRY_A]: [800, 0.38], [CARRY_B]: [800, 0.42] },
+      [OFF_C]: { [SUPPORT]: [800, 0.52], [FLEX]: [800, 0.51], [CARRY_A]: [800, 0.50], [CARRY_B]: [800, 0.50] },
+    });
+    const flexMeta = meta(Object.fromEntries(flexRoster.map((h) => [h.id, 0.5])));
+    const withFlex = recommend(
+      {
+        heroes: flexRoster,
+        matchups: flexMatchups,
+        meta: flexMeta,
+        profile: null,
+        draft: draft({ yourRole: 3, enemyPicks: [SUPPORT, FLEX] }),
+        shape: carryShape,
+        carryPrior,
+        carryGames: { [FLEX]: 100, [CARRY_A]: 100, [CARRY_B]: 100 },
+      },
+      3
+    );
+    const supportOnly = recommend(
+      {
+        heroes: flexRoster,
+        matchups: flexMatchups,
+        meta: flexMeta,
+        profile: null,
+        draft: draft({ yourRole: 3, enemyPicks: [SUPPORT] }),
+        shape: carryShape,
+        carryPrior,
+        carryGames: { [FLEX]: 100, [CARRY_A]: 100, [CARRY_B]: 100 },
+      },
+      3
+    );
+    const shownCarry = recommend(
+      {
+        heroes: flexRoster,
+        matchups: flexMatchups,
+        meta: flexMeta,
+        profile: null,
+        draft: draft({ yourRole: 3, enemyPicks: [SUPPORT, CARRY_A] }),
+        shape: carryShape,
+        carryPrior,
+        carryGames: { [FLEX]: 100, [CARRY_A]: 100, [CARRY_B]: 100 },
+      },
+      3
+    );
+    const flexWithoutPrior = recommend(
+      {
+        heroes: flexRoster,
+        matchups: flexMatchups,
+        meta: flexMeta,
+        profile: null,
+        draft: draft({ yourRole: 3, enemyPicks: [SUPPORT, FLEX] }),
+        shape: carryShape,
+      },
+      3
+    );
+    expect(withFlex.find((r) => r.heroId === OFF_A)!.winRate).not.toBeCloseTo(
+      shownCarry.find((r) => r.heroId === OFF_A)!.winRate ?? 0,
+      3
+    );
+    expect(withFlex.find((r) => r.heroId === OFF_A)!.winRate).not.toBeCloseTo(
+      flexWithoutPrior.find((r) => r.heroId === OFF_A)!.winRate ?? 0,
+      3
+    );
+    expect(supportOnly.find((r) => r.heroId === OFF_A)!.winRate).toBeGreaterThan(0.52);
+  });
+
   it("drops a banned carry from the hidden-carry mix", () => {
     const recs = recommend(
       {
@@ -659,6 +874,7 @@ describe("hidden enemy carry", () => {
         draft: draft({ yourRole: 3, enemyPicks: [SUPPORT], bans: [CARRY_A] }),
         shape: carryShape,
         carryPrior,
+        carryGames,
       },
       3
     );
@@ -671,6 +887,7 @@ describe("hidden enemy carry", () => {
         draft: draft({ yourRole: 3, enemyPicks: [SUPPORT] }),
         shape: carryShape,
         carryPrior,
+        carryGames,
       },
       3
     );

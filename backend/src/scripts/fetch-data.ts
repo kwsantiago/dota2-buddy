@@ -24,7 +24,7 @@ const MAX_SKIPPED_SHARE = 0.1;
 type DataSource = "stratz" | "opendota";
 
 interface HeroStatsFile extends HeroMetaTable {
-  _meta: { generatedAt: string; source: DataSource };
+    _meta: { generatedAt: string; source: DataSource; bracket?: string };
 }
 
 interface FetchResult {
@@ -96,7 +96,11 @@ function writeOutputs(
 
   const stats: HeroStatsFile = {
     ...meta,
-    _meta: { generatedAt: new Date().toISOString(), source },
+    _meta: {
+      generatedAt: new Date().toISOString(),
+      source,
+      ...(source === "stratz" ? { bracket: STRATZ_BRACKET } : {}),
+    },
   };
   writeJson("hero_stats.json", stats);
   console.log(`     wrote hero_stats.json (${metaCount} heroes)`);
@@ -286,7 +290,7 @@ async function opendotaFetchRetry<T>(
 
 const STRATZ_GRAPHQL = "https://api.stratz.com/graphql";
 const STRATZ_INTERVAL_MS = 600; // ~100 req/min, well under the 150/min limit
-const STRATZ_BRACKET = "LEGEND_ANCIENT"; // RankBracketBasicEnum value
+const STRATZ_BRACKET = "CRUSADER_ARCHON"; // RankBracketBasicEnum value
 
 async function fetchFromStratz(force: boolean): Promise<FetchResult> {
   console.log("[1/2] Fetching hero list from Stratz…");

@@ -1,5 +1,5 @@
 // 70 is strong, 50 is ordinary, 30 is a real weakness.
-// Measured games override these notes. Lane is net worth at 10 minutes, and a hero within one wave of the middle still lanes. Scale is whether the long game holds up. Impact is the best of tower damage, hero damage, and disable time. A hero with none of those stays blank.
+// Measured games override these notes. Lane is net worth at 10 minutes, and a hero within one wave of the middle still lanes. Scale is whether the long game holds up. Impact is the best of tower damage, hero damage, disable time, and stun time. A hero with none of those stays blank.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
