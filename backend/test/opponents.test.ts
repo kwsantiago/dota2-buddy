@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import { enemyRoles, hiddenChances, laneOpponents, pickLift } from "../src/engine/opponents.js";
+import { hero, matchup, meta } from "./fixtures.js";
+
+const PA = hero({ id: 1, positions: [1] });
+const AM = hero({ id: 2, positions: [1] });
+const FLEX = hero({ id: 3, positions: [1, 3] });
+const CM = hero({ id: 4, positions: [5] });
+const prior = { 1: { 1: 900, 2: 600, 3: 500 }, 3: { 3: 500 }, 5: { 4: 1000 } };
+
+describe("enemy roles", () => {
+  it("moves a flex hero off carry once a real carry is shown", () => {
+    const alone = enemyRoles([FLEX], prior).roleOf.get(3)!;
+    const withCarry = enemyRoles([FLEX, PA], prior).roleOf.get(3)!;
+    expect(alone[1]).toBeCloseTo(0.5, 1);
+    expect(withCarry[3]).toBeGreaterThan(0.9);
+  });
+
+  it("fills every position when five are shown", () => {
+    const five = [PA, AM, FLEX, CM, hero({ id: 5, positions: [2] })];
+    const { open } = enemyRoles(five, prior);
+    for (const chance of Object.values(open)) expect(chance).toBeCloseTo(0, 6);
+  });
+});
+
+describe("lane opponents", () => {
+  it("lists the usual carries in order while the carry is hidden", () => {
+    const rows = laneOpponents(3, [CM], new Set([4]), prior).filter((r) => r.role === 1);
+    expect(rows.map((r) => r.heroId)).toEqual([1, 2, 3]);
+    expect(rows.every((r) => !r.shown)).toBe(true);
+  });
+
+  it("leaves out banned heroes and settles on a shown carry", () => {
+    const banned = laneOpponents(3, [CM], new Set([4, 1]), prior);
+    expect(banned.some((r) => r.heroId === 1)).toBe(false);
+    const shown = laneOpponents(3, [PA], new Set([1]), prior).find((r) => r.role === 1)!;
+    expect(shown).toMatchObject({ heroId: 1, shown: true });
+    expect(shown.chance).toBeGreaterThan(0.9);
+  });
+});
+
+describe("carry chances", () => {
+  it("raises a carry people pick beside the shown support", () => {
+    const table = meta({ 1: 0.5, 2: 0.5, 4: 0.5 });
+    for (const row of Object.values(table)) row.pickRate = 10000;
+    const allies = matchup({ 4: { 1: [40000, 0.5], 2: [10000, 0.5] } });
+    const lift = pickLift({ matchups: {}, allies, meta: table }, [CM], []);
+    const rows = hiddenChances({ 1: 500, 2: 500 }, new Set(), lift);
+    expect(rows[0].chance).toBeGreaterThan(0.6);
+    expect(rows[0].chance + rows[1].chance).toBeCloseTo(1);
+  });
+
+  it("falls back to popularity with no pair data", () => {
+    const lift = pickLift({ matchups: {}, allies: {}, meta: {} }, [CM], [AM]);
+    expect(lift(1)).toBe(1);
+  });
+});

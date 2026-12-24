@@ -13,6 +13,9 @@ export interface DataStatus {
   matchupHeroCount: number;
   metaHeroCount: number;
   dataLoadedAt: string | null;
+  generatedAt: string | null;
+  source: string | null;
+  games: number | null;
 }
 
 interface AppState {
@@ -59,7 +62,7 @@ const INITIAL_FACTORS: ScoreFactors = {
   counter: true,
   synergy: true,
   meta: true,
-  winRate: true,
+  winRate: false,
 };
 
 const INITIAL_DRAFT: DraftState = {

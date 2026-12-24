@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from "react";
 import type { DraftStore } from "../hooks/useDraftStore";
-import type { Hero, Recommendation, ScoreFactors } from "../types";
+import type { Hero, PairPoints, Recommendation, ScoreFactors, ScorePoints } from "../types";
 import { HeroPortrait } from "./HeroPortrait";
-import { HeroItems } from "./ItemBuild";
+import { HeroBuildCard } from "./ItemBuild";
+import { LanePanel } from "./LanePanel";
 
 interface Props {
   store: DraftStore;
@@ -21,6 +22,7 @@ export function Recommendations({ store }: Props) {
       </div>
 
       <ScoreLegend store={store} />
+      <LanePanel store={store} />
 
       <div className="p-3 flex-1 overflow-y-auto space-y-2">
         {recommendations.length === 0 ? (
@@ -39,7 +41,7 @@ export function Recommendations({ store }: Props) {
               draftAllies={draft.allyPicks}
               draftEnemies={draft.enemyPicks}
               yourRole={draft.yourRole}
-              factors={draft.factors}
+              strengthOn={draft.factors?.winRate === true}
             />
           ))
         )}
@@ -48,55 +50,61 @@ export function Recommendations({ store }: Props) {
   );
 }
 
-const FACTORS: Array<{ key: keyof ScoreFactors; label: string; hint: string; title: string }> = [
+const FACTORS: Array<{ key: keyof ScoreFactors; label: string; title: string }> = [
   {
-    key: "lane",
-    label: "lane",
-    hint: "lane",
-    title: "Wins the lane. A hero with no note is left out of this part, not scored down.",
-  },
-  {
-    key: "scale",
-    label: "scale",
-    hint: "scaling",
-    title: "Still a threat after 30 minutes. A hero with no note is left out of this part, not scored down.",
-  },
-  {
-    key: "impact",
-    label: "impact",
-    hint: "impact",
-    title: "Can kill, disable, or take a tower when the team is behind. A hero with no note is left out of this part, not scored down.",
+    key: "winRate",
+    label: "hero strength",
+    title: "How often this hero wins in your role at Crusader and Archon. Off by default, so the draft decides the order.",
   },
   {
     key: "counter",
-    label: "counter",
-    hint: "edge vs enemy picks",
-    title: "How this hero pairs against the enemy picks, from the games, not from who plays the hero. While the enemy carry is hidden, offlane and soft support also count the usual carries.",
+    label: "counters",
+    title: "What each matchup adds beyond how strong the two heroes are. Hidden positions count by how likely each hero is.",
   },
+  { key: "synergy", label: "team", title: "How well the hero does alongside your allies." },
   {
-    key: "synergy",
-    label: "synergy",
-    hint: "fits ally team",
-    title: "How well this hero's roles fill the gaps in the ally team.",
+    key: "lane",
+    label: "lane",
+    title: "Net worth at 10 minutes for this role. A weak one costs points, a strong one adds none.",
+  },
+  { key: "scale", label: "scaling", title: "Whether the hero holds up past 35 minutes. Only a weakness counts." },
+  {
+    key: "impact",
+    label: "impact",
+    title: "Tower damage, hero damage, and disables in long games, ranked inside the role. Only a weakness counts.",
   },
 ];
+
+const STALE_DAYS = 7;
+
+function dataWarning(status: DraftStore["dataStatus"]): string | null {
+  if (!status) return null;
+  if (!status.generatedAt) return "No matchup data yet. Run npm run fetch-data.";
+  const days = Math.floor((Date.now() - Date.parse(status.generatedAt)) / 86_400_000);
+  return days >= STALE_DAYS ? `Matchup data is ${days} days old. Run npm run fetch-data.` : null;
+}
 
 function ScoreLegend({ store }: { store: DraftStore }) {
   const factors = store.draft.factors;
   const poolOn = store.draft.poolOnly === true;
+  const strengthOn = factors?.winRate === true;
+  const warning = dataWarning(store.dataStatus);
   return (
     <div className="px-4 py-2 border-b border-white/5 text-[10px] text-muted flex items-center gap-2 flex-wrap">
-      <span className="text-slate-400">
-        Every available hero is ranked against this draft. Order is a good lane, then scale, then impact, then the matchup. A check at 70 is strong. Impact counts disable as well as damage. After an ally it also uses how the hero fits the team. Offlane and soft support also count the usual enemy carry while that carry is still hidden. A miss shows the failed check.
+      <span className="text-slate-400 w-full">
+        {strengthOn
+          ? "Estimated win chance. Hero strength is on, so generally strong heroes lead more often."
+          : "Points of win chance this draft gives each hero, from the enemies shown and the likely ones still hidden."}
       </span>
+      {warning && <span className="text-enemy w-full">{warning}</span>}
       {FACTORS.map((factor) => (
         <FactorButton
           key={factor.key}
-          on={factors?.[factor.key] !== false}
+          on={factors?.[factor.key] === true}
           title={factor.title}
-          onClick={() => store.setFactor(factor.key, factors?.[factor.key] === false)}
+          onClick={() => store.setFactor(factor.key, factors?.[factor.key] !== true)}
         >
-          <b>{factor.label}</b> · {factor.hint}
+          <b>{factor.label}</b>
         </FactorButton>
       ))}
       <FactorButton
@@ -153,46 +161,20 @@ const ROLE_NAME: Record<number, string> = {
   5: "Hard",
 };
 
-function clears(breakdown: Recommendation["breakdown"]): boolean {
-  return [breakdown.laneScore, breakdown.scaleScore, breakdown.impactScore].every(
-    (score) => score == null || score >= 50
-  );
+const PARTS: Array<[key: keyof ScorePoints, label: string]> = [
+  ["hero", "hero"],
+  ["counter", "counters"],
+  ["team", "team"],
+  ["shape", "weak spots"],
+];
+
+function signed(points: number): string {
+  return points > 0 ? `+${points.toFixed(1)}` : points.toFixed(1);
 }
 
-function failedCheck(breakdown: Recommendation["breakdown"]): string | null {
-  const checks: Array<[string, number | null]> = [
-    ["lane", breakdown.laneScore],
-    ["scale", breakdown.scaleScore],
-    ["impact", breakdown.impactScore],
-  ];
-  const misses = checks.filter(([, score]) => score != null && score < 50);
-  if (misses.length === 0) return null;
-  misses.sort((a, b) => (a[1] ?? 0) - (b[1] ?? 0));
-  const [label, score] = misses[0];
-  return `${label} ${score?.toFixed(0)}`;
-}
-
-function missingGames(breakdown: Recommendation["breakdown"]): boolean {
-  return (
-    breakdown.laneScore === 0 &&
-    breakdown.scaleScore === 0 &&
-    breakdown.impactScore === 0
-  );
-}
-
-function scoreLabel(
-  totalScore: number,
-  winRate: number | null,
-  breakdown: Recommendation["breakdown"],
-  drafted: boolean
-): string {
-  if (missingGames(breakdown)) return "no games";
-  const miss = failedCheck(breakdown);
-  if (miss) return miss;
-  if (clears(breakdown) && totalScore >= 50) return totalScore.toFixed(0);
-  if (winRate != null && winRate < 0.5) return totalScore.toFixed(0);
-  if (clears(breakdown) && totalScore === 0) return drafted ? "no sample" : "no games";
-  return totalScore.toFixed(0);
+function pointColor(points: number): string {
+  if (points >= 1) return "text-ally";
+  return points <= -1 ? "text-enemy" : "text-slate-300";
 }
 
 function RecRow({
@@ -202,7 +184,7 @@ function RecRow({
   draftAllies,
   draftEnemies,
   yourRole,
-  factors,
+  strengthOn,
 }: {
   rec: Recommendation;
   rank: number;
@@ -210,14 +192,14 @@ function RecRow({
   draftAllies: number[];
   draftEnemies: number[];
   yourRole: number;
-  factors: ScoreFactors | undefined;
+  strengthOn: boolean;
 }) {
   const hero = heroById.get(rec.heroId);
   const [explain, setExplain] = useState<ExplainState | null>(null);
   const lane = yourRole === 0 ? rec.suggestedPosition : yourRole;
-  const drafted = draftEnemies.length > 0;
+  const [open, setOpen] = useState<boolean | null>(null);
+  const showBuild = open ?? rank === 1;
   const roleName = ROLE_NAME[lane] ?? `Pos ${lane}`;
-  const headline = scoreLabel(rec.totalScore, rec.winRate, rec.breakdown, drafted);
 
   if (!hero) return null;
 
@@ -268,74 +250,75 @@ function RecRow({
             <div className="font-semibold text-slate-100 truncate">
               {hero.localizedName}
             </div>
-            <div
-              className="text-right"
-              title={
-                drafted
-                  ? "Order from a strong lane, then scale, then impact, then the counter. While the enemy carry is hidden, offlane and soft support also count the usual carries. A miss names the check that failed."
-                  : "Order from a strong lane, then scale, then impact, then the role win rate. A miss names the check that failed."
-              }
-            >
+            <div className="text-right">
               <div
                 className={`font-bold text-lg leading-none ${
-                  failedCheck(rec.breakdown) || missingGames(rec.breakdown) || rec.totalScore < 50
-                    ? "text-enemy"
-                    : "text-accent"
+                  rec.totalScore < 50 ? "text-enemy" : "text-accent"
                 }`}
               >
-                {headline}
+                {strengthOn ? `${rec.totalScore.toFixed(1)}%` : signed(rec.totalScore - 50)}
               </div>
               <div className="text-[10px] text-muted mt-0.5">
-                {roleName}
-                {drafted ? " vs picks" : " score"}
+                {rec.points.offRole < 0 ? `rarely ${roleName}` : roleName}
+                {rec.winRate != null && (
+                  <span
+                    className={rec.winRate < 0.48 ? "text-enemy" : ""}
+                    title="How often this hero wins in this role at Crusader and Archon. Does not change the order unless hero strength is on."
+                  >
+                    {" "}· wins {(rec.winRate * 100).toFixed(1)}%
+                  </span>
+                )}
               </div>
             </div>
           </div>
           {yourRole === 0 && rec.roleScores && rec.roleScores.length > 0 && (
             <div className="flex items-center gap-1.5 text-[11px] mt-1 flex-wrap">
               {rec.roleScores.map((row) => {
-                const label = scoreLabel(row.totalScore, row.winRate, row.breakdown, drafted);
                 const best = row.role === rec.suggestedPosition;
-                const miss = failedCheck(row.breakdown) != null || missingGames(row.breakdown);
                 return (
                   <span
                     key={row.role}
                     className={`rounded px-1.5 py-0.5 tabular-nums ${
                       best
                         ? "bg-accent/20 text-accent"
-                        : miss
+                        : row.totalScore < 50
                           ? "bg-enemy/10 text-enemy/80"
                           : "bg-bg-panel text-slate-300"
                     }`}
                     title={`${ROLE_NAME[row.role] ?? row.role} lane ${row.breakdown.laneScore ?? "-"} scale ${row.breakdown.scaleScore ?? "-"} impact ${row.breakdown.impactScore ?? "-"}`}
                   >
-                    {row.role} {ROLE_NAME[row.role]} {label}
+                    {row.role} {ROLE_NAME[row.role]} {row.totalScore.toFixed(0)}
                   </span>
                 );
               })}
             </div>
           )}
           <div className="flex items-center gap-3 text-[11px] text-muted mt-0.5 flex-wrap">
-            <span className="text-muted">{roleName} checks</span>
-            <Stat label="lane" value={rec.breakdown.laneScore} />
-            <Stat label="scale" value={rec.breakdown.scaleScore} />
-            <Stat label="impact" value={rec.breakdown.impactScore} />
-            {rec.winRate != null && (
-              <span className="tabular-nums">
-                <span className="text-muted">wins</span>{" "}
-                <span className="text-slate-300">{(rec.winRate * 100).toFixed(1)}%</span>
+            {PARTS.filter(([key]) => rec.points[key] !== 0).map(([key, label]) => (
+              <span
+                key={key}
+                className="tabular-nums"
+                title={
+                  key === "shape"
+                    ? `lane ${rec.breakdown.laneScore ?? "-"}, scaling ${rec.breakdown.scaleScore ?? "-"}, impact ${rec.breakdown.impactScore ?? "-"}`
+                    : key === "hero" && rec.winRate != null
+                      ? `Wins ${(rec.winRate * 100).toFixed(1)}% in this role`
+                      : undefined
+                }
+              >
+                {label} <span className={pointColor(rec.points[key])}>{signed(rec.points[key])}</span>
               </span>
-            )}
-            {draftEnemies.length > 0 && factors?.counter !== false && (
-              <Stat label="counter" value={rec.breakdown.counterScore} />
-            )}
-            {draftAllies.length > 0 && factors?.synergy !== false && (
-              <Stat label="synergy" value={rec.breakdown.synergyScore} />
-            )}
+            ))}
+            <button
+              onClick={() => setOpen(!showBuild)}
+              className="ml-auto text-[10px] uppercase tracking-wider text-accent/80 hover:text-accent px-1.5 py-0.5 rounded border border-accent/20 hover:border-accent/50"
+            >
+              {showBuild ? "hide build" : "build"}
+            </button>
             <button
               onClick={fetchExplanation}
               disabled={current?.status === "loading"}
-              className="ml-auto text-[10px] uppercase tracking-wider text-accent/80 hover:text-accent disabled:text-muted px-1.5 py-0.5 rounded border border-accent/20 hover:border-accent/50"
+              className="text-[10px] uppercase tracking-wider text-accent/80 hover:text-accent disabled:text-muted px-1.5 py-0.5 rounded border border-accent/20 hover:border-accent/50"
               title="Get a one-sentence reasoning from Claude"
             >
               {current?.status === "loading"
@@ -345,6 +328,14 @@ function RecRow({
                   : "why?"}
             </button>
           </div>
+          <PairList label="vs" rows={rec.matchups} heroById={heroById} />
+          {rec.hiddenCarry !== 0 && (
+            <div className="text-[11px] text-muted mt-0.5">
+              likely carries{" "}
+              <span className={pointColor(rec.hiddenCarry)}>{signed(rec.hiddenCarry)}</span>
+            </div>
+          )}
+          <PairList label="watch for" rows={rec.risks} heroById={heroById} />
         </div>
       </div>
       {current?.status === "ready" && (
@@ -354,39 +345,43 @@ function RecRow({
       )}
       {current?.status === "error" && (
         <div className="mt-2 pl-9 text-xs text-enemy/80">
-          Couldn't get an explanation — try again.
+          Couldn't get an explanation, try again.
         </div>
       )}
-      <HeroItems
-        heroId={hero.id}
-        role={lane}
-        allies={draftAllies}
-        enemies={draftEnemies}
-        heroById={heroById}
-      />
+      {showBuild && (
+        <HeroBuildCard
+          heroId={hero.id}
+          role={lane}
+          allies={draftAllies}
+          enemies={draftEnemies}
+          heroById={heroById}
+        />
+      )}
     </div>
   );
 }
 
-function Stat({ label, value }: { label: string; value: number | null }) {
-  if (value == null) {
-    return (
-      <span className="tabular-nums">
-        <span className="text-muted">{label}</span> <span className="text-muted">·</span>
-      </span>
-    );
-  }
-  const color =
-    value >= 65
-      ? "text-ally"
-      : value >= 45
-        ? "text-slate-300"
-        : "text-enemy/80";
+function PairList({
+  label,
+  rows,
+  heroById,
+}: {
+  label: string;
+  rows: PairPoints[];
+  heroById: Map<number, Hero>;
+}) {
+  if (rows.length === 0) return null;
   return (
-    <span className="tabular-nums">
-      <span className="text-muted">{label}</span>{" "}
-      <span className={color}>{value.toFixed(0)}</span>
-    </span>
+    <div className="text-[11px] text-muted mt-0.5">
+      {label}{" "}
+      {rows.map((row, i) => (
+        <span key={row.heroId} className="tabular-nums">
+          {i > 0 && ", "}
+          {heroById.get(row.heroId)?.localizedName}{" "}
+          <span className={pointColor(row.points)}>{signed(row.points)}</span>
+        </span>
+      ))}
+    </div>
   );
 }
 

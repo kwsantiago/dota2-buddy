@@ -1,17 +1,20 @@
-// Pulls hero stats and matchups from a public Dota 2 stats API and writes
-// them to backend/data/ as JSON. Re-run after each Dota patch.
+// Builds the draft tables and the build advice, and writes them to backend/data/.
+// Re-run every few days and after each Dota patch. Takes about two minutes.
 //
 //   npm run fetch-data
+//   npm run fetch-data -- --builds  (only the item and skill builds, a few seconds)
 //   npm run fetch-data -- --force   (overwrite even if the new data is much smaller)
 //
-// Source selection:
-//   - STRATZ_API_KEY set → Stratz GraphQL (bracket-filtered matchups)
-//   - otherwise          → OpenDota REST (global matchups, free, slower)
+// Ranked Crusader and Archon drafts come from OpenDota's public database. If that
+// fails and STRATZ_API_KEY is set, Stratz supplies the matchups instead.
 
 import "dotenv/config";
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ITEMS, isSkill } from "../data/coach.js";
+import { fetchDraftTables, fetchLeagueGames } from "../data/opendota.js";
+import { buildCoach } from "../engine/coach.js";
 import type { HeroMetaTable, MatchupTable } from "../types.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -20,11 +23,12 @@ const DATA_DIR = join(__dirname, "..", "..", "data");
 // Keeping less than this share of an existing file counts as a failed fetch.
 const MIN_RETAINED_SHARE = 0.8;
 const MAX_SKIPPED_SHARE = 0.1;
+const MIN_LEAGUE_GAMES = 500;
 
 type DataSource = "stratz" | "opendota";
 
 interface HeroStatsFile extends HeroMetaTable {
-    _meta: { generatedAt: string; source: DataSource; bracket?: string };
+    _meta: { generatedAt: string; source: DataSource; bracket: string; games?: number };
 }
 
 interface FetchResult {
@@ -39,13 +43,18 @@ async function main() {
 
   const force = process.argv.slice(2).includes("--force");
 
+  if (process.argv.includes("--builds")) {
+    await fetchBuilds();
+    return;
+  }
+
   let result: FetchResult;
-  if (process.env.STRATZ_API_KEY) {
-    console.log("Using Stratz GraphQL (STRATZ_API_KEY detected)");
+  try {
+    result = await fetchFromDrafts(force);
+  } catch (e) {
+    if (!process.env.STRATZ_API_KEY) throw e;
+    console.error(`     ${e instanceof Error ? e.message : e}. Using Stratz instead.`);
     result = await fetchFromStratz(force);
-  } else {
-    console.log("Using OpenDota REST (no STRATZ_API_KEY set)");
-    result = await fetchFromOpenDota(force);
   }
 
   const incomplete =
@@ -63,14 +72,28 @@ async function main() {
     return;
   }
 
+  await fetchBuilds();
+
   console.log("\nDone. Restart the backend or POST /api/reload to pick up the new data.");
+}
+
+async function fetchBuilds(): Promise<void> {
+  console.log("Fetching league builds …");
+  const coach = buildCoach(await fetchLeagueGames(), ITEMS, isSkill);
+  if (coach.games < MIN_LEAGUE_GAMES) {
+    console.error(`     only ${coach.games} league lanes, coach.json not written`);
+  } else {
+    writeJson("coach.json", coach);
+    console.log(`     wrote coach.json (${Object.keys(coach.builds).length} builds)`);
+  }
 }
 
 function writeOutputs(
   meta: HeroMetaTable,
   matchups: MatchupTable,
   source: DataSource,
-  force: boolean
+  force: boolean,
+  games?: number
 ): boolean {
   const metaCount = Object.keys(meta).length;
   const matchupCount = Object.keys(matchups).length;
@@ -99,7 +122,8 @@ function writeOutputs(
     _meta: {
       generatedAt: new Date().toISOString(),
       source,
-      ...(source === "stratz" ? { bracket: STRATZ_BRACKET } : {}),
+      bracket: STRATZ_BRACKET,
+      ...(games ? { games } : {}),
     },
   };
   writeJson("hero_stats.json", stats);
@@ -142,150 +166,19 @@ function writeJson(file: string, value: unknown) {
   renameSync(tmp, path);
 }
 
-// ============================================================
-// OpenDota path (default, free, no auth)
-// ============================================================
-
-const OPENDOTA_BASE = "https://api.opendota.com/api";
-const OPENDOTA_INTERVAL_MS = 1100;
-
-interface OpenDotaHeroStat {
-  id: number;
-  localized_name: string;
-  pro_pick?: number;
-  pro_win?: number;
-  // Per-bracket fields: "<bracket>_pick" / "<bracket>_win" (1-8).
-  // 5 = Legend, 6 = Ancient, 7 = Divine, 8 = Immortal.
-  [key: string]: number | string | undefined;
-}
-
-interface OpenDotaMatchup {
-  hero_id: number;
-  games_played: number;
-  wins: number;
-}
-
-async function fetchFromOpenDota(force: boolean): Promise<FetchResult> {
-  console.log("[1/2] Fetching heroStats from OpenDota…");
-  const heroStats = await opendotaFetch<OpenDotaHeroStat[]>(
-    `${OPENDOTA_BASE}/heroStats`
-  );
-  console.log(`     got ${heroStats.length} heroes`);
-
-  const heroMeta: HeroMetaTable = {};
-  for (const h of heroStats) {
-    const pick5 = num(h["5_pick"]);
-    const win5 = num(h["5_win"]);
-    const pick6 = num(h["6_pick"]);
-    const win6 = num(h["6_win"]);
-    const totalPicks = pick5 + pick6;
-    const totalWins = win5 + win6;
-
-    heroMeta[h.id] = {
-      pickRate: totalPicks,
-      winRate: totalPicks > 0 ? totalWins / totalPicks : 0.5,
-      proPickRate: num(h.pro_pick),
-      proWinRate:
-        num(h.pro_pick) > 0 ? num(h.pro_win) / num(h.pro_pick) : undefined,
-    };
+async function fetchFromDrafts(force: boolean): Promise<FetchResult> {
+  console.log("Fetching ranked Crusader and Archon drafts from OpenDota…");
+  const { matchups, allies, meta, games } = await fetchDraftTables();
+  const written = writeOutputs(meta, matchups, "opendota", force, games);
+  if (written) {
+    writeJson("allies.json", allies);
+    console.log(`     wrote allies.json (${games} drafts)`);
   }
-
-  console.log(`[2/2] Fetching matchups for ${heroStats.length} heroes…`);
-  console.log(
-    `     ~${Math.ceil((heroStats.length * OPENDOTA_INTERVAL_MS) / 1000)}s with rate limiting`
-  );
-
-  const matchups: MatchupTable = {};
-  let i = 0;
-  let consecutiveFails = 0;
-  let totalFails = 0;
-  let bailed = false;
-  const MAX_CONSECUTIVE_FAILS = 5;
-
-  for (const h of heroStats) {
-    i++;
-    try {
-      const data = await opendotaFetchRetry<OpenDotaMatchup[]>(
-        `${OPENDOTA_BASE}/heroes/${h.id}/matchups`
-      );
-      const row: MatchupTable[number] = {};
-      for (const m of data) {
-        row[m.hero_id] = {
-          gamesPlayed: m.games_played,
-          wins: m.wins,
-          winRate: m.games_played > 0 ? m.wins / m.games_played : 0.5,
-        };
-      }
-      matchups[h.id] = row;
-      consecutiveFails = 0;
-      const pct = ((i / heroStats.length) * 100).toFixed(0);
-      process.stdout.write(
-        `\r     [${pct}%] ${i}/${heroStats.length} ${h.localized_name.padEnd(20)}\x1b[K`
-      );
-    } catch (e) {
-      consecutiveFails++;
-      totalFails++;
-      const msg = e instanceof Error ? e.message : String(e);
-      process.stdout.write(
-        `\r     [skip] ${h.localized_name.padEnd(20)} (${msg})\n`
-      );
-      if (consecutiveFails >= MAX_CONSECUTIVE_FAILS) {
-        console.log(
-          `\n  ⚠  ${MAX_CONSECUTIVE_FAILS} consecutive failures, bailing out.`
-        );
-        console.log(`     OpenDota may be having an outage. Check status:`);
-        console.log(
-          `       curl -s -o /dev/null -w "%{http_code}\\n" https://api.opendota.com/api/heroes/1/matchups`
-        );
-        bailed = true;
-        break;
-      }
-    }
-    await sleep(OPENDOTA_INTERVAL_MS);
-  }
-  console.log("");
-  if (totalFails > 0) {
-    console.log(`     ${totalFails} hero(es) skipped due to errors`);
-  }
-  const written = writeOutputs(heroMeta, matchups, "opendota", force);
-  return {
-    total: heroStats.length,
-    skipped: heroStats.length - Object.keys(matchups).length,
-    bailed,
-    written,
-  };
-}
-
-async function opendotaFetch<T>(url: string): Promise<T> {
-  const res = await fetch(url, {
-    headers: { "User-Agent": "dota2-buddy/0.1" },
-  });
-  if (!res.ok) {
-    throw new Error(`HTTP ${res.status} for ${url}`);
-  }
-  return (await res.json()) as T;
-}
-
-async function opendotaFetchRetry<T>(
-  url: string,
-  attempts = 3
-): Promise<T> {
-  let lastErr: unknown;
-  for (let i = 0; i < attempts; i++) {
-    try {
-      return await opendotaFetch<T>(url);
-    } catch (e) {
-      lastErr = e;
-      if (i < attempts - 1) {
-        await sleep(800 * Math.pow(2, i));
-      }
-    }
-  }
-  throw lastErr;
+  return { total: Object.keys(meta).length, skipped: 0, bailed: false, written };
 }
 
 // ============================================================
-// Stratz path (optional, requires STRATZ_API_KEY)
+// Stratz path (fallback, requires STRATZ_API_KEY)
 // ============================================================
 
 const STRATZ_GRAPHQL = "https://api.stratz.com/graphql";
@@ -448,10 +341,6 @@ async function stratzQuery<T>(
 
 function sleep(ms: number) {
   return new Promise((r) => setTimeout(r, ms));
-}
-
-function num(v: unknown): number {
-  return typeof v === "number" ? v : 0;
 }
 
 main().catch((e) => {

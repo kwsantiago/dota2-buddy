@@ -1,0 +1,154 @@
+import type { Hero, HeroMetaTable, MatchupTable } from "../types.js";
+
+// Games each hero played in each position: role -> hero -> games.
+export type RolePrior = Record<number, Record<number, number>>;
+
+export const ROLES = [1, 2, 3, 4, 5];
+
+// Who you stand against for the first ten minutes.
+export const LANE_OPPONENTS: Record<number, number[]> = {
+  1: [3, 4],
+  2: [2],
+  3: [1, 5],
+  4: [1, 5],
+  5: [3, 4],
+};
+
+export interface EnemyRoles {
+  // Enemy hero -> role -> chance of that role.
+  roleOf: Map<number, Record<number, number>>;
+  // Role -> chance that nobody shown plays it.
+  open: Record<number, number>;
+}
+
+function roleShare(hero: Hero, prior: RolePrior): Record<number, number> {
+  const games = ROLES.map((role) => prior[role]?.[hero.id] ?? 0);
+  const total = games.reduce((sum, n) => sum + n, 0);
+  return Object.fromEntries(
+    ROLES.map((role, i) => [
+      role,
+      // The floor keeps every lineup possible, even five heroes who all play mid.
+      0.005 +
+        (total > 0
+          ? games[i] / total
+          : hero.positions.includes(role)
+            ? 1 / hero.positions.length
+            : 0),
+    ])
+  );
+}
+
+// Two enemies cannot share a position, so the picks are placed together.
+export function enemyRoles(enemies: Hero[], prior: RolePrior): EnemyRoles {
+  const shares = enemies.map((enemy) => roleShare(enemy, prior));
+  const roleOf = new Map(
+    enemies.map((enemy) => [enemy.id, Object.fromEntries(ROLES.map((role) => [role, 0]))])
+  );
+  const open: Record<number, number> = Object.fromEntries(ROLES.map((role) => [role, 0]));
+  let total = 0;
+
+  const place = (index: number, taken: number[], weight: number) => {
+    if (index === enemies.length) {
+      total += weight;
+      taken.forEach((role, i) => {
+        roleOf.get(enemies[i].id)![role] += weight;
+      });
+      for (const role of ROLES) if (!taken.includes(role)) open[role] += weight;
+      return;
+    }
+    for (const role of ROLES) {
+      if (!taken.includes(role)) place(index + 1, [...taken, role], weight * shares[index][role]);
+    }
+  };
+  place(0, [], 1);
+
+  for (const role of ROLES) {
+    open[role] /= total;
+    for (const row of roleOf.values()) row[role] /= total;
+  }
+  return { roleOf, open };
+}
+
+export interface PickTables {
+  matchups: MatchupTable;
+  allies: MatchupTable;
+  meta: HeroMetaTable;
+}
+
+// Even games added to a pair, so a rare pairing does not swing the odds.
+const PAIR_PRIOR_GAMES = 200;
+
+// How much likelier a hidden hero is given the picks shown: people pick with their
+// team and against ours. On held-out drafts this beats popularity alone.
+export function pickLift(
+  tables: PickTables,
+  enemies: Hero[],
+  ours: Hero[]
+): (heroId: number) => number {
+  const { matchups, allies, meta } = tables;
+  const teams = Object.values(meta).reduce((sum, row) => sum + row.pickRate, 0) / 5;
+  const lift = (table: MatchupTable, shown: number, hidden: number) => {
+    const usual = teams > 0
+      ? ((meta[shown]?.pickRate ?? 0) * (meta[hidden]?.pickRate ?? 0)) / teams
+      : 0;
+    // No row can also mean the table was never fetched, which says nothing.
+    const seen = table[shown]?.[hidden]?.gamesPlayed ?? usual;
+    return (seen + PAIR_PRIOR_GAMES) / (usual + PAIR_PRIOR_GAMES);
+  };
+  return (heroId) =>
+    enemies.reduce((sum, hero) => sum * lift(allies, hero.id, heroId), 1) *
+    ours.reduce((sum, hero) => sum * lift(matchups, hero.id, heroId), 1);
+}
+
+// Chance of each hero still in the pool, for a position nobody has shown.
+export function hiddenChances(
+  games: Record<number, number>,
+  used: Set<number>,
+  lift: (heroId: number) => number = () => 1
+): Array<{ heroId: number; chance: number }> {
+  const rows = Object.entries(games)
+    .map(([id, n]) => ({ heroId: Number(id), chance: n }))
+    .filter((row) => !used.has(row.heroId))
+    .map((row) => ({ ...row, chance: row.chance * lift(row.heroId) }));
+  const total = rows.reduce((sum, row) => sum + row.chance, 0);
+  return total > 0 ? rows.map((row) => ({ ...row, chance: row.chance / total })) : [];
+}
+
+export interface LaneOpponent {
+  heroId: number;
+  role: number;
+  chance: number;
+  shown: boolean;
+}
+
+// Shown enemies who probably lane against you, then the usual heroes for a
+// position nobody has shown yet.
+export function laneOpponents(
+  yourRole: number,
+  enemies: Hero[],
+  used: Set<number>,
+  prior: RolePrior,
+  lift?: (heroId: number) => number,
+  limit = 6
+): LaneOpponent[] {
+  const { roleOf, open } = enemyRoles(enemies, prior);
+  const out: LaneOpponent[] = [];
+  for (const role of LANE_OPPONENTS[yourRole] ?? []) {
+    const rows: LaneOpponent[] = enemies.map((enemy) => ({
+      heroId: enemy.id,
+      role,
+      chance: roleOf.get(enemy.id)![role],
+      shown: true,
+    }));
+    for (const row of hiddenChances(prior[role] ?? {}, used, lift)) {
+      rows.push({ heroId: row.heroId, role, chance: open[role] * row.chance, shown: false });
+    }
+    out.push(
+      ...rows
+        .filter((row) => row.chance >= (row.shown ? 0.1 : 0.02))
+        .sort((a, b) => b.chance - a.chance)
+        .slice(0, limit)
+    );
+  }
+  return out;
+}

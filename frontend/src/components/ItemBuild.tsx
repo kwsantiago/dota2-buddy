@@ -1,19 +1,31 @@
 import { useEffect, useState } from "react";
-import type { Hero, ItemAdvice } from "../types";
+import type { CoachAdvice, CoachAnswer, Hero, NamedKey } from "../types";
 
-const ITEM_ICON = "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/items";
+const CDN = "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react";
 
-const saved = new Map<string, ItemAdvice>();
+const saved = new Map<string, CoachAdvice>();
 
-function itemIcon(name: string): string | null {
-  return /^[a-z0-9_]+$/.test(name) ? `${ITEM_ICON}/${name}.png` : null;
+function Icon({ entry, kind }: { entry: NamedKey; kind: "items" | "abilities" }) {
+  return (
+    <img
+      src={`${CDN}/${kind}/${entry.key}.png`}
+      alt={entry.label}
+      title={entry.label}
+      className="h-6 rounded-sm"
+    />
+  );
 }
 
-function pct(value: number): string {
-  return `${Math.round(value)}%`;
+function sourceNote(advice: CoachAdvice): string {
+  if (advice.source === "yours") return "From your own guide.";
+  if (advice.source === "patch") return `From ${advice.games} league games on this patch.`;
+  if (advice.source === "older") {
+    return `From ${advice.games} league games, mostly before this patch. Check the skills in game.`;
+  }
+  return "Too few league games for a build in this role.";
 }
 
-export function HeroItems({
+export function HeroBuildCard({
   heroId,
   role,
   allies,
@@ -26,76 +38,90 @@ export function HeroItems({
   enemies: number[];
   heroById: Map<number, Hero>;
 }) {
-  const draftKey = `${heroId}|${role}|${allies.filter((id) => id !== heroId).join(",")}|${enemies.join(",")}`;
-  const [advice, setAdvice] = useState<ItemAdvice | null>(() => saved.get(draftKey) ?? null);
+  const key = `${heroId}|${role}|${enemies.join(",")}`;
+  const [advice, setAdvice] = useState<CoachAdvice | null>(() => saved.get(key) ?? null);
 
   useEffect(() => {
-    if (enemies.length === 0) return;
-    const hit = saved.get(draftKey);
-    if (hit && !hit.pending) {
+    const hit = saved.get(key);
+    if (hit) {
       setAdvice(hit);
       return;
     }
     const controller = new AbortController();
-    let cancelled = false;
-    setAdvice(null);
+    fetch("/api/coach", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ heroId, role, allyHeroIds: allies, enemyHeroIds: enemies }),
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
+      .then((json: CoachAdvice) => {
+        if (json.ready) saved.set(key, json);
+        setAdvice(json);
+      })
+      .catch((e) => {
+        if (!controller.signal.aborted) console.error("Build request failed", e);
+      });
+    return () => controller.abort();
+  }, [key, heroId, role, allies, enemies]);
 
-    const load = async () => {
-      try {
-        const res = await fetch("/api/items", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            heroId,
-            allyHeroIds: allies.filter((id) => id !== heroId),
-            enemyHeroIds: enemies,
-            role,
-          }),
-          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(120_000)]),
-        });
-        const json = (await res.json()) as ItemAdvice;
-        if (!res.ok) throw new Error("Item request failed");
-        saved.set(draftKey, json);
-        if (!cancelled) setAdvice(json);
-      } catch (e) {
-        if (controller.signal.aborted || cancelled) return;
-        console.error("Item request failed", e);
-      }
-    };
+  if (!advice) return null;
 
-    void load();
-    return () => {
-      cancelled = true;
-      controller.abort();
-    };
-  }, [draftKey, heroId, role, allies, enemies]);
-
-  if (enemies.length === 0 || !advice || advice.pending) return null;
-
-  const lines = advice.options.flatMap((option) => {
-    const row = option.evidence.find((entry) => entry.relation === "enemy");
-    if (!row) return [];
-    const against = heroById.get(row.heroId)?.localizedName ?? "that hero";
-    return [{ option, against, row }];
-  });
-  if (lines.length === 0) return null;
+  const answers = (rows: CoachAnswer[]) =>
+    rows.map((row) => (
+      <span key={row.key} className="flex items-center gap-1.5">
+        <Icon entry={row} kind="items" />
+        {row.label},{" "}
+        {row.against
+          .map((a) => {
+            const name = heroById.get(a.heroId)?.localizedName ?? "them";
+            return a.more ? `${a.more}x as often into ${name}` : `your guide, into ${name}`;
+          })
+          .join(", ")}
+      </span>
+    ));
 
   return (
-    <div className="mt-2 ml-9 space-y-1">
-      {lines.map(({ option, against, row }) => {
-        const src = itemIcon(option.name);
-        return (
-          <p key={option.itemId} className="flex items-center gap-2 text-[11px] text-slate-300">
-            {src ? (
-              <img src={src} alt={option.label} width={44} height={32} className="rounded-sm" />
-            ) : null}
-            <span>
-              {option.label} against {against}. {pct(row.withWinRate)} with it in {row.withGames} games,{" "}
-              {pct(row.withoutWinRate)} without it in {row.withoutGames}.
+    <div className="mt-2 ml-9 space-y-2 text-[11px] text-slate-300">
+      {advice.start.length > 0 && (
+        <Row label="Start">
+          {advice.start.map((item, i) => (
+            <Icon key={i} entry={item} kind="items" />
+          ))}
+        </Row>
+      )}
+      {advice.swaps.length > 0 && <Row label="This lane">{answers(advice.swaps)}</Row>}
+      {advice.core.length > 0 && (
+        <Row label="Core">
+          {advice.core.map((item) => (
+            <span key={item.key} className="flex items-center gap-1">
+              <Icon entry={item} kind="items" />
+              <span className="text-muted">{item.minute}m</span>
             </span>
-          </p>
-        );
-      })}
+          ))}
+        </Row>
+      )}
+      {advice.answers.length > 0 && <Row label="Into them">{answers(advice.answers)}</Row>}
+      {advice.skills.length > 0 && (
+        <Row label="Skills">
+          {advice.skills.map((skill, i) => (
+            <span key={i} className="flex flex-col items-center">
+              <Icon entry={skill} kind="abilities" />
+              <span className="text-muted text-[9px]">{i + 1}</span>
+            </span>
+          ))}
+        </Row>
+      )}
+      <div className="text-muted text-[10px]">{sourceNote(advice)}</div>
+    </div>
+  );
+}
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-2 flex-wrap">
+      <span className="text-muted w-14">{label}</span>
+      {children}
     </div>
   );
 }

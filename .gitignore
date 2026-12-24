@@ -15,13 +15,15 @@ dist/
 # Personal data — your hero comfort ratings, friend ID, MMR.
 # Auto-generated on first run from your .env values, then edited in the
 # Profile UI / overwritten by screenshot imports.
-backend/data/player_profile.json
+backend/data/player_profile*
 
 # Generated cache from `npm run fetch-data` (OpenDota hero stats and
 # matchups). Same data for everyone, but big and patch-dependent — refetch
 # instead of committing.
 backend/data/matchups.json
 backend/data/hero_stats.json
+backend/data/allies.json
+backend/data/coach.json
 backend/data/items/
 
 .claude

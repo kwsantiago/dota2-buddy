@@ -8,12 +8,17 @@ import {
   getHero,
   getMatchups,
   getHeroMeta,
-  getCarryPrior,
-  getCarryGames,
+  getAllies,
+  getCoach,
   getDataStatus,
   reloadDynamicData,
 } from "./data/loader.js";
+import { ITEMS, skillInfo } from "./data/coach.js";
+import { OWN_ANSWERS, OWN_BUILDS } from "./data/own_builds.js";
+import { roleGames } from "./data/hero_shape.js";
 import { recommend } from "./engine/recommendation.js";
+import { answersFor, laneSwaps, type Answer } from "./engine/coach.js";
+import { laneOpponents, pickLift } from "./engine/opponents.js";
 import { draftBuild, heroDraftItem } from "./engine/items.js";
 import {
   dailyBuilds,
@@ -140,6 +145,56 @@ app.post("/api/profile/apply-import", (req, res) => {
   const profile = mergeImport({ matched: parsed.value, unmatched: [] });
   broadcast({ type: "profile", payload: profile });
   res.json({ profile });
+});
+
+app.post("/api/opponents", (req, res) => {
+  const parsed = parseDraftState(req.body);
+  if (!parsed.ok) {
+    res.status(400).json({ error: parsed.error });
+    return;
+  }
+  const { yourRole, enemyPicks, allyPicks, bans } = parsed.value;
+  const enemies = enemyPicks.flatMap((id) => getHero(id) ?? []);
+  const ours = allyPicks.flatMap((id) => getHero(id) ?? []);
+  res.json(
+    laneOpponents(
+      yourRole,
+      enemies,
+      new Set([...enemyPicks, ...allyPicks, ...bans]),
+      roleGames(),
+      pickLift({ matchups: getMatchups(), allies: getAllies(), meta: getHeroMeta() }, enemies, ours)
+    )
+  );
+});
+
+// Starting items, timings, skills, and answers to the enemies shown so far.
+app.post("/api/coach", (req, res) => {
+  const parsed = parseItemRequest(req.body);
+  if (!parsed.ok) {
+    res.status(400).json({ error: parsed.error });
+    return;
+  }
+  const { heroId, role, enemyHeroIds } = parsed.value;
+  const coach = getCoach();
+  const build = OWN_BUILDS[`${heroId}-${role}`] ?? coach?.builds[`${heroId}-${role}`] ?? null;
+  const item = (key: string) => ({ key, label: ITEMS[key]?.label ?? key });
+  const answers = (rows: Answer[]) => rows.map((row) => ({ ...item(row.key), against: row.against }));
+  const laners = laneOpponents(
+    role,
+    enemyHeroIds.flatMap((id) => getHero(id) ?? []),
+    new Set(enemyHeroIds),
+    roleGames()
+  ).filter((row) => row.shown && row.chance >= 0.3);
+  res.json({
+    ready: coach != null,
+    games: build?.games ?? 0,
+    source: build?.source ?? null,
+    start: build?.start.map(item) ?? [],
+    core: build?.core.map((row) => ({ ...item(row.key), share: row.share, minute: row.minute })) ?? [],
+    skills: build?.skills.map(skillInfo) ?? [],
+    swaps: coach ? answers(laneSwaps(coach, role, [...new Set(laners.map((row) => row.heroId))])) : [],
+    answers: coach ? answers(answersFor(coach, heroId, enemyHeroIds, OWN_ANSWERS[heroId])) : [],
+  });
 });
 
 // Item order for one hero against the current draft. The league sample is cached.
@@ -296,8 +351,8 @@ function buildRecommendations(draft: DraftState) {
       matchups: getMatchups(),
       meta: getHeroMeta(),
       profile: getProfile(),
-      carryPrior: getCarryPrior(),
-      carryGames: getCarryGames(),
+      allies: getAllies(),
+      rolePrior: roleGames(),
       draft,
     },
     0

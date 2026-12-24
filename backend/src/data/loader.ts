@@ -2,6 +2,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { CoachData } from "../engine/coach.js";
 import type { Hero, HeroMetaTable, MatchupTable } from "../types.js";
 import { HERO_POSITIONS } from "./hero_positions.js";
 
@@ -78,12 +79,13 @@ function loadJsonIfExists<T>(file: string, fallback: T): T {
 interface DataFileMeta {
   generatedAt?: string;
   source?: string;
+  games?: number;
 }
 
 let matchupTable: MatchupTable = {};
 let heroMetaTable: HeroMetaTable = {};
-let carryPriorTable: Record<number, number> = {};
-let carryGamesTable: Record<number, number> = {};
+let allyTable: MatchupTable = {};
+let coachData: CoachData | null = null;
 let fileMeta: DataFileMeta = {};
 let dataLoadedAt: string | null = null;
 
@@ -97,28 +99,8 @@ export function reloadDynamicData(): void {
   heroMetaTable = meta;
   fileMeta = _meta ?? {};
 
-  const carryFile = loadJsonIfExists<{
-    _meta?: DataFileMeta;
-    heroes?: Record<string, { carry?: number; games?: number } | number>;
-  } & Record<string, { carry?: number; games?: number } | number | DataFileMeta | undefined>>(
-    "carry_prior.json",
-    {}
-  );
-  carryPriorTable = {};
-  carryGamesTable = {};
-  const carryRows = carryFile.heroes ?? carryFile;
-  for (const [id, row] of Object.entries(carryRows)) {
-    if (id === "_meta" || id === "heroes") continue;
-    if (typeof row === "number" && row > 0) {
-      carryPriorTable[Number(id)] = row;
-      continue;
-    }
-    if (!row || typeof row !== "object") continue;
-    const carry = "carry" in row ? row.carry : undefined;
-    const games = "games" in row ? row.games : undefined;
-    if (typeof carry === "number" && carry > 0) carryPriorTable[Number(id)] = carry;
-    if (typeof games === "number" && games > 0) carryGamesTable[Number(id)] = games;
-  }
+  allyTable = loadJsonIfExists<MatchupTable>("allies.json", {});
+  coachData = loadJsonIfExists<CoachData | null>("coach.json", null);
 
   dataLoadedAt = existsSync(join(DATA_DIR, "matchups.json"))
     ? new Date().toISOString()
@@ -143,12 +125,12 @@ export function getHeroMeta(): HeroMetaTable {
   return heroMetaTable;
 }
 
-export function getCarryPrior(): Record<number, number> {
-  return carryPriorTable;
+export function getAllies(): MatchupTable {
+  return allyTable;
 }
 
-export function getCarryGames(): Record<number, number> {
-  return carryGamesTable;
+export function getCoach(): CoachData | null {
+  return coachData;
 }
 
 export function getDataStatus() {
@@ -159,5 +141,6 @@ export function getDataStatus() {
     dataLoadedAt,
     generatedAt: fileMeta.generatedAt ?? null,
     source: fileMeta.source ?? null,
+    games: fileMeta.games ?? null,
   };
 }

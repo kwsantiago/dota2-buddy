@@ -5,11 +5,10 @@ A local draft assistant for Dota 2 Ranked All Pick. Node backend + React fronten
 ## Features
 
 - **Draft board** — click heroes to mark picks (left-click ally, right-click enemy, ctrl-click ban). Radiant/Dire side toggle. Round auto-advances from pick counts.
-- **Recommendations** — filtered by your selected role (pos 1–5), scored on:
-  - **counter** — how much better the hero does against the enemy picks than its own win rate already implies (see [Scoring](#scoring))
-  - **synergy** — fills gaps in your team composition (e.g. needs initiator, needs disabler)
-  - **meta** — current bracket winrate
-  - **comfort** — your personal experience on the hero
+- **Recommendations** for your role (pos 1-5), ranked by the draft: matchups against the enemies shown, matchups against the likely ones still hidden, and team fit, minus points for a weak lane, scaling, or impact. Hero strength is a button, off by default (see [Scoring](#scoring))
+- **Lane panel** shows who you will probably lane against, from the enemies shown so far and what people usually play.
+- **Watch for** lists common heroes still in the pool who would hurt the pick.
+- **Builds** with starting items, core items with timings, skill order, and items for the enemies shown.
 - **"Why?" button** — click on any recommendation to get a short Claude-generated explanation of why that hero fits (or doesn't) in this specific draft situation.
 - **Pre-queue ban suggestions** — analyzes your hero pool's worst matchups and recommends 4 heroes to put in your ban slots before queueing.
 - **Player profile** — hero comfort ratings (1–5 stars, manually or via screenshot import). Claude vision reads your in-game Hero Stats page and extracts heroes + stats. You review and confirm before anything is saved.
@@ -22,9 +21,9 @@ npm install
 
 # copy the template and fill in your info
 cp backend/.env.example backend/.env
-# edit backend/.env — set PLAYER_NAME, PLAYER_RANK, optionally STRATZ_API_KEY
+# edit backend/.env and set PLAYER_NAME, PLAYER_RANK, optionally STRATZ_API_KEY
 
-# fetch hero stats and matchups (~80s with Stratz, ~3min with OpenDota)
+# fetch matchups and builds (about 2 minutes)
 npm run fetch-data
 
 # start backend (3001) + frontend (5173)
@@ -38,16 +37,14 @@ whatever is in `backend/data/`, so run `npm run fetch-data` first to get full co
 
 ## Data sources
 
-`npm run fetch-data` pulls from one of two APIs depending on your config:
+`npm run fetch-data` needs no key and takes about two minutes. It reads OpenDota's public database for:
 
-| | Stratz (optional) | OpenDota (default) |
-|---|---|---|
-| Matchup data | Bracket-filtered (Crusader+Archon) | Global (all brackets) |
-| Auth | `STRATZ_API_KEY` in `.env` ([get one free](https://stratz.com/api)) | None needed |
-| Speed | ~80 seconds (150 req/min limit) | ~3 minutes (60 req/min limit) |
-| Quality | More accurate for your rank | Good enough — counter relationships are similar across brackets |
+- about two weeks of ranked Crusader and Archon drafts on the current patch, for matchups and ally pairs
+- 90 days of league games, for builds. A build uses the current patch when it has enough games, and says so when it does not.
 
-If `STRATZ_API_KEY` is set, Stratz is used. Otherwise OpenDota. Both write the same JSON format; the rest of the app doesn't know or care which source was used.
+Run it every few days and after a patch. `npm run fetch-data -- --builds` refreshes only the builds.
+
+`npm run fetch-shape` refreshes win rates by role, lane, scaling, and impact. It needs `STRATZ_API_KEY` in `backend/.env` ([get one free](https://stratz.com/api)). Stratz also stands in for the matchups if OpenDota is down.
 
 Static hero data (names, attributes, abilities) comes from the [`dotaconstants`](https://github.com/odota/dotaconstants) npm package — no network calls, ships with the install.
 
@@ -60,23 +57,13 @@ strong the two heroes are generally and you can explain over half of it:
 winRate(a vs b) ≈ 0.5 + beta * (globalWinRate(a) - globalWinRate(b))
 ```
 
-Scoring the raw number would mean the counter and meta components largely measure the
-same thing — strong heroes beat everyone — and the top of the list would be the same
-few heroes whatever the enemy picked. So the counter score uses only what is left over
-after subtracting that baseline: the part that is actually about this pairing. A hero
-that beats everyone equally scores a neutral 50 there and earns its place through meta
-instead.
+So the counter score uses only what is left after that baseline, shrunk toward zero by `games / (games + prior)`. A hero that beats everyone equally gets nothing there and earns its place through hero strength instead.
 
-What remains is a small signal on a noisy measurement — the true spread of matchup
-effects is around 1.5 percentage points against 2.4 points of sampling noise on a
-typical pair — so each residual is shrunk toward zero by `games / (games + prior)`.
-A thin sample barely moves the score no matter how lopsided it looks. Matchups against
-heroes you share a lane with count double, since a lane you have to survive matters
-more than one you only meet in fights.
+The parts are win chance points and are simply added. Trained on 1.5 million drafts and tested on later ones, hero strength and counters each earned a weight of about 1. Against five known enemies they move one hero's chance by a similar amount.
 
-`beta`, the prior and the output scale are fitted from whatever is in
-`backend/data/matchups.json` on load, so they track the current patch and the bracket
-you fetched rather than being hardcoded.
+- **Hero strength** is off by default. It is a real part of winning, but it is the same in every draft, so it puts the same heroes on top.
+- **Hidden enemies** count by chance: how often each hero is played in the open position, adjusted for bans and for who gets picked with and against the heroes shown. With hero strength on, only the change from the usual opponents counts, since a role win rate already includes them.
+- **Lane, scaling, and impact** only cost points when they are weak.
 
 ## Screenshot import
 
@@ -140,7 +127,7 @@ All config lives in `backend/.env` (gitignored). See `backend/.env.example` for 
 | `PLAYER_MMR` | No | Your MMR number |
 | `PLAYER_FRIEND_ID` | No | Dota 2 friend ID |
 | `PLAYER_PREFERRED_ROLES` | No | Comma-separated, e.g. `2,3` |
-| `STRATZ_API_KEY` | No | Enables bracket-filtered matchup data |
+| `STRATZ_API_KEY` | No | Needed for `npm run fetch-shape` |
 | `ANTHROPIC_API_KEY` | No | Enables fast screenshot extraction |
 | `CLAUDE_CLI_PATH` | No | Override for Claude Code binary path |
 | `PORT` | No | Backend port (default 3001) |

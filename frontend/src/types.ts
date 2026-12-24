@@ -37,15 +37,26 @@ export interface RecommendationBreakdown {
   laneScore: number | null;
   scaleScore: number | null;
   impactScore: number | null;
-  counterScore: number;
-  synergyScore: number;
-  metaScore: number;
+}
+
+export interface ScorePoints {
+  hero: number;
+  counter: number;
+  team: number;
+  shape: number;
+  offRole: number;
+}
+
+export interface PairPoints {
+  heroId: number;
+  points: number;
 }
 
 export interface RoleScore {
   role: number;
   totalScore: number;
   winRate: number | null;
+  points: ScorePoints;
   breakdown: RecommendationBreakdown;
 }
 
@@ -53,8 +64,12 @@ export interface Recommendation {
   heroId: number;
   totalScore: number;
   winRate: number | null;
+  points: ScorePoints;
   breakdown: RecommendationBreakdown;
   suggestedPosition: number;
+  matchups: PairPoints[];
+  hiddenCarry: number;
+  risks: PairPoints[];
   roleScores?: RoleScore[];
   reasoning?: string;
 }
@@ -102,33 +117,31 @@ export interface ScreenshotImportResult {
   rawText?: string;
 }
 
-export interface ItemAdvice {
+export interface LaneOpponent {
   heroId: number;
-  sampleMatches: number;
-  fetchedAt: string | null;
-  stale: boolean;
-  pending: boolean;
-  positionNote: string;
-  skills: Array<{ name: string; icon: string; levels: number[]; games: number[] }>;
-  standardBuild: {
-    matches: number;
-    wins: number;
-    items: Array<{ itemId: number; name: string; label: string }>;
-  } | null;
-  options: Array<{
-    itemId: number;
-    name: string;
-    label: string;
-    score: number;
-    evidence: Array<{
-      heroId: number;
-      relation: "enemy" | "ally";
-      withGames: number;
-      withoutGames: number;
-      withWinRate: number;
-      withoutWinRate: number;
-    }>;
-  }>;
+  role: number;
+  chance: number;
+  shown: boolean;
+}
+
+export interface NamedKey {
+  key: string;
+  label: string;
+}
+
+export interface CoachAnswer extends NamedKey {
+  against: Array<{ heroId: number; more?: number }>;
+}
+
+export interface CoachAdvice {
+  ready: boolean;
+  games: number;
+  source: "patch" | "older" | "yours" | null;
+  start: NamedKey[];
+  core: Array<NamedKey & { share: number; minute: number }>;
+  skills: NamedKey[];
+  swaps: CoachAnswer[];
+  answers: CoachAnswer[];
 }
 
 export type SlotKind = "ally" | "enemy" | "ban";

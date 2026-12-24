@@ -42,7 +42,7 @@ export const DEFAULT_FACTORS: ScoreFactors = {
   counter: true,
   synergy: true,
   meta: true,
-  winRate: true,
+  winRate: false,
 };
 
 export interface DraftState {
@@ -60,15 +60,27 @@ export interface RecommendationBreakdown {
   laneScore: number | null;
   scaleScore: number | null;
   impactScore: number | null;
-  counterScore: number;
-  synergyScore: number;
-  metaScore: number;
+}
+
+// Win chance points each part adds to an even game.
+export interface ScorePoints {
+  hero: number;
+  counter: number;
+  team: number;
+  shape: number;
+  offRole: number;
+}
+
+export interface PairPoints {
+  heroId: number;
+  points: number;
 }
 
 export interface RoleScore {
   role: number;
   totalScore: number;
   winRate: number | null;
+  points: ScorePoints;
   breakdown: RecommendationBreakdown;
 }
 
@@ -76,8 +88,13 @@ export interface Recommendation {
   heroId: number;
   totalScore: number;
   winRate: number | null;
+  points: ScorePoints;
   breakdown: RecommendationBreakdown;
   suggestedPosition: number;
+  matchups: PairPoints[];
+  // Expected points against their carry while it is hidden. Part of `counter`.
+  hiddenCarry: number;
+  risks: PairPoints[];
   roleScores?: RoleScore[];
   reasoning?: string;
 }

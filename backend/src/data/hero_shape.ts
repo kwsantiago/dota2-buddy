@@ -15,8 +15,6 @@ export interface RoleWin {
   games: number;
 }
 
-export const NEUTRAL_SHAPE: HeroShape = { lane: 50, scale: 50, impact: 50 };
-
 export const HERO_SHAPE: Record<number, HeroShape> = {
   2: { lane: 70, scale: 50, impact: 70 }, // Axe
   4: { lane: 60, scale: 50, impact: 60 }, // Bloodseeker
@@ -53,16 +51,8 @@ export const HERO_SHAPE: Record<number, HeroShape> = {
   114: { lane: 70, scale: 70, impact: 70 }, // Monkey King
 };
 
-// A stored matchup with fewer games than this is noise. The kit table is used instead.
+// A stored matchup with fewer games than this is noise.
 export const MATCHUP_SAMPLE_FLOOR = 100;
-
-// Counter score to use for this hero against this enemy when the sample is thin.
-// Dark Seer's wall copies Anti-Mage and burns his mana.
-// Anti-Mage burns the mana Wraith King needs for Reincarnation.
-export const KIT_COUNTERS: Record<number, Record<number, number>> = {
-  55: { 1: 80 },
-  42: { 1: 30 },
-};
 
 let measuredCache: Record<number, HeroShape> | null = null;
 let roleCache: Record<number, Record<number, HeroShape>> | null = null;
@@ -73,6 +63,19 @@ function validShape(shape: HeroShape | undefined): shape is HeroShape {
     typeof shape?.lane === "number" &&
     typeof shape.scale === "number" &&
     typeof shape.impact === "number"
+  );
+}
+
+// The file keeps a hero's best of four stats, which calls nearly every core strong.
+// Ranking that inside the role puts the middle back at 50.
+export function rankImpact(heroes: Record<number, HeroShape>): Record<number, HeroShape> {
+  const values = Object.values(heroes).map((shape) => shape.impact);
+  return Object.fromEntries(
+    Object.entries(heroes).map(([id, shape]) => {
+      const below = values.filter((value) => value < shape.impact).length;
+      const tied = values.filter((value) => value === shape.impact).length;
+      return [id, { ...shape, impact: Math.round(((below + tied / 2) / values.length) * 100) }];
+    })
   );
 }
 
@@ -90,7 +93,7 @@ function loadRoles(): Record<number, Record<number, HeroShape>> {
         if (!validShape(shape)) continue;
         roleOut[Number(id)] = shape;
       }
-      out[Number(role)] = roleOut;
+      out[Number(role)] = rankImpact(roleOut);
     }
     roleCache = out;
     return out;
@@ -138,6 +141,16 @@ export function roleWinRate(
   return { rate: row.wins / row.games, games: row.games };
 }
 
+// Role -> hero -> games, for guessing who plays where.
+export function roleGames(): Record<number, Record<number, number>> {
+  return Object.fromEntries(
+    Object.entries(loadRoleWins()).map(([role, heroes]) => [
+      role,
+      Object.fromEntries(Object.entries(heroes).map(([id, row]) => [id, row.games])),
+    ])
+  );
+}
+
 function measuredShape(): Record<number, HeroShape> {
   if (measuredCache) return measuredCache;
   try {
@@ -160,18 +173,4 @@ function measuredShape(): Record<number, HeroShape> {
 // Games first. A handwritten note fills a hero the file does not cover.
 export function activeShape(): Record<number, HeroShape> {
   return { ...HERO_SHAPE, ...measuredShape() };
-}
-
-export function shapeFor(
-  heroId: number,
-  table: Record<number, HeroShape> = activeShape()
-): HeroShape {
-  return table[heroId] ?? NEUTRAL_SHAPE;
-}
-
-export function hasShape(
-  heroId: number,
-  table: Record<number, HeroShape> = activeShape()
-): boolean {
-  return Object.prototype.hasOwnProperty.call(table, heroId);
 }

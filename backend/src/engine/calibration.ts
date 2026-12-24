@@ -16,7 +16,9 @@ const FALLBACK: CounterModel = { beta: 1, prior: 1200, scale: 13 };
 
 export function fitCounterModel(
   matchups: MatchupTable,
-  meta: HeroMetaTable
+  meta: HeroMetaTable,
+  // -1 for a pair on opposite teams, 1 for a pair on the same team.
+  sign: 1 | -1 = -1
 ): CounterModel {
   const diffs: number[] = [];
   const rates: number[] = [];
@@ -28,7 +30,7 @@ export function fitCounterModel(
     for (const [enemyId, m] of Object.entries(matchups[heroId])) {
       const other = meta[Number(enemyId)];
       if (!other || m.gamesPlayed < MIN_GAMES) continue;
-      diffs.push(own.winRate - other.winRate);
+      diffs.push(own.winRate - 0.5 + sign * (other.winRate - 0.5));
       rates.push(m.winRate);
       games.push(m.gamesPlayed);
     }
