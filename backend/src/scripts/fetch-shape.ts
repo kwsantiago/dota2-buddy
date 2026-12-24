@@ -1,5 +1,6 @@
 // Lane, scale, and impact for every hero, from Crusader and Archon games.
-// Lane is net worth at 10 minutes. A hero within one wave of the middle of the role still lanes.
+// Real lane results by opponent and starting items go to lanes.json. The lane score
+// here is net worth at 10 minutes, used only when that file is missing.
 // Scale compares games still going at 35 minutes with the games that ended
 // after minute 15 and before then. A hero scales when the long game is not
 // worse by more than a point, or is still won at least half the time.
