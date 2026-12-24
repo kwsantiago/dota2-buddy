@@ -5,10 +5,6 @@ const CDN = "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react
 
 const saved = new Map<string, CoachAdvice>();
 
-export function forgetBuilds(): void {
-  saved.clear();
-}
-
 function Icon({ entry, kind }: { entry: NamedKey; kind: "items" | "abilities" }) {
   return (
     <img
@@ -32,17 +28,17 @@ function sourceNote(advice: CoachAdvice): string {
 export function HeroBuildCard({
   heroId,
   role,
-  allies,
   enemies,
   heroById,
+  dataVersion,
 }: {
   heroId: number;
   role: number;
-  allies: number[];
   enemies: number[];
   heroById: Map<number, Hero>;
+  dataVersion: string;
 }) {
-  const key = `${heroId}|${role}|${enemies.join(",")}`;
+  const key = `${heroId}|${role}|${enemies.join(",")}|${dataVersion}`;
   const [advice, setAdvice] = useState<CoachAdvice | null>(() => saved.get(key) ?? null);
 
   useEffect(() => {
@@ -51,11 +47,13 @@ export function HeroBuildCard({
       setAdvice(hit);
       return;
     }
+    // Better empty for a moment than advice for the last draft.
+    setAdvice(null);
     const controller = new AbortController();
     fetch("/api/coach", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ heroId, role, allyHeroIds: allies, enemyHeroIds: enemies }),
+      body: JSON.stringify({ heroId, role, enemyHeroIds: enemies }),
       signal: controller.signal,
     })
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
@@ -67,7 +65,7 @@ export function HeroBuildCard({
         if (!controller.signal.aborted) console.error("Build request failed", e);
       });
     return () => controller.abort();
-  }, [key, heroId, role, allies, enemies]);
+  }, [key, heroId, role, enemies]);
 
   if (!advice) return null;
 

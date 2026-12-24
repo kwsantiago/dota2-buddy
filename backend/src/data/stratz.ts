@@ -12,9 +12,16 @@ const HEROES_PER_REQUEST = 4;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export async function stratzStats(fields: string): Promise<Record<string, unknown>> {
+// A malformed key would otherwise be quoted back in the fetch error.
+function stratzKey(): string {
   const key = process.env.STRATZ_API_KEY?.trim();
   if (!key) throw new Error("Set STRATZ_API_KEY in backend/.env first.");
+  if (!/^[\w.-]+$/.test(key)) throw new Error("STRATZ_API_KEY in backend/.env is malformed.");
+  return key;
+}
+
+export async function stratzStats(fields: string): Promise<Record<string, unknown>> {
+  const key = stratzKey();
   let last = "";
   for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
     if (attempt > 0) await sleep(RETRY_MS * attempt);

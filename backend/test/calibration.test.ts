@@ -42,7 +42,7 @@ describe("counter model calibration", () => {
   it("falls back to defaults when there is not enough data to fit", () => {
     const { matchups, meta } = synthetic({ heroes: 5, games: 2000 });
     const model = fitCounterModel(matchups, meta);
-    expect(model).toEqual({ beta: 1, prior: 1200, scale: 13 });
+    expect(model).toEqual({ beta: 1, prior: 1200 });
   });
 
   it("returns a usable model on the shape the fetch script writes", () => {
@@ -54,6 +54,5 @@ describe("counter model calibration", () => {
     const model = fitCounterModel(matchups, meta);
     expect(Number.isFinite(model.beta)).toBe(true);
     expect(model.prior).toBeGreaterThan(0);
-    expect(model.scale).toBeGreaterThan(0);
   });
 });

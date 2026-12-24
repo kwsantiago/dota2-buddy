@@ -9,6 +9,8 @@ import type { LeagueGame } from "../engine/coach.js";
 const EXPLORER = "https://api.opendota.com/api/explorer?sql=";
 const ATTEMPTS = 5;
 const RETRY_MS = 8_000;
+// The limit is counted per minute.
+const RATE_LIMIT_MS = 61_000;
 
 // About two weeks. Six slices keep each query a few seconds long.
 const SLICES = 6;
@@ -21,13 +23,19 @@ const LEAGUE_DAYS = 90;
 
 async function explore<T>(sql: string): Promise<T[]> {
   let last = "";
+  let wait = 0;
   for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
-    if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, RETRY_MS));
+    if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+    wait = RETRY_MS;
     try {
       const res = await fetch(EXPLORER + encodeURIComponent(sql), {
         headers: { "User-Agent": "dota2-buddy/0.1" },
         signal: AbortSignal.timeout(55_000),
       });
+      if (res.status === 429) {
+        console.log("     OpenDota asked us to slow down, waiting a minute…");
+        wait = RATE_LIMIT_MS;
+      }
       const body = (await res.json()) as { rows?: T[]; err?: string; error?: string };
       if (res.ok && Array.isArray(body.rows)) return body.rows;
       last = `${res.status} ${body.err ?? body.error ?? ""}`;
@@ -62,6 +70,14 @@ function add(table: MatchupTable, a: number, b: number, games: number, wins: num
   row.winRate = row.wins / row.gamesPlayed;
 }
 
+// These become object keys and rates, so anything but plain counts is dropped.
+function validPair(a: number, b: number, games: number, wins: number): boolean {
+  return (
+    [a, b, games, wins].every(Number.isInteger) &&
+    a > 0 && b > 0 && a !== b && games > 0 && wins >= 0 && wins <= games
+  );
+}
+
 // `versus` is radiant hero, dire hero, radiant wins. `together` is each pair once, a < b.
 export function draftTables(versus: PairCount[], together: PairCount[]): DraftTables {
   const matchups: MatchupTable = {};
@@ -69,13 +85,13 @@ export function draftTables(versus: PairCount[], together: PairCount[]): DraftTa
   const meta: HeroMetaTable = {};
   let pairs = 0;
   for (const [a, b, games, wins] of versus) {
-    if (a <= 0 || b <= 0 || a === b) continue;
+    if (!validPair(a, b, games, wins)) continue;
     add(matchups, a, b, games, wins);
     add(matchups, b, a, games, games - wins);
     pairs += games;
   }
   for (const [a, b, games, wins] of together) {
-    if (a <= 0 || b <= 0 || a === b) continue;
+    if (!validPair(a, b, games, wins)) continue;
     add(allies, a, b, games, wins);
     add(allies, b, a, games, wins);
   }
@@ -128,25 +144,28 @@ export async function fetchDraftTables(): Promise<DraftTables> {
   return draftTables(versus, together);
 }
 
-// The top farmer in each lane, so a support standing in the safelane is not a carry.
+// In each side lane the top farmer is the core and the next one is the support:
+// position 5 beside the carry, position 4 beside the offlaner.
 export async function fetchLeagueGames(): Promise<LeagueGame[]> {
   const patch = patchStart();
   const since = Math.min(patch, Math.floor(Date.now() / 1000) - LEAGUE_DAYS * 86_400);
   const rows = await explore<{ game: LeagueGame }>(
-    `WITH cores AS (
-      SELECT DISTINCT ON (a.match_id, (a.player_slot < 128), a.lane_role)
-        a.match_id, a.player_slot, a.hero_id, a.lane_role, a.purchase_log, a.ability_upgrades_arr,
-        m.start_time >= ${patch} AS current
+    `WITH laners AS (
+      SELECT a.match_id, a.player_slot, a.hero_id, a.lane_role, a.purchase_log, a.ability_upgrades_arr,
+        m.start_time >= ${patch} AS current,
+        row_number() OVER (
+          PARTITION BY a.match_id, (a.player_slot < 128), a.lane_role ORDER BY a.gold_per_min DESC
+        ) AS farm
       FROM player_matches a JOIN matches m ON m.match_id = a.match_id
-      WHERE m.start_time >= ${since} AND a.lane_role IN (1, 2, 3) AND a.purchase_log IS NOT NULL
-      ORDER BY a.match_id, (a.player_slot < 128), a.lane_role, a.gold_per_min DESC)
+      WHERE m.start_time >= ${since} AND a.lane_role IN (1, 2, 3) AND a.purchase_log IS NOT NULL)
     SELECT json_build_object(
-      'hero', c.hero_id, 'role', c.lane_role, 'current', c.current,
+      'hero', c.hero_id, 'current', c.current,
+      'role', CASE WHEN c.farm = 1 THEN c.lane_role WHEN c.lane_role = 1 THEN 5 ELSE 4 END,
       'buys', (SELECT json_agg(json_build_array(e->>'key', (e->>'time')::int)) FROM unnest(c.purchase_log) e),
       'skills', array_to_json(c.ability_upgrades_arr[1:12]),
       'enemies', (SELECT json_agg(json_build_array(p.hero_id, p.lane_role)) FROM player_matches p
         WHERE p.match_id = c.match_id AND (p.player_slot < 128) <> (c.player_slot < 128))
-    ) AS game FROM cores c`
+    ) AS game FROM laners c WHERE c.farm = 1 OR (c.farm = 2 AND c.lane_role <> 2)`
   );
   return rows.map((row) => row.game);
 }

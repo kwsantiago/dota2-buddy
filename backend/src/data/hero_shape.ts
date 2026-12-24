@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { rankScore } from "../engine/rank.js";
 
 export interface HeroShape {
   lane: number;
@@ -77,11 +78,10 @@ function validShape(shape: HeroShape | undefined): shape is HeroShape {
 export function rankImpact(heroes: Record<number, HeroShape>): Record<number, HeroShape> {
   const values = Object.values(heroes).map((shape) => shape.impact);
   return Object.fromEntries(
-    Object.entries(heroes).map(([id, shape]) => {
-      const below = values.filter((value) => value < shape.impact).length;
-      const tied = values.filter((value) => value === shape.impact).length;
-      return [id, { ...shape, impact: Math.round(((below + tied / 2) / values.length) * 100) }];
-    })
+    Object.entries(heroes).map(([id, shape]) => [
+      id,
+      { ...shape, impact: rankScore(shape.impact, values) },
+    ])
   );
 }
 

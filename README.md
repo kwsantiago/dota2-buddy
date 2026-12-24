@@ -42,9 +42,9 @@ whatever is in `backend/data/`, so run `npm run fetch-data` first to get full co
 - about two weeks of ranked Crusader and Archon drafts on the current patch, for matchups and ally pairs
 - 90 days of league games, for builds. A build uses the current patch when it has enough games, and says so when it does not.
 
-Run both every few days and after a patch. An open app picks up the new data by itself. `npm run fetch-data -- --builds` refreshes only the builds.
+Run both every few days and after a patch. An open app picks up the new data by itself. After a patch, run `npm update dotaconstants` first, which is how the app learns the patch date and new heroes. A refresh in the first days of a patch keeps the old matchups until there are enough games. `npm run fetch-data -- --builds` refreshes only the builds.
 
-`npm run fetch-shape` refreshes win rates by role, real lane results by opponent, scaling, impact, and starting items at your rank. It takes about a minute and needs `STRATZ_API_KEY` in `backend/.env` ([get one free](https://stratz.com/api)). Stratz also stands in for the matchups if OpenDota is down.
+`npm run fetch-shape` refreshes win rates by role, real lane results by opponent, scaling, impact, and starting items at your rank. It takes about a minute and needs `STRATZ_API_KEY` in `backend/.env` ([get one free](https://stratz.com/api)).
 
 Static hero data (names, attributes, abilities) comes from the [`dotaconstants`](https://github.com/odota/dotaconstants) npm package — no network calls, ships with the install.
 
@@ -104,7 +104,7 @@ backend/
       manager.ts               Player profile read/write, env defaults
       screenshot.ts            Screenshot → hero stats extraction
     scripts/
-      fetch-data.ts            Pulls data from Stratz or OpenDota
+      fetch-data.ts            Ranked drafts and league builds, from OpenDota
   data/                        Generated JSON cache and your profile (gitignored)
   test/                        Engine, ban and data-integrity tests (vitest)
 

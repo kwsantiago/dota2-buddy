@@ -1,6 +1,7 @@
 // Starting items, item timings, and skill order from league games on this patch,
 // and the items people buy more often when a given enemy is in the game.
 
+// `role` is the position, 1 to 5.
 export interface LeagueGame {
   // Played on the current patch.
   current: boolean;
@@ -41,6 +42,8 @@ export interface CoachData {
   builds: Record<string, HeroBuild>;
   // Hero id -> item -> share of its games. Keeps odd items off a hero.
   buys: Record<number, Record<string, number>>;
+  // The same from core games only, for heroes with enough of them.
+  coreBuys: Record<number, Record<string, number>>;
   versus: Record<number, Lift[]>;
   lane: Record<string, Lift[]>;
 }
@@ -48,6 +51,7 @@ export interface CoachData {
 const START_GOLD = 600;
 const START_SHARE = 0.35;
 const MIN_BUILD_GAMES = 8;
+const MIN_CORE_GAMES = 10;
 const CORE_SHARE = 0.3;
 const MAX_CORE = 7;
 // A part is left off once its upgrade is bought in most of the same games.
@@ -225,14 +229,19 @@ export function buildCoach(
 
   const finished = (game: LeagueGame) => finishedBuys(game, items).keys();
   const buys: Record<number, Record<string, number>> = {};
-  for (const [hero, rows] of byHero) buys[hero] = shares(rows, finished);
+  const coreBuys: Record<number, Record<string, number>> = {};
+  for (const [hero, rows] of byHero) {
+    buys[hero] = shares(rows, finished);
+    const core = rows.filter((game) => game.role <= 3);
+    if (core.length >= MIN_CORE_GAMES) coreBuys[hero] = shares(core, finished);
+  }
 
   const lane: Record<string, Lift[]> = {};
   const swaps = (game: LeagueGame) =>
     startingItems(game).filter((key) => LANE_SWAPS.includes(key));
   const startShares = new Map([...byHero].map(([hero, rows]) => [hero, shares(rows, swaps)]));
   for (const [role, rows] of byRole) {
-    const facing = role === 1 ? 3 : role === 3 ? 1 : 2;
+    const facing = role === 2 ? 2 : role === 1 || role === 5 ? 3 : 1;
     const found = lifts(
       rows,
       (game) => (game.enemies ?? []).filter(([, at]) => at === facing).map(([hero]) => hero),
@@ -246,6 +255,7 @@ export function buildCoach(
     games: games.length,
     builds,
     buys,
+    coreBuys,
     versus: lifts(
       games,
       (game) => (game.enemies ?? []).map(([hero]) => hero),

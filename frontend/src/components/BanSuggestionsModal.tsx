@@ -18,13 +18,20 @@ export function BanSuggestionsModal({ open, onClose, heroes, role }: Props) {
 
   useEffect(() => {
     if (!open) return;
+    const controller = new AbortController();
+    setSuggestions(null);
     setLoading(true);
     setError(null);
-    fetch(`/api/bans?role=${role}`)
+    fetch(`/api/bans?role=${role}`, { signal: controller.signal })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then((j) => setSuggestions(j.suggestions ?? []))
-      .catch((e) => setError(e instanceof Error ? e.message : String(e)))
-      .finally(() => setLoading(false));
+      .catch((e) => {
+        if (!controller.signal.aborted) setError(e instanceof Error ? e.message : String(e));
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
   }, [open, role]);
 
   useEffect(() => {

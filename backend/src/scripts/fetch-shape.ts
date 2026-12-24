@@ -14,6 +14,7 @@ import { ITEM_BY_ID } from "../data/coach.js";
 import { fetchLanes, startingItems, stratzStats } from "../data/stratz.js";
 import { reloadRunningApp } from "./reload.js";
 import { laneTable } from "../engine/lanes.js";
+import { rankScore } from "../engine/rank.js";
 import { laneScores } from "../engine/lane.js";
 import { shapesByRole, type RoleSample } from "../engine/role_shape.js";
 import { scaleScores, type ScaleSample } from "../engine/scale.js";
@@ -56,12 +57,6 @@ function best(rows: StatRow[], heroId: number): StatRow | undefined {
 
 function at(rows: StatRow[], heroId: number, role: number): StatRow | undefined {
   return rows.find((row) => row.heroId === heroId && roleOf(row.position) === role);
-}
-
-function rankScore(value: number, values: number[]): number {
-  const below = values.filter((other) => other < value).length;
-  const tied = values.filter((other) => other === value).length;
-  return Math.round(((below + tied / 2) / values.length) * 100);
 }
 
 const ids = [...new Set(Object.values(heroes).map((hero) => hero.id))].sort((a, b) => a - b);

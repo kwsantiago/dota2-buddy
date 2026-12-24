@@ -12,7 +12,7 @@ const POSITION: Record<number, string> = {
 };
 
 export function LanePanel({ store }: { store: DraftStore }) {
-  const { draft, heroById } = store;
+  const { draft, heroById, connected, dataStatus } = store;
   const [rows, setRows] = useState<LaneOpponent[]>([]);
 
   useEffect(() => {
@@ -30,10 +30,12 @@ export function LanePanel({ store }: { store: DraftStore }) {
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
       .then(setRows)
       .catch((e) => {
-        if (!controller.signal.aborted) console.error("Lane request failed", e);
+        if (controller.signal.aborted) return;
+        console.error("Lane request failed", e);
+        setRows([]);
       });
     return () => controller.abort();
-  }, [draft]);
+  }, [draft, connected, dataStatus]);
 
   if (rows.length === 0) return null;
   const roles = [...new Set(rows.map((row) => row.role))];

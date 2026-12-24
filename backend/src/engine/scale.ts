@@ -1,3 +1,5 @@
+import { rankScore } from "./rank.js";
+
 // A long game is one still going at 35 minutes. The short games ended after
 // minute 15 and before then. A hero scales when the long game is not worse by
 // more than a point, or is still won at least half the time.
@@ -9,12 +11,6 @@ export interface ScaleSample {
   earlyGames: number;
   lateWins: number;
   lateGames: number;
-}
-
-function rankScore(value: number, values: number[]): number {
-  const below = values.filter((other) => other < value).length;
-  const tied = values.filter((other) => other === value).length;
-  return Math.round(((below + tied / 2) / values.length) * 100);
 }
 
 export function scaleScores(samples: Array<ScaleSample | null>): Array<number | null> {

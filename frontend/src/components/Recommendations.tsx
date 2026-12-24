@@ -42,6 +42,9 @@ export function Recommendations({ store }: Props) {
               draftEnemies={draft.enemyPicks}
               yourRole={draft.yourRole}
               strengthOn={draft.factors?.winRate === true}
+              bans={draft.bans}
+              factors={draft.factors}
+              dataVersion={store.dataStatus?.dataLoadedAt ?? ""}
             />
           ))
         )}
@@ -206,6 +209,9 @@ function RecRow({
   draftEnemies,
   yourRole,
   strengthOn,
+  bans,
+  factors,
+  dataVersion,
 }: {
   rec: Recommendation;
   rank: number;
@@ -214,6 +220,9 @@ function RecRow({
   draftEnemies: number[];
   yourRole: number;
   strengthOn: boolean;
+  bans: number[];
+  factors: ScoreFactors | undefined;
+  dataVersion: string;
 }) {
   const hero = heroById.get(rec.heroId);
   const [explain, setExplain] = useState<ExplainState | null>(null);
@@ -224,7 +233,7 @@ function RecRow({
 
   if (!hero) return null;
 
-  const draftKey = `${yourRole}|${draftAllies.join(",")}|${draftEnemies.join(",")}`;
+  const draftKey = `${yourRole}|${draftAllies.join(",")}|${draftEnemies.join(",")}|${bans.join(",")}|${JSON.stringify(factors)}|${dataVersion}`;
   const current = explain?.draftKey === draftKey ? explain : null;
 
   const fetchExplanation = async () => {
@@ -239,6 +248,8 @@ function RecRow({
           allyHeroIds: draftAllies,
           enemyHeroIds: draftEnemies,
           yourRole: lane,
+          bans,
+          factors,
         }),
         signal: AbortSignal.timeout(EXPLAIN_TIMEOUT_MS),
       });
@@ -375,9 +386,9 @@ function RecRow({
         <HeroBuildCard
           heroId={hero.id}
           role={lane}
-          allies={draftAllies}
           enemies={draftEnemies}
           heroById={heroById}
+          dataVersion={dataVersion}
         />
       )}
     </div>

@@ -1,4 +1,5 @@
 import type { HeroShape } from "../data/hero_shape.js";
+import { rankScore } from "./rank.js";
 import { laneScores } from "./lane.js";
 import { scaleScores, type ScaleSample } from "./scale.js";
 
@@ -15,12 +16,6 @@ export interface RoleSample {
   disable: number;
   stun: number;
   lateGames: number;
-}
-
-function rankScore(value: number, values: number[]): number {
-  const below = values.filter((other) => other < value).length;
-  const tied = values.filter((other) => other === value).length;
-  return Math.round(((below + tied / 2) / values.length) * 100);
 }
 
 // Lane, scale, and impact for each role, from games played in that role.

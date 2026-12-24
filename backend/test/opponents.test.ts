@@ -54,4 +54,10 @@ describe("carry chances", () => {
     const lift = pickLift({ matchups: {}, allies: {}, meta: {} }, [CM], [AM]);
     expect(lift(1)).toBe(1);
   });
+
+  it("does not let a hero with no totals take over the odds", () => {
+    const table = meta({ 1: 0.5, 4: 0.5 });
+    const allies = matchup({ 4: { 1: [9000, 0.5], 2: [9000, 0.5] } });
+    expect(pickLift({ matchups: {}, allies, meta: table }, [CM], [])(2)).toBe(1);
+  });
 });

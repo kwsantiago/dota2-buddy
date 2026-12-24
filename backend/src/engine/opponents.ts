@@ -91,6 +91,7 @@ export function pickLift(
     const usual = teams > 0
       ? ((meta[shown]?.pickRate ?? 0) * (meta[hidden]?.pickRate ?? 0)) / teams
       : 0;
+    if (usual === 0) return 1;
     // No row can also mean the table was never fetched, which says nothing.
     const seen = table[shown]?.[hidden]?.gamesPlayed ?? usual;
     return (seen + PAIR_PRIOR_GAMES) / (usual + PAIR_PRIOR_GAMES);

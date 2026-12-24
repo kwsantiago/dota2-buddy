@@ -112,11 +112,12 @@ export interface ExplainRequest {
   allyHeroIds: number[];
   enemyHeroIds: number[];
   yourRole: number;
+  bans: number[];
+  factors: ScoreFactors;
 }
 
 export interface ItemRequest {
   heroId: number;
-  allyHeroIds: number[];
   enemyHeroIds: number[];
   role: number;
 }
@@ -125,8 +126,6 @@ export function parseItemRequest(input: unknown): Validated<ItemRequest> {
   if (!isObject(input)) return fail("expected an object");
   if (!isHeroId(input.heroId)) return fail("heroId must be a positive integer");
 
-  const allyHeroIds = parseHeroIds(input.allyHeroIds, MAX_TEAM);
-  if (!allyHeroIds.ok) return fail(`allyHeroIds: ${allyHeroIds.error}`);
   const enemyHeroIds = parseHeroIds(input.enemyHeroIds, MAX_TEAM);
   if (!enemyHeroIds.ok) return fail(`enemyHeroIds: ${enemyHeroIds.error}`);
 
@@ -139,7 +138,6 @@ export function parseItemRequest(input: unknown): Validated<ItemRequest> {
     ok: true,
     value: {
       heroId: input.heroId,
-      allyHeroIds: allyHeroIds.value,
       enemyHeroIds: enemyHeroIds.value,
       role,
     },
@@ -161,6 +159,11 @@ export function parseExplainRequest(input: unknown): Validated<ExplainRequest> {
     return fail("yourRole must be an integer from 1 to 5");
   }
 
+  const bans = parseHeroIds(input.bans, MAX_BANS);
+  if (!bans.ok) return fail(`bans: ${bans.error}`);
+  const factors = parseFactors(input.factors);
+  if (!factors.ok) return fail(`factors: ${factors.error}`);
+
   return {
     ok: true,
     value: {
@@ -168,6 +171,8 @@ export function parseExplainRequest(input: unknown): Validated<ExplainRequest> {
       allyHeroIds: allyHeroIds.value,
       enemyHeroIds: enemyHeroIds.value,
       yourRole,
+      bans: bans.value,
+      factors: factors.value,
     },
   };
 }

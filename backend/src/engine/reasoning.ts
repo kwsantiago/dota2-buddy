@@ -74,7 +74,3 @@ export async function explainPick(req: ReasoningRequest): Promise<string> {
   cache.set(key, cleaned);
   return cleaned;
 }
-
-export function clearReasoningCache(): void {
-  cache.clear();
-}

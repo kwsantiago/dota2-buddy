@@ -54,6 +54,21 @@ describe("builds", () => {
   });
 });
 
+describe("supports and small samples", () => {
+  it("builds position 5 without mixing it into the core habits", () => {
+    const coach = build([
+      ...many(20, { buys: [["manta", 1200]] }),
+      ...many(20, { role: 5, buys: [["mkb", 1200]] }),
+    ]);
+    expect(coach.builds["1-5"].core.map((c) => c.key)).toEqual(["mkb"]);
+    expect(coach.coreBuys[1]).toEqual({ manta: 1 });
+  });
+
+  it("does not read a habit from one game", () => {
+    expect(build([game({ hero: 7 })]).coreBuys[7]).toBeUndefined();
+  });
+});
+
 describe("answers to an enemy", () => {
   const withMkb: LeagueGame["buys"] = [["mkb", 1500]];
   const coach = build([
@@ -94,5 +109,13 @@ describe("draft tables", () => {
     expect(matchups[2][1].winRate).toBeCloseTo(0.4);
     expect(allies[1][3]).toEqual(allies[3][1]);
     expect(games).toBe(4);
+  });
+
+  it("drops rows that are not plain counts", () => {
+    const bad = [["__proto__", "x", 1, 1], [1, 2, 10, 11], [1, 1, 5, 2]] as unknown as Array<
+      [number, number, number, number]
+    >;
+    expect(draftTables(bad, bad).matchups).toEqual({});
+    expect(({} as Record<string, unknown>).x).toBeUndefined();
   });
 });

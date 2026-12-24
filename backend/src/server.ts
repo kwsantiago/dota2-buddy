@@ -2,7 +2,7 @@ import "dotenv/config";
 import express, { type NextFunction, type Request, type Response } from "express";
 import cors from "cors";
 import { WebSocketServer, WebSocket } from "ws";
-import { createServer } from "node:http";
+import { createServer, type IncomingMessage } from "node:http";
 import {
   getHeroes,
   getHero,
@@ -25,6 +25,7 @@ import { suggestBans } from "./engine/bans.js";
 import { getProfile, saveProfile, mergeImport } from "./profile/manager.js";
 import { extractFromScreenshot } from "./profile/screenshot.js";
 import { detectMode, detectCliBinary } from "./lib/claude.js";
+import { isLocalRequest } from "./lib/local_only.js";
 import {
   parseDraftState,
   parseExplainRequest,
@@ -50,6 +51,11 @@ const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
 const HEARTBEAT_MS = 30_000;
 
 const app = express();
+
+app.use((req, res, next) => {
+  if (isLocalRequest(req.headers)) next();
+  else res.status(403).json({ error: "Local requests only." });
+});
 
 // Only a browser tab served from localhost has any business calling this.
 app.use(
@@ -116,7 +122,7 @@ app.get("/api/bans", (req, res) => {
       meta: getHeroMeta(),
       rolePrior: roleGames(),
       roleWinRate,
-      buys: getCoach()?.buys,
+      buys: getCoach()?.coreBuys,
       role,
     }),
   });
@@ -269,7 +275,7 @@ function buildRecommendations(draft: DraftState) {
       allies: getAllies(),
       rolePrior: roleGames(),
       lanes: getLanes()?.table,
-      buys: getCoach()?.buys,
+      buys: getCoach()?.coreBuys,
       draft,
     },
     0
@@ -281,7 +287,8 @@ function factsFor(req: ExplainRequest): string[] {
   const rec = buildRecommendations({
     allyPicks: req.allyHeroIds,
     enemyPicks: req.enemyHeroIds,
-    bans: [],
+    bans: req.bans,
+    factors: req.factors,
     yourRole: req.yourRole,
     round: 1,
     yourSide: "radiant",
@@ -306,7 +313,11 @@ function fail(res: Response, scope: string, message: string, e: unknown) {
 }
 
 const httpServer = createServer(app);
-const wss = new WebSocketServer({ server: httpServer, path: "/ws" });
+const wss = new WebSocketServer({
+  server: httpServer,
+  path: "/ws",
+  verifyClient: ({ req }: { req: IncomingMessage }) => isLocalRequest(req.headers),
+});
 
 const clients = new Set<WebSocket>();
 const alive = new WeakSet<WebSocket>();

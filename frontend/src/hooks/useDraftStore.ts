@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useReducer, useRef } from "react";
-import { forgetBuilds } from "../components/ItemBuild";
 import type {
   DraftState,
   Hero,
@@ -237,7 +236,6 @@ export function useDraftStore() {
               dispatch({ type: "set-profile", profile: msg.payload });
               break;
             case "data-status":
-              forgetBuilds();
               dispatch({ type: "set-data-status", status: msg.payload });
               break;
             case "error":

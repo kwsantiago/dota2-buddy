@@ -1,6 +1,6 @@
 import type { Hero } from "../types.js";
 
-// Hero -> item -> share of its league games.
+// Hero -> item -> share of its league games as a core. Thin samples are left out.
 export type ItemShares = Record<number, Record<string, number>>;
 
 const OFFLANE = 3;

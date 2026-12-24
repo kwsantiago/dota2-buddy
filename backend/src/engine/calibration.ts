@@ -7,12 +7,10 @@ import type { HeroMetaTable, MatchupTable } from "../types.js";
 export interface CounterModel {
   beta: number;
   prior: number;
-  scale: number;
 }
 
 const MIN_GAMES = 100;
-const TARGET_SPREAD = 12; // points of standard deviation on the 0-100 scale
-const FALLBACK: CounterModel = { beta: 1, prior: 1200, scale: 13 };
+const FALLBACK: CounterModel = { beta: 1, prior: 1200 };
 
 export function fitCounterModel(
   matchups: MatchupTable,
@@ -60,11 +58,7 @@ export function fitCounterModel(
   if (signalVar <= 0) return FALLBACK;
 
   const prior = perGameVar / signalVar;
-  const shrunk = residuals.map((r, i) => r * (games[i] / (games[i] + prior)));
-  const shrunkSd = Math.sqrt(mean(shrunk.map((r) => r * r)));
-  const scale = shrunkSd > 0 ? TARGET_SPREAD / (shrunkSd * 100) : FALLBACK.scale;
-
-  return { beta, prior, scale };
+  return { beta, prior };
 }
 
 function mean(values: number[]): number {

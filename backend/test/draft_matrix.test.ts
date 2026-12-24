@@ -49,7 +49,7 @@ describe.skipIf(!ready)("drafts against every position and every hero", () => {
   const allies = getAllies();
   const rolePrior = roleGames();
   const lanes = getLanes()?.table;
-  const buys = getCoach()?.buys;
+  const buys = getCoach()?.coreBuys;
 
   it("scores every available hero for every role against every enemy", () => {
     const holes: string[] = [];
