@@ -8,7 +8,8 @@ A local draft assistant for Dota 2 Ranked All Pick. Node backend + React fronten
 - **Recommendations** for your role (pos 1-5), ranked by the draft: matchups against the enemies shown and the likely ones still hidden, then laning, scaling, impact, and team fit. Win rate has a small say. Each card also shows how often the hero is played and wins in the role, at your rank, at Divine and Immortal, and in pro games.
 - **Lane panel** shows who you will probably lane against, from the enemies shown so far and what people usually play.
 - **Watch for** lists common heroes still in the pool who would hurt the pick.
-- **Builds** with starting items, core items with timings, skill order, and items for the enemies shown. Every enemy shown gets an item verdict: what pros buy more into it, with both rates, or that nothing changes and how many games say so. Every hero has a build in every role: your own guide first, then league games on this patch, then Divine and Immortal, then your rank, then the hero's main role. They include the small lane items, and tell an offlaner when the lane calls for another Bracer. Your own guide for a hero goes in `backend/src/data/own_builds.ts`.
+- **Items into this draft**, on top: what pros buy more into the enemies shown, with both rates, or that nothing changes and how many games say so. Each of the top picks also says which of them it builds, and when its lane calls for another Bracer.
+- **Builds** behind a button, for a hero you have no guide for, with starting items, core items with timings and skill order. Items that answer the draft are outlined. Every hero has a build in every role: your own guide first, then league games on this patch, then Divine and Immortal, then your rank, then the hero's main role. Your own guide for a hero goes in `backend/src/data/own_builds.ts`.
 - **"Why?" button** — click on any recommendation to get a short Claude-generated explanation of why that hero fits (or doesn't) in this specific draft situation.
 - **Pre-queue ban suggestions** for your role: heroes who show up often and hurt the most good picks.
 - **Player profile** — hero comfort ratings (1–5 stars, manually or via screenshot import). Claude vision reads your in-game Hero Stats page and extracts heroes + stats. You review and confirm before anything is saved. Stars only decide who shows up when the **pool** button is on. Your own record never changes the ranking.
@@ -149,6 +150,7 @@ frontend/
       HeroGrid.tsx             Searchable, attribute-filtered hero pool
       Recommendations.tsx      Every hero ranked, with score breakdown + Why? button
       LanePanel.tsx            Likely lane opponents
+      DraftItemsPanel.tsx      Items into the enemies shown
       ItemBuild.tsx            Items and skills on a card
       ProfileModal.tsx         Profile editor + screenshot import with review step
       BanSuggestionsModal.tsx  Pre-queue ban suggestions

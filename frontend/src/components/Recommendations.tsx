@@ -2,7 +2,8 @@ import { useState, type ReactNode } from "react";
 import type { DraftStore } from "../hooks/useDraftStore";
 import type { Hero, PairPoints, Recommendation, ScoreFactors, ScorePoints } from "../types";
 import { HeroPortrait } from "./HeroPortrait";
-import { HeroBuildCard } from "./ItemBuild";
+import { DraftItemsPanel } from "./DraftItemsPanel";
+import { DraftNotes, HeroBuildCard } from "./ItemBuild";
 import { LanePanel } from "./LanePanel";
 
 interface Props {
@@ -23,6 +24,7 @@ export function Recommendations({ store }: Props) {
 
       <ScoreLegend store={store} />
       <LanePanel store={store} />
+      <DraftItemsPanel store={store} />
 
       <div className="p-3 flex-1 overflow-y-auto space-y-2">
         {recommendations.length === 0 ? (
@@ -162,6 +164,9 @@ function FactorButton({
   );
 }
 
+// Nobody reads the notes on the fortieth pick, and each one is a request.
+const NOTED_PICKS = 12;
+
 const EXPLAIN_TIMEOUT_MS = 30000;
 
 // An explanation is only valid for the draft it was requested for.
@@ -227,8 +232,7 @@ function RecRow({
   const hero = heroById.get(rec.heroId);
   const [explain, setExplain] = useState<ExplainState | null>(null);
   const lane = yourRole === 0 ? rec.suggestedPosition : yourRole;
-  const [open, setOpen] = useState<boolean | null>(null);
-  const showBuild = open ?? rank === 1;
+  const [showBuild, setShowBuild] = useState(false);
   const roleName = ROLE_NAME[lane] ?? `Pos ${lane}`;
 
   if (!hero) return null;
@@ -346,7 +350,7 @@ function RecRow({
               </span>
             ))}
             <button
-              onClick={() => setOpen(!showBuild)}
+              onClick={() => setShowBuild(!showBuild)}
               className="ml-auto text-[10px] uppercase tracking-wider text-accent/80 hover:text-accent px-1.5 py-0.5 rounded border border-accent/20 hover:border-accent/50"
             >
               {showBuild ? "hide build" : "build"}
@@ -390,14 +394,22 @@ function RecRow({
           Couldn't get an explanation, try again.
         </div>
       )}
+      {rank <= NOTED_PICKS && draftEnemies.length > 0 && (
+        <DraftNotes
+          heroId={hero.id}
+          role={lane}
+          enemies={draftEnemies}
+          dataVersion={dataVersion}
+          laneNet={rec.laneNet}
+          heroById={heroById}
+        />
+      )}
       {showBuild && (
         <HeroBuildCard
           heroId={hero.id}
           role={lane}
           enemies={draftEnemies}
-          heroById={heroById}
           dataVersion={dataVersion}
-          laneNet={rec.laneNet}
         />
       )}
     </div>

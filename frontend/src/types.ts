@@ -171,8 +171,13 @@ export interface CoachAdvice {
   early: Array<NamedKey & { minute: number; copies: number }>;
   core: Array<NamedKey & { share: number; minute: number }>;
   skills: NamedKey[];
-  swaps: CoachAnswer[];
   answers: CoachAnswer[];
+}
+
+export interface DraftItems {
+  ready: boolean;
+  answers: CoachAnswer[];
+  start: CoachAnswer[];
   quiet: Array<{ heroId: number; games: number; enough: boolean }>;
 }
 

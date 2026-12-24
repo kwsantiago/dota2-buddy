@@ -214,6 +214,35 @@ function habitOf(heroId: number): Set<string> {
   return new Set([...league, ...ranked]);
 }
 
+const item = (key: string) => ({ key, label: ITEMS[key]?.label ?? key });
+const named = (rows: Answer[]) => rows.map((row) => ({ ...item(row.key), against: row.against }));
+const LIKELY_IN_LANE = 0.3;
+
+// What these enemies change in the items, whoever you play. Your guide cannot know this.
+app.post("/api/answers", (req, res) => {
+  const parsed = parseDraftState(req.body);
+  if (!parsed.ok) {
+    res.status(400).json({ error: parsed.error });
+    return;
+  }
+  const { enemyPicks, allyPicks, bans, yourRole } = parsed.value;
+  const verdicts = getAnswers();
+  const any = new Set(Object.keys(ITEMS));
+  const { answers, quiet } = answersFor((enemy) => verdicts?.versus[enemy], enemyPicks, any);
+  const laners = laneOpponents(
+    yourRole,
+    enemyPicks.flatMap((id) => getHero(id) ?? []),
+    new Set([...enemyPicks, ...allyPicks, ...bans]),
+    roleGames()
+  ).filter((row) => row.shown && row.chance >= LIKELY_IN_LANE);
+  const start = answersFor(
+    (enemy) => verdicts?.lane[`${enemy}-${yourRole}`],
+    [...new Set(laners.map((row) => row.heroId))],
+    any
+  );
+  res.json({ ready: verdicts != null, answers: named(answers), start: named(start.answers), quiet });
+});
+
 // Starting items, timings, skills, and answers to the enemies shown so far.
 app.post("/api/coach", (req, res) => {
   const parsed = parseItemRequest(req.body);
@@ -229,26 +258,12 @@ app.post("/api/coach", (req, res) => {
     high: getLanes()?.highBuilds ?? {},
     ranked: getLanes()?.builds ?? {},
   });
-  const item = (key: string) => ({ key, label: ITEMS[key]?.label ?? key });
-  const answers = (rows: Answer[]) => rows.map((row) => ({ ...item(row.key), against: row.against }));
-  const laners = laneOpponents(
-    role,
-    enemyHeroIds.flatMap((id) => getHero(id) ?? []),
-    new Set(enemyHeroIds),
-    roleGames()
-  ).filter((row) => row.shown && row.chance >= 0.3);
   const verdicts = getAnswers();
   const advice = answersFor(
     (enemy) => verdicts?.versus[enemy],
     enemyHeroIds,
     habitOf(heroId),
     OWN_ANSWERS[heroId]
-  );
-  const starters = new Set(Object.keys(ITEMS));
-  const swaps = answersFor(
-    (enemy) => verdicts?.lane[`${enemy}-${role}`],
-    [...new Set(laners.map((row) => row.heroId))],
-    starters
   );
   res.json({
     ready: build != null,
@@ -263,9 +278,7 @@ app.post("/api/coach", (req, res) => {
     early: build?.early?.map((row) => ({ ...item(row.key), minute: row.minute, copies: row.copies })) ?? [],
     core: build?.core.map((row) => ({ ...item(row.key), share: row.share, minute: row.minute })) ?? [],
     skills: build?.skills.map(skillInfo) ?? [],
-    swaps: answers(swaps.answers),
-    answers: answers(advice.answers),
-    quiet: advice.quiet,
+    answers: named(advice.answers),
   });
 });
 

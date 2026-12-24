@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import type { CoachAdvice, CoachAnswer, Hero, NamedKey } from "../types";
+import type { CoachAdvice, Hero, NamedKey } from "../types";
 
 const CDN = "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react";
 
 const saved = new Map<string, CoachAdvice>();
 
-function Icon({ entry, kind }: { entry: NamedKey; kind: "items" | "abilities" }) {
+export function Icon({ entry, kind }: { entry: NamedKey; kind: "items" | "abilities" }) {
   return (
     <img
       src={`${CDN}/${kind}/${entry.key}.png`}
@@ -16,7 +16,7 @@ function Icon({ entry, kind }: { entry: NamedKey; kind: "items" | "abilities" })
   );
 }
 
-function pct(share: number): string {
+export function pct(share: number): string {
   return `${Math.round(share * 100)}%`;
 }
 
@@ -34,12 +34,10 @@ const ROUGH_LANE = -5;
 
 // Bracers are how an offlaner gets tanky enough to stay in a lane it is losing.
 function bracerNote(early: CoachAdvice["early"], role: number, laneNet: number | null): string | null {
-  if (role !== OFFLANE) return null;
+  if (role !== OFFLANE || laneNet === null || laneNet > ROUGH_LANE) return null;
   const has = early.find((item) => item.key === "bracer");
-  const rough = laneNet !== null && laneNet <= ROUGH_LANE;
-  if (has && has.copies >= 2) return null;
-  if (rough) return has ? "Rough lane, get a second Bracer." : "Rough lane, get a Bracer.";
-  return has ? "Second Bracer if you are not tanky enough." : null;
+  if (has && has.copies >= 2) return "Rough lane, both Bracers early.";
+  return has ? "Rough lane, get a second Bracer." : "Rough lane, get a Bracer.";
 }
 
 function recordLine({ share, rank, high, pro }: CoachAdvice["record"]): string {
@@ -72,21 +70,12 @@ function sourceNote(advice: CoachAdvice): string {
   return "No builds yet. Run npm run fetch-shape.";
 }
 
-export function HeroBuildCard({
-  heroId,
-  role,
-  enemies,
-  heroById,
-  dataVersion,
-  laneNet,
-}: {
-  heroId: number;
-  role: number;
-  enemies: number[];
-  heroById: Map<number, Hero>;
-  dataVersion: string;
-  laneNet: number | null;
-}) {
+function useAdvice(
+  heroId: number,
+  role: number,
+  enemies: number[],
+  dataVersion: string
+): CoachAdvice | null {
   const key = `${heroId}|${role}|${enemies.join(",")}|${dataVersion}`;
   const [advice, setAdvice] = useState<CoachAdvice | null>(() => saved.get(key) ?? null);
 
@@ -116,25 +105,53 @@ export function HeroBuildCard({
     return () => controller.abort();
   }, [key, heroId, role, enemies]);
 
+  return advice;
+}
+
+// The part your in-game guide cannot know: what this draft changes for this hero.
+export function DraftNotes({
+  heroId,
+  role,
+  enemies,
+  dataVersion,
+  laneNet,
+  heroById,
+}: {
+  heroId: number;
+  role: number;
+  enemies: number[];
+  dataVersion: string;
+  laneNet: number | null;
+  heroById: Map<number, Hero>;
+}) {
+  const advice = useAdvice(heroId, role, enemies, dataVersion);
   if (!advice) return null;
-
   const bracer = bracerNote(advice.early, role, laneNet);
+  if (advice.answers.length === 0 && !bracer) return null;
+  return (
+    <div className="mt-2 ml-9 flex items-center gap-x-3 gap-y-1 flex-wrap text-[11px] text-slate-300">
+      <span className="text-muted">This draft</span>
+      {advice.answers.map((row) => (
+        <span key={row.key} className="flex items-center gap-1.5">
+          <Icon entry={row} kind="items" />
+          {row.label} into{" "}
+          {row.against.map((a) => heroById.get(a.heroId)?.localizedName ?? "them").join(", ")}
+        </span>
+      ))}
+      {bracer && <span>{bracer}</span>}
+    </div>
+  );
+}
 
-  const answers = (rows: CoachAnswer[]) =>
-    rows.map((row) => (
-      <span key={row.key} className="flex items-center gap-1.5">
-        <Icon entry={row} kind="items" />
-        {row.label}:{" "}
-        {row.against
-          .map((a) => {
-            const name = heroById.get(a.heroId)?.localizedName ?? "them";
-            return a.rate !== undefined && a.usual !== undefined
-              ? `${pct(a.rate)} of pros into ${name}, usually ${pct(a.usual)}`
-              : `your guide, into ${name}`;
-          })
-          .join(", ")}
-      </span>
-    ));
+export function HeroBuildCard({ heroId, role, enemies, dataVersion }: {
+  heroId: number;
+  role: number;
+  enemies: number[];
+  dataVersion: string;
+}) {
+  const advice = useAdvice(heroId, role, enemies, dataVersion);
+  if (!advice) return null;
+  const answers = new Set(advice.answers.map((row) => row.key));
 
   return (
     <div className="mt-2 ml-9 space-y-2 text-[11px] text-slate-300">
@@ -155,8 +172,7 @@ export function HeroBuildCard({
           )}
         </Row>
       )}
-      {advice.swaps.length > 0 && <Row label="This lane">{answers(advice.swaps)}</Row>}
-      {(advice.early.length > 0 || bracer) && (
+      {advice.early.length > 0 && (
         <Row label="Lane">
           {advice.early.map((item) => (
             <span key={item.key} className="flex items-center gap-1">
@@ -167,32 +183,22 @@ export function HeroBuildCard({
               </span>
             </span>
           ))}
-          {bracer && <span>{bracer}</span>}
         </Row>
       )}
       {advice.core.length > 0 && (
         <Row label="Core">
           {advice.core.map((item) => (
-            <span key={item.key} className="flex items-center gap-1">
+            <span
+              key={item.key}
+              title={answers.has(item.key) ? "Answers this draft" : undefined}
+              className={`flex items-center gap-1 ${
+                answers.has(item.key) ? "rounded ring-2 ring-accent px-0.5" : ""
+              }`}
+            >
               <Icon entry={item} kind="items" />
               <span className="text-muted">{item.minute}m</span>
             </span>
           ))}
-        </Row>
-      )}
-      {advice.answers.length > 0 && <Row label="Into them">{answers(advice.answers)}</Row>}
-      {advice.quiet.length > 0 && (
-        <Row label="No change">
-          <span className="text-muted">
-            {advice.quiet
-              .map(({ heroId: id, games, enough }) => {
-                const name = heroById.get(id)?.localizedName ?? "them";
-                return enough
-                  ? `${name} (${games.toLocaleString("en-US")} pro lanes)`
-                  : `${name} (only ${games} pro lanes, too few to tell)`;
-              })
-              .join(", ")}
-          </span>
         </Row>
       )}
       {advice.skills.length > 0 && (
