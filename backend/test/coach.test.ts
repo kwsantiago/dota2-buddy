@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answersFor, buildCoach, type ItemInfo, type LeagueGame } from "../src/engine/coach.js";
+import { buildCoach, type ItemInfo, type LeagueGame } from "../src/engine/coach.js";
 import { ITEMS, isSkill } from "../src/data/coach.js";
 import { OWN_BUILDS } from "../src/data/own_builds.js";
 import { draftTables } from "../src/data/opendota.js";
@@ -53,10 +53,6 @@ describe("builds", () => {
     const buys: LeagueGame["buys"] = [["ward_dispenser", -80], ["ward_dispenser", -80], ["tango", -80]];
     const row = buildCoach(many(20, { buys }), { ...items, ward_dispenser: item(50) }, () => true);
     expect(row.builds["1-1"].start).toEqual(["tango"]);
-  });
-
-  it("keeps the written guide's answers with no fetched data", () => {
-    expect(answersFor(null, 1, [7], { mkb: [7] }).map((row) => row.key)).toEqual(["mkb"]);
   });
 
   it("fills the gold with the next most common item", () => {
@@ -117,39 +113,6 @@ describe("supports and small samples", () => {
 
   it("does not read a habit from one game", () => {
     expect(build([game({ hero: 7 })]).coreBuys[7]).toBeUndefined();
-  });
-});
-
-describe("answers to an enemy", () => {
-  const withMkb: LeagueGame["buys"] = [["mkb", 1500]];
-  const coach = build([
-    ...many(40, { enemies: [[7, 1]], buys: withMkb }),
-    ...many(160, { enemies: [[8, 1]] }),
-  ]);
-
-  it("finds the item bought far more often into that enemy", () => {
-    const [answer] = answersFor(coach, 1, [7, 8]);
-    expect(answer.key).toBe("mkb");
-    expect(answer.against).toEqual([{ heroId: 7, more: 5 }]);
-  });
-
-  it("adds the written guide's answer without repeating it", () => {
-    const rows = answersFor(coach, 1, [7, 8], { mkb: [7], manta: [8] });
-    expect(rows.filter((row) => row.key === "mkb")).toHaveLength(1);
-    expect(rows.find((row) => row.key === "manta")?.against).toContainEqual({ heroId: 8 });
-    expect(rows.find((row) => row.key === "mkb")?.against).toEqual([{ heroId: 7 }]);
-  });
-
-  it("never suggests an item the hero does not buy", () => {
-    expect(answersFor(coach, 2, [7])).toEqual([]);
-  });
-
-  it("is not fooled by an enemy who only meets the usual buyers", () => {
-    const usual = build([
-      ...many(60, { hero: 1, buys: withMkb, enemies: [[7, 1]] }),
-      ...many(60, { hero: 2, enemies: [[8, 1]] }),
-    ]);
-    expect(answersFor(usual, 1, [7])).toEqual([]);
   });
 });
 

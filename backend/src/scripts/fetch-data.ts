@@ -3,6 +3,7 @@
 //
 //   npm run fetch-data
 //   npm run fetch-data -- --builds  (only the item and skill builds, a few seconds)
+//   npm run fetch-data -- --answers (only what to buy into each enemy, a few minutes)
 //   npm run fetch-data -- --force   (write even a small or shrunken dataset)
 
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
@@ -10,22 +11,31 @@ import { join } from "node:path";
 import { ITEMS, isSkill } from "../data/coach.js";
 import { refuseDrafts } from "../data/guard.js";
 import { DATA_DIR } from "../data/loader.js";
-import { fetchDraftTables, fetchLeagueGames } from "../data/opendota.js";
-import { buildCoach } from "../engine/coach.js";
+import { fetchDraftTables, fetchLeagueGames, fetchYear } from "../data/opendota.js";
+import { buildAnswers } from "../engine/answers.js";
+import { PARTS_ONLY, buildCoach } from "../engine/coach.js";
 import { reloadRunningApp } from "./reload.js";
 import "dotenv/config";
 
 const MIN_LEAGUE_GAMES = 500;
+const MIN_YEAR_LANES = 30_000;
+const ANSWER_DAYS = 14;
 
 async function main(): Promise<void> {
   mkdirSync(DATA_DIR, { recursive: true });
-  const written = !process.argv.includes("--builds") && (await writeDrafts());
-  // Either one may be saved without the other, and the app should get what there is.
-  let builds = false;
+  const only = ["--builds", "--answers"].filter((flag) => process.argv.includes(flag));
+  const wants = (flag: string) => only.length === 0 || only.includes(flag);
+  // Any one may be saved without the others, and the app should get what there is.
+  let saved = false;
   try {
-    builds = await writeBuilds();
+    if (only.length === 0) saved = await writeDrafts();
+    if (wants("--builds")) saved = (await writeBuilds()) || saved;
+    // A year of games barely moves in a week, so this one is not redone every time.
+    if (only.includes("--answers") || (wants("--answers") && answersAge() >= ANSWER_DAYS)) {
+      saved = (await writeAnswers()) || saved;
+    }
   } finally {
-    if (written || builds) await reloadRunningApp();
+    if (saved) await reloadRunningApp();
   }
 }
 
@@ -64,6 +74,29 @@ async function writeBuilds(): Promise<boolean> {
   writeJson("coach.json", { generatedAt: new Date().toISOString(), ...coach });
   console.log(`     saved ${Object.keys(coach.builds).length} builds`);
   return true;
+}
+
+async function writeAnswers(): Promise<boolean> {
+  console.log("Fetching a year of league lanes, for what to buy into each enemy…");
+  const finished = Object.keys(ITEMS).filter((key) => ITEMS[key].finished);
+  const answers = buildAnswers(await fetchYear(finished), PARTS_ONLY);
+  if (answers.games < MIN_YEAR_LANES) {
+    console.error(`     Kept the old answers: only ${answers.games} lanes came back.`);
+    process.exitCode = 1;
+    return false;
+  }
+  writeJson("answers.json", { generatedAt: new Date().toISOString(), ...answers });
+  console.log(`     saved verdicts on ${Object.keys(answers.versus).length} enemies`);
+  return true;
+}
+
+function answersAge(): number {
+  try {
+    const saved = JSON.parse(readFileSync(join(DATA_DIR, "answers.json"), "utf-8")) as { generatedAt: string };
+    return (Date.now() - Date.parse(saved.generatedAt)) / 86_400_000;
+  } catch {
+    return Infinity;
+  }
 }
 
 // Missing or unreadable counts as zero, so a first run is never blocked.

@@ -149,7 +149,7 @@ export interface NamedKey {
 }
 
 export interface CoachAnswer extends NamedKey {
-  against: Array<{ heroId: number; more?: number }>;
+  against: Array<{ heroId: number; rate?: number; usual?: number }>;
 }
 
 export interface CoachAdvice {
@@ -173,6 +173,7 @@ export interface CoachAdvice {
   skills: NamedKey[];
   swaps: CoachAnswer[];
   answers: CoachAnswer[];
+  quiet: Array<{ heroId: number; games: number; enough: boolean }>;
 }
 
 export interface BanSuggestion {

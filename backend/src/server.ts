@@ -9,6 +9,7 @@ import {
   getMatchups,
   getHeroMeta,
   getAllies,
+  getAnswers,
   getCoach,
   getLanes,
   getDataStatus,
@@ -19,7 +20,7 @@ import { OWN_ANSWERS, OWN_BUILDS } from "./data/own_builds.js";
 import { roleGames, roleWinRate } from "./data/hero_shape.js";
 import { recommend } from "./engine/recommendation.js";
 import { chooseBuild } from "./engine/build_choice.js";
-import { answersFor, laneSwaps, type Answer } from "./engine/coach.js";
+import { answersFor, type Answer } from "./engine/answers.js";
 import { laneOpponents, pickLift } from "./engine/opponents.js";
 import { explainPick } from "./engine/reasoning.js";
 import { suggestBans } from "./engine/bans.js";
@@ -198,6 +199,21 @@ function recordFor(heroId: number, role: number) {
   };
 }
 
+const HABIT_SHARE = 0.05;
+
+// Items this hero really buys: in league games, or in the core of any ranked build.
+function habitOf(heroId: number): Set<string> {
+  const league = Object.entries(getCoach()?.buys[heroId] ?? {})
+    .filter(([, share]) => share >= HABIT_SHARE)
+    .map(([key]) => key);
+  const ranked = [getLanes()?.highBuilds, getLanes()?.builds].flatMap((builds) =>
+    [1, 2, 3, 4, 5].flatMap(
+      (role) => builds?.[`${heroId}-${role}`]?.core.map((row) => row.key) ?? []
+    )
+  );
+  return new Set([...league, ...ranked]);
+}
+
 // Starting items, timings, skills, and answers to the enemies shown so far.
 app.post("/api/coach", (req, res) => {
   const parsed = parseItemRequest(req.body);
@@ -221,6 +237,19 @@ app.post("/api/coach", (req, res) => {
     new Set(enemyHeroIds),
     roleGames()
   ).filter((row) => row.shown && row.chance >= 0.3);
+  const verdicts = getAnswers();
+  const advice = answersFor(
+    (enemy) => verdicts?.versus[enemy],
+    enemyHeroIds,
+    habitOf(heroId),
+    OWN_ANSWERS[heroId]
+  );
+  const starters = new Set(Object.keys(ITEMS));
+  const swaps = answersFor(
+    (enemy) => verdicts?.lane[`${enemy}-${role}`],
+    [...new Set(laners.map((row) => row.heroId))],
+    starters
+  );
   res.json({
     ready: build != null,
     games: build?.games ?? 0,
@@ -234,8 +263,9 @@ app.post("/api/coach", (req, res) => {
     early: build?.early?.map((row) => ({ ...item(row.key), minute: row.minute, copies: row.copies })) ?? [],
     core: build?.core.map((row) => ({ ...item(row.key), share: row.share, minute: row.minute })) ?? [],
     skills: build?.skills.map(skillInfo) ?? [],
-    swaps: coach ? answers(laneSwaps(coach, role, [...new Set(laners.map((row) => row.heroId))])) : [],
-    answers: answers(answersFor(coach, heroId, enemyHeroIds, OWN_ANSWERS[heroId])),
+    swaps: answers(swaps.answers),
+    answers: answers(advice.answers),
+    quiet: advice.quiet,
   });
 });
 

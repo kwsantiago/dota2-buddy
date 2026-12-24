@@ -1,7 +1,6 @@
 import { OFFLANE } from "./opponents.js";
 
-// Starting items, item timings, and skill order from league games on this patch,
-// and the items people buy more often when a given enemy is in the game.
+// Starting items, item timings, and skill order from league games.
 
 // `role` is the position, 1 to 5.
 export interface LeagueGame {
@@ -43,13 +42,6 @@ export interface HeroBuild {
   skills: number[];
 }
 
-// `more` is how many times as often the item is bought when that enemy is there.
-export interface Lift {
-  key: string;
-  more: number;
-  games: number;
-}
-
 export interface CoachData {
   generatedAt?: string;
   games: number;
@@ -60,8 +52,6 @@ export interface CoachData {
   buys: Record<number, Record<string, number>>;
   // The same from core games only, for heroes with enough of them.
   coreBuys: Record<number, Record<string, number>>;
-  versus: Record<number, Lift[]>;
-  lane: Record<string, Lift[]>;
 }
 
 const START_GOLD = 600;
@@ -75,7 +65,7 @@ const RUNE_SECONDS = 60;
 // An offlaner skips it unless most pros on the hero start it.
 const OFFLANE_QUELLING_SHARE = 0.5;
 // Only ever on the way to something else, so never a goal.
-const PARTS_ONLY = new Set(["sange", "yasha", "kaya", "lesser_crit", "soul_booster"]);
+export const PARTS_ONLY = new Set(["sange", "yasha", "kaya", "lesser_crit", "soul_booster"]);
 const MIN_BUILD_GAMES = 8;
 const MIN_CORE_GAMES = 10;
 const CORE_SHARE = 0.3;
@@ -83,12 +73,6 @@ const MAX_CORE = 7;
 // A part is left off once its upgrade is bought in most of the same games.
 const UPGRADED_SHARE = 0.6;
 const SKILL_LEVELS = 10;
-const MIN_ENEMY_GAMES = 30;
-const MIN_MORE = 1.25;
-const MIN_BOUGHT = 8;
-// Standard errors above the usual rate before a difference is more than luck.
-const MIN_Z = 2.5;
-const LANE_SWAPS = ["magic_stick", "ring_of_protection", "orb_of_venom", "blight_stone", "boots"];
 
 const pushTo = <K, V>(map: Map<K, V[]>, key: K, value: V) => {
   const list = map.get(key);
@@ -180,43 +164,6 @@ function commonSkills(games: LeagueGame[], isSkill: (id: number) => boolean): nu
   return out;
 }
 
-// Each game is compared with what those same heroes usually buy, so an item does
-// not look like an answer to an enemy just because its usual buyer was there.
-function lifts(
-  games: LeagueGame[],
-  enemiesOf: (game: LeagueGame) => number[],
-  boughtIn: (game: LeagueGame) => Iterable<string>,
-  usual: (game: LeagueGame) => Record<string, number>
-): Record<number, Lift[]> {
-  const count = new Map<number, number>();
-  const actual = new Map<number, Map<string, number>>();
-  const expected = new Map<number, Map<string, number>>();
-  for (const game of games) {
-    const bought = new Set(boughtIn(game));
-    const rates = usual(game);
-    for (const enemy of new Set(enemiesOf(game))) {
-      count.set(enemy, (count.get(enemy) ?? 0) + 1);
-      if (!actual.has(enemy)) actual.set(enemy, new Map());
-      if (!expected.has(enemy)) expected.set(enemy, new Map());
-      for (const key of bought) bump(actual.get(enemy)!, key);
-      for (const [key, rate] of Object.entries(rates)) bump(expected.get(enemy)!, key, rate);
-    }
-  }
-  const out: Record<number, Lift[]> = {};
-  for (const [enemy, total] of count) {
-    if (total < MIN_ENEMY_GAMES) continue;
-    const rows = [...expected.get(enemy)!].flatMap(([key, usualCount]) => {
-      const seen = actual.get(enemy)!.get(key) ?? 0;
-      const more = seen / usualCount;
-      const spread = Math.sqrt(usualCount * Math.max(0.05, 1 - usualCount / total));
-      if (seen < MIN_BOUGHT || more < MIN_MORE || (seen - usualCount) / spread < MIN_Z) return [];
-      return [{ key, more: Math.round(more * 10) / 10, games: seen }];
-    });
-    if (rows.length > 0) out[enemy] = rows.sort((a, b) => b.more - a.more);
-  }
-  return out;
-}
-
 function shares(games: LeagueGame[], keysOf: (game: LeagueGame) => Iterable<string>) {
   const counts = new Map<string, number>();
   for (const game of games) for (const key of new Set(keysOf(game))) bump(counts, key);
@@ -250,11 +197,9 @@ export function buildCoach(
 ): CoachData {
   const byBuild = new Map<string, LeagueGame[]>();
   const byHero = new Map<number, LeagueGame[]>();
-  const byRole = new Map<number, LeagueGame[]>();
   for (const game of games) {
     pushTo(byBuild, `${game.hero}-${game.role}`, game);
     pushTo(byHero, game.hero, game);
-    pushTo(byRole, game.role, game);
   }
 
   const builds: Record<string, HeroBuild> = {};
@@ -302,80 +247,11 @@ export function buildCoach(
     if (core.length >= MIN_CORE_GAMES) coreBuys[hero] = shares(core, finished);
   }
 
-  const lane: Record<string, Lift[]> = {};
-  const swaps = (game: LeagueGame) =>
-    startingItems(game).filter((key) => LANE_SWAPS.includes(key));
-  const startShares = new Map([...byHero].map(([hero, rows]) => [hero, shares(rows, swaps)]));
-  for (const [role, rows] of byRole) {
-    const facing = role === 2 ? 2 : role === 1 || role === 5 ? 3 : 1;
-    const found = lifts(
-      rows,
-      (game) => (game.enemies ?? []).filter(([, at]) => at === facing).map(([hero]) => hero),
-      swaps,
-      (game) => startShares.get(game.hero) ?? {}
-    );
-    for (const [enemy, list] of Object.entries(found)) lane[`${enemy}-${role}`] = list;
-  }
-
   return {
     games: games.length,
     builds,
     records,
     buys,
     coreBuys,
-    versus: lifts(
-      games,
-      (game) => (game.enemies ?? []).map(([hero]) => hero),
-      finished,
-      (game) => buys[game.hero] ?? {}
-    ),
-    lane,
   };
-}
-
-const HERO_BUYS_IT = 0.05;
-const MAX_ANSWERS = 4;
-// Ranks a guide's answer beside an item bought twice as often.
-const GUIDE_WEIGHT = 2;
-
-export interface Answer {
-  key: string;
-  // No `more` when the item comes from a written guide.
-  against: Array<{ heroId: number; more?: number }>;
-}
-
-// Items this hero does buy that show up more against these enemies.
-export function answersFor(
-  coach: CoachData | null,
-  heroId: number,
-  enemies: number[],
-  own: Record<string, number[]> = {}
-): Answer[] {
-  const found = new Map<string, Answer["against"]>();
-  for (const [key, against] of Object.entries(own)) {
-    for (const enemy of enemies) if (against.includes(enemy)) pushTo(found, key, { heroId: enemy });
-  }
-  for (const enemy of enemies) {
-    for (const lift of coach?.versus[enemy] ?? []) {
-      if (found.get(lift.key)?.some((row) => row.heroId === enemy)) continue;
-      if ((coach?.buys[heroId]?.[lift.key] ?? 0) < HERO_BUYS_IT) continue;
-      pushTo(found, lift.key, { heroId: enemy, more: lift.more });
-    }
-  }
-  const weight = (rows: Answer["against"]) =>
-    rows.reduce((sum, row) => sum + Math.log(row.more ?? GUIDE_WEIGHT), 0);
-  return [...found]
-    .sort((a, b) => weight(b[1]) - weight(a[1]))
-    .slice(0, MAX_ANSWERS)
-    .map(([key, against]) => ({ key, against: against.sort((a, b) => (b.more ?? GUIDE_WEIGHT) - (a.more ?? GUIDE_WEIGHT)) }));
-}
-
-export function laneSwaps(coach: CoachData, role: number, laners: number[]): Answer[] {
-  const found = new Map<string, Answer["against"]>();
-  for (const heroId of laners) {
-    for (const lift of coach.lane[`${heroId}-${role}`] ?? []) {
-      pushTo(found, lift.key, { heroId, more: lift.more });
-    }
-  }
-  return [...found].map(([key, against]) => ({ key, against }));
 }

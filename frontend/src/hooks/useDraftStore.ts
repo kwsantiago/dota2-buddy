@@ -18,6 +18,7 @@ export interface DataStatus {
   games: number | null;
   lanesGeneratedAt: string | null;
   buildsGeneratedAt: string | null;
+  answersGeneratedAt: string | null;
 }
 
 interface AppState {

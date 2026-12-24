@@ -2,6 +2,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { AnswerData } from "../engine/answers.js";
 import type { CoachData } from "../engine/coach.js";
 import type { RankedBuilds } from "../engine/build_choice.js";
 import type { LaneTable } from "../engine/lanes.js";
@@ -97,6 +98,7 @@ let heroMetaTable: HeroMetaTable = {};
 let allyTable: MatchupTable = {};
 let coachData: CoachData | null = null;
 let laneData: LaneFile | null = null;
+let answerData: AnswerData | null = null;
 let fileMeta: DataFileMeta = {};
 let dataLoadedAt: string | null = null;
 
@@ -113,6 +115,7 @@ export function reloadDynamicData(): void {
 
   allyTable = loadJsonIfExists<MatchupTable>("allies.json", {});
   coachData = loadJsonIfExists<CoachData | null>("coach.json", null);
+  answerData = loadJsonIfExists<AnswerData | null>("answers.json", null);
   laneData = loadJsonIfExists<LaneFile | null>("lanes.json", null);
 
   dataLoadedAt = existsSync(join(DATA_DIR, "matchups.json"))
@@ -146,6 +149,10 @@ export function getCoach(): CoachData | null {
   return coachData;
 }
 
+export function getAnswers(): AnswerData | null {
+  return answerData;
+}
+
 export function getLanes(): LaneFile | null {
   return laneData;
 }
@@ -160,6 +167,7 @@ export function getDataStatus() {
     source: fileMeta.source ?? null,
     games: fileMeta.games ?? null,
     buildsGeneratedAt: coachData?.generatedAt ?? null,
+    answersGeneratedAt: answerData?.generatedAt ?? null,
     lanesGeneratedAt: laneData?.generatedAt ?? null,
   };
 }

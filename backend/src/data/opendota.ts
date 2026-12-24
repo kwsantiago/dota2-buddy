@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import type { HeroMetaTable, MatchupTable } from "../types.js";
+import type { LaneGame } from "../engine/answers.js";
 import type { LeagueGame } from "../engine/coach.js";
 
 const EXPLORER = "https://api.opendota.com/api/explorer?sql=";
@@ -51,12 +52,16 @@ async function explore<T>(sql: string): Promise<T[]> {
   throw new Error(`OpenDota query failed: ${last}`);
 }
 
-// Counts from before the current patch describe a different game.
-export function patchStart(): number {
+function patchStarts(): number[] {
   const require = createRequire(import.meta.url);
   const path = join(dirname(require.resolve("dotaconstants")), "build", "patch.json");
   const patches = JSON.parse(readFileSync(path, "utf-8")) as Array<{ date: string }>;
-  return Math.floor(Math.max(...patches.map((patch) => Date.parse(patch.date))) / 1000);
+  return patches.map((patch) => Math.floor(Date.parse(patch.date) / 1000)).sort((a, b) => a - b);
+}
+
+// Counts from before the current patch describe a different game.
+export function patchStart(): number {
+  return patchStarts().at(-1)!;
 }
 
 type PairCount = [a: number, b: number, games: number, wins: number];
@@ -178,4 +183,61 @@ export async function fetchLeagueGames(): Promise<LeagueGame[]> {
   return rows
     .map((row) => row.game)
     .filter((game) => Number.isInteger(game?.hero) && Number.isInteger(game?.role));
+}
+
+const YEAR_CHUNKS = 24;
+const CHUNK_SECONDS = Math.floor((365 * 86_400) / YEAR_CHUNKS);
+const STARTERS = [
+  "magic_stick", "ring_of_protection", "orb_of_venom", "blight_stone", "boots", "gauntlets",
+  "circlet", "slippers", "mantle", "quelling_blade", "faerie_fire", "enchanted_mango",
+];
+
+type YearRow = [
+  hero: number,
+  role: number,
+  time: number,
+  items: string[] | null,
+  start: string[] | null,
+  enemies: Array<[number, number | null]> | null,
+];
+
+// A year of cores, with only the items that matter, for what changes against whom.
+export async function fetchYear(finished: string[]): Promise<LaneGame[]> {
+  const starts = patchStarts();
+  const list = (keys: string[]) =>
+    keys.filter((key) => /^[a-z0-9_]+$/.test(key)).map((key) => `'${key}'`).join(",");
+  const now = Math.floor(Date.now() / 1000);
+  const out: LaneGame[] = [];
+  for (let chunk = 0; chunk < YEAR_CHUNKS; chunk++) {
+    const to = now - chunk * CHUNK_SECONDS;
+    const [found] = await explore<{ rows: YearRow[] | null }>(
+      `WITH cores AS (
+        SELECT DISTINCT ON (a.match_id, (a.player_slot < 128), a.lane_role)
+          a.match_id, a.player_slot, a.hero_id, a.lane_role, a.purchase_log, m.start_time
+        FROM player_matches a JOIN matches m ON m.match_id = a.match_id
+        WHERE m.start_time > ${to - CHUNK_SECONDS} AND m.start_time <= ${to}
+          AND a.lane_role IN (1, 2, 3) AND a.purchase_log IS NOT NULL
+        ORDER BY a.match_id, (a.player_slot < 128), a.lane_role, a.gold_per_min DESC)
+      SELECT json_agg(json_build_array(c.hero_id, c.lane_role, c.start_time,
+        (SELECT json_agg(DISTINCT e->>'key') FROM unnest(c.purchase_log) e WHERE e->>'key' IN (${list(finished)})),
+        (SELECT json_agg(DISTINCT e->>'key') FROM unnest(c.purchase_log) e
+          WHERE (e->>'time')::int <= 0 AND e->>'key' IN (${list(STARTERS)})),
+        (SELECT json_agg(json_build_array(p.hero_id, p.lane_role)) FROM player_matches p
+          WHERE p.match_id = c.match_id AND (p.player_slot < 128) <> (c.player_slot < 128)))) AS rows
+      FROM cores c`
+    );
+    for (const [hero, role, time, items, start, enemies] of found?.rows ?? []) {
+      if (!Number.isInteger(hero) || !Number.isInteger(role)) continue;
+      out.push({
+        hero,
+        role,
+        era: starts.filter((at) => at <= time).length,
+        items: items ?? [],
+        start: start ?? [],
+        enemies: (enemies ?? []).filter(([id]) => Number.isInteger(id) && id > 0),
+      });
+    }
+    console.log(`     part ${chunk + 1}/${YEAR_CHUNKS}`);
+  }
+  return out;
 }

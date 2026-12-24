@@ -16,6 +16,10 @@ function Icon({ entry, kind }: { entry: NamedKey; kind: "items" | "abilities" })
   );
 }
 
+function pct(share: number): string {
+  return `${Math.round(share * 100)}%`;
+}
+
 const START_SOURCE: Record<NonNullable<CoachAdvice["source"]>, string> = {
   yours: "your guide",
   patch: "league games on this patch",
@@ -39,11 +43,11 @@ function bracerNote(early: CoachAdvice["early"], role: number, laneNet: number |
 }
 
 function recordLine({ share, rank, high, pro }: CoachAdvice["record"]): string {
-  const pct = (rate: number) => `${(rate * 100).toFixed(1)}%`;
+  const exact = (rate: number) => `${(rate * 100).toFixed(1)}%`;
   return [
-    `Played in ${pct(share)} of games in this role`,
-    rank && `wins ${pct(rank.rate)} at your rank`,
-    high && `${pct(high.rate)} at Divine and Immortal`,
+    `Played in ${exact(share)} of games in this role`,
+    rank && `wins ${exact(rank.rate)} at your rank`,
+    high && `${exact(high.rate)} at Divine and Immortal`,
     pro &&
       (pro.games > 0
         ? `pros ${pro.wins}-${pro.games - pro.wins} this patch`
@@ -120,11 +124,13 @@ export function HeroBuildCard({
     rows.map((row) => (
       <span key={row.key} className="flex items-center gap-1.5">
         <Icon entry={row} kind="items" />
-        {row.label},{" "}
+        {row.label}:{" "}
         {row.against
           .map((a) => {
             const name = heroById.get(a.heroId)?.localizedName ?? "them";
-            return a.more ? `${a.more}x as often into ${name}` : `your guide, into ${name}`;
+            return a.rate !== undefined && a.usual !== undefined
+              ? `${pct(a.rate)} of pros into ${name}, usually ${pct(a.usual)}`
+              : `your guide, into ${name}`;
           })
           .join(", ")}
       </span>
@@ -175,6 +181,20 @@ export function HeroBuildCard({
         </Row>
       )}
       {advice.answers.length > 0 && <Row label="Into them">{answers(advice.answers)}</Row>}
+      {advice.quiet.length > 0 && (
+        <Row label="No change">
+          <span className="text-muted">
+            {advice.quiet
+              .map(({ heroId: id, games, enough }) => {
+                const name = heroById.get(id)?.localizedName ?? "them";
+                return enough
+                  ? `${name} (${games.toLocaleString("en-US")} pro lanes)`
+                  : `${name} (only ${games} pro lanes, too few to tell)`;
+              })
+              .join(", ")}
+          </span>
+        </Row>
+      )}
       {advice.skills.length > 0 && (
         <Row label="Skills">
           {advice.skills.map((skill, i) => (

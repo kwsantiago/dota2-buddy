@@ -78,6 +78,8 @@ const FACTORS: Array<{ key: keyof ScoreFactors; label: string; title: string }> 
 ];
 
 const STALE_DAYS = 7;
+// Rebuilt every two weeks, with a week to spare.
+const ANSWER_DAYS = 21;
 
 function daysOld(date: string): number {
   return Math.floor((Date.now() - Date.parse(date)) / 86_400_000);
@@ -85,14 +87,15 @@ function daysOld(date: string): number {
 
 function dataWarnings(status: DraftStore["dataStatus"]): string[] {
   if (!status) return [];
-  const check = (name: string, date: string | null, command: string) => {
+  const check = (name: string, date: string | null, command: string, limit = STALE_DAYS) => {
     if (!date) return [`No ${name} yet. Run ${command}.`];
     const days = daysOld(date);
-    return days >= STALE_DAYS ? [`The ${name} is ${days} days old. Run ${command}.`] : [];
+    return days >= limit ? [`The ${name} is ${days} days old. Run ${command}.`] : [];
   };
   return [
     ...check("matchup data", status.generatedAt, "npm run fetch-data"),
     ...check("league build data", status.buildsGeneratedAt, "npm run fetch-data"),
+    ...check("item answer data", status.answersGeneratedAt, "npm run fetch-data", ANSWER_DAYS),
     ...check("lane and role data", status.lanesGeneratedAt, "npm run fetch-shape"),
   ];
 }
