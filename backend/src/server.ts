@@ -10,27 +10,18 @@ import {
   getHeroMeta,
   getAllies,
   getCoach,
+  getLanes,
   getDataStatus,
   reloadDynamicData,
 } from "./data/loader.js";
 import { ITEMS, skillInfo } from "./data/coach.js";
 import { OWN_ANSWERS, OWN_BUILDS } from "./data/own_builds.js";
-import { roleGames } from "./data/hero_shape.js";
+import { roleGames, roleWinRate } from "./data/hero_shape.js";
 import { recommend } from "./engine/recommendation.js";
 import { answersFor, laneSwaps, type Answer } from "./engine/coach.js";
 import { laneOpponents, pickLift } from "./engine/opponents.js";
-import { draftBuild, heroDraftItem } from "./engine/items.js";
-import {
-  dailyBuilds,
-  finishedItemIds,
-  itemUpgrades,
-  loadItemSample,
-  positionNote,
-  refreshStaleItemSamples,
-  skillRows,
-} from "./data/item_sample.js";
 import { explainPick } from "./engine/reasoning.js";
-import { queueBans } from "./engine/bans.js";
+import { suggestBans } from "./engine/bans.js";
 import { getProfile, saveProfile, mergeImport } from "./profile/manager.js";
 import { extractFromScreenshot } from "./profile/screenshot.js";
 import { detectMode, detectCliBinary } from "./lib/claude.js";
@@ -41,6 +32,7 @@ import {
   parseImportRows,
   parsePlayerProfile,
   parseScreenshotRequest,
+  type ExplainRequest,
 } from "./lib/validate.js";
 import type {
   ClientToServerMessage,
@@ -111,8 +103,23 @@ app.post("/api/reload", (_req, res) => {
   res.json({ ok: true, ...status });
 });
 
-app.get("/api/bans", (_req, res) => {
-  res.json({ suggestions: queueBans(getHeroes()) });
+app.get("/api/bans", (req, res) => {
+  const role = Number(req.query.role ?? 0);
+  if (!Number.isInteger(role) || role < 0 || role > 5) {
+    res.status(400).json({ error: "role must be an integer from 0 to 5" });
+    return;
+  }
+  res.json({
+    suggestions: suggestBans({
+      heroes: getHeroes(),
+      matchups: getMatchups(),
+      meta: getHeroMeta(),
+      rolePrior: roleGames(),
+      roleWinRate,
+      buys: getCoach()?.buys,
+      role,
+    }),
+  });
 });
 
 // Step 1 of the import flow: extract heroes from a screenshot. Does NOT
@@ -176,7 +183,9 @@ app.post("/api/coach", (req, res) => {
   }
   const { heroId, role, enemyHeroIds } = parsed.value;
   const coach = getCoach();
-  const build = OWN_BUILDS[`${heroId}-${role}`] ?? coach?.builds[`${heroId}-${role}`] ?? null;
+  const key = `${heroId}-${role}`;
+  const ranked = OWN_BUILDS[key] ? null : getLanes()?.starts[key];
+  const build = OWN_BUILDS[key] ?? coach?.builds[key] ?? null;
   const item = (key: string) => ({ key, label: ITEMS[key]?.label ?? key });
   const answers = (rows: Answer[]) => rows.map((row) => ({ ...item(row.key), against: row.against }));
   const laners = laneOpponents(
@@ -189,108 +198,13 @@ app.post("/api/coach", (req, res) => {
     ready: coach != null,
     games: build?.games ?? 0,
     source: build?.source ?? null,
-    start: build?.start.map(item) ?? [],
+    start: (ranked ?? build?.start ?? []).map(item),
+    startAtRank: ranked != null,
     core: build?.core.map((row) => ({ ...item(row.key), share: row.share, minute: row.minute })) ?? [],
     skills: build?.skills.map(skillInfo) ?? [],
     swaps: coach ? answers(laneSwaps(coach, role, [...new Set(laners.map((row) => row.heroId))])) : [],
     answers: coach ? answers(answersFor(coach, heroId, enemyHeroIds, OWN_ANSWERS[heroId])) : [],
   });
-});
-
-// Item order for one hero against the current draft. The league sample is cached.
-app.post("/api/items", async (req, res) => {
-  const parsed = parseItemRequest(req.body);
-  if (!parsed.ok) {
-    res.status(400).json({ error: parsed.error });
-    return;
-  }
-  if (!getHero(parsed.value.heroId)) {
-    res.status(400).json({ error: "Unknown hero." });
-    return;
-  }
-  try {
-    const loaded = loadItemSample(parsed.value.heroId, parsed.value.role);
-    if (!loaded) {
-      res.json({
-        heroId: parsed.value.heroId,
-        sampleMatches: 0,
-        fetchedAt: null,
-        stale: false,
-        pending: true,
-        positionNote: positionNote(parsed.value.role),
-        skills: [],
-        standardBuild: null,
-        options: [],
-      });
-      return;
-    }
-    const { sample, skills, positionNote: note, fetchedAt, stale } = loaded;
-    const allies = parsed.value.allyHeroIds.filter((id) => id !== parsed.value.heroId);
-    const added = heroDraftItem(
-      sample,
-      parsed.value.enemyHeroIds,
-      itemUpgrades(),
-      new Set(finishedItemIds())
-    );
-    const options = added ? [added] : [];
-    const build = draftBuild(
-      sample,
-      itemUpgrades(),
-      {
-        heroId: parsed.value.heroId,
-        enemies: parsed.value.enemyHeroIds,
-        allies,
-      },
-      added?.item
-    );
-    res.json({
-      heroId: sample.heroId,
-      sampleMatches: sample.sampleMatches,
-      fetchedAt,
-      stale,
-      pending: false,
-      positionNote: note,
-      skills: skillRows(sample.heroId, skills),
-      standardBuild: build
-        ? {
-            matches: build.matches,
-            wins: build.wins,
-            items: build.items.map((item) => ({
-              itemId: item.itemId,
-              name: item.name,
-              label: item.label,
-            })),
-          }
-        : null,
-      options: options.map((option) => ({
-        itemId: option.item.itemId,
-        name: option.item.name,
-        label: option.item.label,
-        score: Math.round(option.score * 10) / 10,
-        evidence: option.evidence.map((row) => ({
-          heroId: row.heroId,
-          relation: row.relation,
-          withGames: row.withGames,
-          withoutGames: row.withoutGames,
-          withWinRate: Math.round(row.withWinRate),
-          withoutWinRate: Math.round(row.withoutWinRate),
-        })),
-      })),
-    });
-  } catch (e) {
-    console.error("[items]", e instanceof Error ? e.message : e);
-    res.json({
-      heroId: parsed.value.heroId,
-      sampleMatches: 0,
-      fetchedAt: null,
-      stale: false,
-      pending: true,
-      positionNote: positionNote(parsed.value.role),
-      skills: [],
-      standardBuild: null,
-      options: [],
-    });
-  }
 });
 
 // Returns a 2-3 sentence explanation of why a hero is good (or bad) in
@@ -305,6 +219,7 @@ app.post("/api/explain", async (req, res) => {
     const explanation = await explainPick({
       ...parsed.value,
       rankBracket: getProfile().rankBracket,
+      facts: factsFor(parsed.value),
     });
     res.json({ explanation });
   } catch (e) {
@@ -353,10 +268,35 @@ function buildRecommendations(draft: DraftState) {
       profile: getProfile(),
       allies: getAllies(),
       rolePrior: roleGames(),
+      lanes: getLanes()?.table,
+      buys: getCoach()?.buys,
       draft,
     },
     0
   );
+}
+
+// The numbers on the card, so the explanation argues from them and not against them.
+function factsFor(req: ExplainRequest): string[] {
+  const rec = buildRecommendations({
+    allyPicks: req.allyHeroIds,
+    enemyPicks: req.enemyHeroIds,
+    bans: [],
+    yourRole: req.yourRole,
+    round: 1,
+    yourSide: "radiant",
+  }).find((row) => row.heroId === req.heroId);
+  if (!rec) return [];
+  const name = (id: number) => getHero(id)?.localizedName ?? `#${id}`;
+  const points = (n: number) => `${n > 0 ? "+" : ""}${n.toFixed(1)} points of win chance`;
+  return [
+    ...(rec.winRate != null ? [`Wins ${(rec.winRate * 100).toFixed(1)}% of games in this role`] : []),
+    ...rec.matchups.map((row) => `Against ${name(row.heroId)}: ${points(row.points)}`),
+    ...(rec.laneNet != null
+      ? [`Lane against the shown and likely opponents: ${rec.laneNet > 0 ? "+" : ""}${rec.laneNet} net lanes won in 100, compared with the usual for the role`]
+      : []),
+    ...rec.risks.map((row) => `Not picked yet but dangerous, ${name(row.heroId)}: ${points(row.points)}`),
+  ];
 }
 
 // Detail to the console; the client never sees paths or upstream errors.
@@ -497,29 +437,6 @@ httpServer.on("error", (e: NodeJS.ErrnoException) => {
     console.error(`[server] ${e.message}`);
   }
   process.exit(1);
-});
-
-let itemRefreshRunning = false;
-
-app.post("/api/items/refresh", (_req, res) => {
-  if (itemRefreshRunning) {
-    res.json({ started: false });
-    return;
-  }
-  itemRefreshRunning = true;
-  void refreshStaleItemSamples(dailyBuilds())
-    .then((result) => {
-      console.log(
-        `[items] ranked sample: ${result.skipped} already saved, ${result.fetched} fetched, ${result.failed} failed`
-      );
-    })
-    .catch((e) => {
-      console.error("[items] ranked sample failed:", e instanceof Error ? e.message : e);
-    })
-    .finally(() => {
-      itemRefreshRunning = false;
-    });
-  res.json({ started: true });
 });
 
 httpServer.listen(PORT, HOST, () => {

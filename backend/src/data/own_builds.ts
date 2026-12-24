@@ -8,7 +8,8 @@ const REINCARNATION = 5089;
 const WRAITH_KING = {
   games: 0,
   source: "yours" as const,
-  start: ["branches", "branches", "circlet", "gauntlets", "quelling_blade", "tango"],
+  // The guide lists a second Iron Branch, which is 40 gold more than you start with.
+  start: ["branches", "gauntlets", "magic_stick", "quelling_blade", "tango"],
   skills: [
     WRAITHFIRE_BLAST,
     BONE_GUARD,

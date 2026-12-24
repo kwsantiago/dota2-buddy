@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import { ITEMS, isSkill } from "../data/coach.js";
 import { fetchDraftTables, fetchLeagueGames } from "../data/opendota.js";
 import { buildCoach } from "../engine/coach.js";
+import { reloadRunningApp } from "./reload.js";
 import type { HeroMetaTable, MatchupTable } from "../types.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -45,6 +46,7 @@ async function main() {
 
   if (process.argv.includes("--builds")) {
     await fetchBuilds();
+    await reloadRunningApp();
     return;
   }
 
@@ -74,7 +76,7 @@ async function main() {
 
   await fetchBuilds();
 
-  console.log("\nDone. Restart the backend or POST /api/reload to pick up the new data.");
+  await reloadRunningApp();
 }
 
 async function fetchBuilds(): Promise<void> {

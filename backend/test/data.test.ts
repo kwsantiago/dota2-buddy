@@ -61,7 +61,10 @@ describe("hero roster", () => {
 });
 
 describe.skipIf(!hasMatchups)("matchups.json", () => {
-  const matchups = JSON.parse(readFileSync(matchupsPath, "utf8")) as MatchupTable;
+  // skipIf still runs this body, so a fresh clone has no file to read here.
+  const matchups = JSON.parse(
+    hasMatchups ? readFileSync(matchupsPath, "utf8") : "{}"
+  ) as MatchupTable;
 
   it("only references known hero ids", () => {
     for (const a of Object.keys(matchups).map(Number)) {
@@ -107,7 +110,9 @@ describe.skipIf(!hasMatchups)("matchups.json", () => {
 });
 
 describe.skipIf(!hasStats)("hero_stats.json", () => {
-  const { _meta, ...stats } = JSON.parse(readFileSync(statsPath, "utf8")) as HeroMetaTable & {
+  const { _meta, ...stats } = JSON.parse(
+    hasStats ? readFileSync(statsPath, "utf8") : "{}"
+  ) as HeroMetaTable & {
     _meta?: { generatedAt?: string; source?: string };
   };
 

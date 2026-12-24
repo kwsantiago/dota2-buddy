@@ -24,6 +24,6 @@ backend/data/matchups.json
 backend/data/hero_stats.json
 backend/data/allies.json
 backend/data/coach.json
-backend/data/items/
+backend/data/lanes.json
 
 .claude

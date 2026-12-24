@@ -3,7 +3,9 @@ import { createRequire } from "node:module";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { CoachData } from "../engine/coach.js";
+import type { LaneTable } from "../engine/lanes.js";
 import type { Hero, HeroMetaTable, MatchupTable } from "../types.js";
+import { forgetShapes } from "./hero_shape.js";
 import { HERO_POSITIONS } from "./hero_positions.js";
 
 // dotaconstants only exposes ./index.js via package exports, so resolve
@@ -82,14 +84,22 @@ interface DataFileMeta {
   games?: number;
 }
 
+interface LaneFile {
+  generatedAt: string;
+  table: LaneTable;
+  starts: Record<string, string[]>;
+}
+
 let matchupTable: MatchupTable = {};
 let heroMetaTable: HeroMetaTable = {};
 let allyTable: MatchupTable = {};
 let coachData: CoachData | null = null;
+let laneData: LaneFile | null = null;
 let fileMeta: DataFileMeta = {};
 let dataLoadedAt: string | null = null;
 
 export function reloadDynamicData(): void {
+  forgetShapes();
   matchupTable = loadJsonIfExists<MatchupTable>("matchups.json", {});
 
   // fetch-data's stamp is not a hero, so keep it out of the id-indexed table.
@@ -101,6 +111,7 @@ export function reloadDynamicData(): void {
 
   allyTable = loadJsonIfExists<MatchupTable>("allies.json", {});
   coachData = loadJsonIfExists<CoachData | null>("coach.json", null);
+  laneData = loadJsonIfExists<LaneFile | null>("lanes.json", null);
 
   dataLoadedAt = existsSync(join(DATA_DIR, "matchups.json"))
     ? new Date().toISOString()
@@ -133,6 +144,10 @@ export function getCoach(): CoachData | null {
   return coachData;
 }
 
+export function getLanes(): LaneFile | null {
+  return laneData;
+}
+
 export function getDataStatus() {
   return {
     heroCount: HEROES.length,
@@ -142,5 +157,6 @@ export function getDataStatus() {
     generatedAt: fileMeta.generatedAt ?? null,
     source: fileMeta.source ?? null,
     games: fileMeta.games ?? null,
+    lanesGeneratedAt: laneData?.generatedAt ?? null,
   };
 }

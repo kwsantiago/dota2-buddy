@@ -65,7 +65,12 @@ const FACTORS: Array<{ key: keyof ScoreFactors; label: string; title: string }> 
   {
     key: "lane",
     label: "lane",
-    title: "Net worth at 10 minutes for this role. A weak one costs points, a strong one adds none.",
+    title: "Real lane results against the enemies you will probably face. A hero who is good in every lane gets nothing extra, one who is bad in every lane loses points.",
+  },
+  {
+    key: "fit",
+    label: "tank initiator",
+    title: "Position 3 only. Wants a tank who can start fights, from the kit or with Blink or Harpoon. Only one of the two costs points, neither goes to the bottom.",
   },
   { key: "scale", label: "scaling", title: "Whether the hero holds up past 35 minutes. Only a weakness counts." },
   {
@@ -77,18 +82,28 @@ const FACTORS: Array<{ key: keyof ScoreFactors; label: string; title: string }> 
 
 const STALE_DAYS = 7;
 
-function dataWarning(status: DraftStore["dataStatus"]): string | null {
-  if (!status) return null;
-  if (!status.generatedAt) return "No matchup data yet. Run npm run fetch-data.";
-  const days = Math.floor((Date.now() - Date.parse(status.generatedAt)) / 86_400_000);
-  return days >= STALE_DAYS ? `Matchup data is ${days} days old. Run npm run fetch-data.` : null;
+function daysOld(date: string): number {
+  return Math.floor((Date.now() - Date.parse(date)) / 86_400_000);
+}
+
+function dataWarnings(status: DraftStore["dataStatus"]): string[] {
+  if (!status) return [];
+  const check = (name: string, date: string | null, command: string) => {
+    if (!date) return [`No ${name} yet. Run ${command}.`];
+    const days = daysOld(date);
+    return days >= STALE_DAYS ? [`The ${name} is ${days} days old. Run ${command}.`] : [];
+  };
+  return [
+    ...check("matchup data", status.generatedAt, "npm run fetch-data"),
+    ...check("lane and role data", status.lanesGeneratedAt, "npm run fetch-shape"),
+  ];
 }
 
 function ScoreLegend({ store }: { store: DraftStore }) {
   const factors = store.draft.factors;
   const poolOn = store.draft.poolOnly === true;
   const strengthOn = factors?.winRate === true;
-  const warning = dataWarning(store.dataStatus);
+  const warnings = dataWarnings(store.dataStatus);
   return (
     <div className="px-4 py-2 border-b border-white/5 text-[10px] text-muted flex items-center gap-2 flex-wrap">
       <span className="text-slate-400 w-full">
@@ -96,7 +111,11 @@ function ScoreLegend({ store }: { store: DraftStore }) {
           ? "Estimated win chance. Hero strength is on, so generally strong heroes lead more often."
           : "Points of win chance this draft gives each hero, from the enemies shown and the likely ones still hidden."}
       </span>
-      {warning && <span className="text-enemy w-full">{warning}</span>}
+      {warnings.map((warning) => (
+        <span key={warning} className="text-enemy w-full">
+          {warning}
+        </span>
+      ))}
       {FACTORS.map((factor) => (
         <FactorButton
           key={factor.key}
@@ -165,6 +184,8 @@ const PARTS: Array<[key: keyof ScorePoints, label: string]> = [
   ["hero", "hero"],
   ["counter", "counters"],
   ["team", "team"],
+  ["lane", "lane"],
+  ["fit", "offlane fit"],
   ["shape", "weak spots"],
 ];
 
@@ -285,7 +306,7 @@ function RecRow({
                           ? "bg-enemy/10 text-enemy/80"
                           : "bg-bg-panel text-slate-300"
                     }`}
-                    title={`${ROLE_NAME[row.role] ?? row.role} lane ${row.breakdown.laneScore ?? "-"} scale ${row.breakdown.scaleScore ?? "-"} impact ${row.breakdown.impactScore ?? "-"}`}
+                    title={`${ROLE_NAME[row.role] ?? row.role} lane ${row.laneNet ?? "-"} scale ${row.breakdown.scaleScore ?? "-"} impact ${row.breakdown.impactScore ?? "-"}`}
                   >
                     {row.role} {ROLE_NAME[row.role]} {row.totalScore.toFixed(0)}
                   </span>
@@ -300,8 +321,10 @@ function RecRow({
                 className="tabular-nums"
                 title={
                   key === "shape"
-                    ? `lane ${rec.breakdown.laneScore ?? "-"}, scaling ${rec.breakdown.scaleScore ?? "-"}, impact ${rec.breakdown.impactScore ?? "-"}`
-                    : key === "hero" && rec.winRate != null
+                    ? `scaling ${rec.breakdown.scaleScore ?? "-"}, impact ${rec.breakdown.impactScore ?? "-"}`
+                    : key === "lane" && rec.laneNet != null
+                      ? `Expected to win ${rec.laneNet > 0 ? "+" : ""}${rec.laneNet} net lanes in 100 against this lane, compared with the usual for the role`
+                      : key === "hero" && rec.winRate != null
                       ? `Wins ${(rec.winRate * 100).toFixed(1)}% in this role`
                       : undefined
                 }

@@ -10,7 +10,7 @@ A local draft assistant for Dota 2 Ranked All Pick. Node backend + React fronten
 - **Watch for** lists common heroes still in the pool who would hurt the pick.
 - **Builds** with starting items, core items with timings, skill order, and items for the enemies shown.
 - **"Why?" button** — click on any recommendation to get a short Claude-generated explanation of why that hero fits (or doesn't) in this specific draft situation.
-- **Pre-queue ban suggestions** — analyzes your hero pool's worst matchups and recommends 4 heroes to put in your ban slots before queueing.
+- **Pre-queue ban suggestions** for your role: heroes who show up often and hurt the most good picks.
 - **Player profile** — hero comfort ratings (1–5 stars, manually or via screenshot import). Claude vision reads your in-game Hero Stats page and extracts heroes + stats. You review and confirm before anything is saved.
 - **Hero grid** — all heroes searchable and filterable by attribute (STR/AGI/INT/UNI). Greyed-out heroes are already picked or banned.
 
@@ -42,9 +42,9 @@ whatever is in `backend/data/`, so run `npm run fetch-data` first to get full co
 - about two weeks of ranked Crusader and Archon drafts on the current patch, for matchups and ally pairs
 - 90 days of league games, for builds. A build uses the current patch when it has enough games, and says so when it does not.
 
-Run it every few days and after a patch. `npm run fetch-data -- --builds` refreshes only the builds.
+Run both every few days and after a patch. An open app picks up the new data by itself. `npm run fetch-data -- --builds` refreshes only the builds.
 
-`npm run fetch-shape` refreshes win rates by role, lane, scaling, and impact. It needs `STRATZ_API_KEY` in `backend/.env` ([get one free](https://stratz.com/api)). Stratz also stands in for the matchups if OpenDota is down.
+`npm run fetch-shape` refreshes win rates by role, real lane results by opponent, scaling, impact, and starting items at your rank. It takes about a minute and needs `STRATZ_API_KEY` in `backend/.env` ([get one free](https://stratz.com/api)). Stratz also stands in for the matchups if OpenDota is down.
 
 Static hero data (names, attributes, abilities) comes from the [`dotaconstants`](https://github.com/odota/dotaconstants) npm package — no network calls, ships with the install.
 
@@ -63,7 +63,9 @@ The parts are win chance points and are simply added. Trained on 1.5 million dra
 
 - **Hero strength** is off by default. It is a real part of winning, but it is the same in every draft, so it puts the same heroes on top.
 - **Hidden enemies** count by chance: how often each hero is played in the open position, adjusted for bans and for who gets picked with and against the heroes shown. With hero strength on, only the change from the usual opponents counts, since a role win rate already includes them.
-- **Lane, scaling, and impact** only cost points when they are weak.
+- **Lane** uses real lane results against the enemies you will probably face. A bad laner loses points everywhere, a good one gains them only against opponents it beats. It weighs a little more than the data asks for, on purpose, to favor strong laning.
+- **Position 3** wants a tank who can start fights, from the kit or with Blink or Harpoon. Only one of the two costs 2 points, neither goes to the bottom.
+- **Scaling and impact** only cost points when they are weak.
 
 ## Screenshot import
 
@@ -91,10 +93,13 @@ backend/
       loader.ts                Loads heroes from dotaconstants + cached JSON
       hero_positions.ts        Curated position map (pos 1-5) for all heroes
     engine/
-      recommendation.ts        Scoring: counter, synergy, meta, comfort
+      recommendation.ts        Scoring: counters, hidden enemies, lane, team
+      opponents.ts             Who plays which position, and who is likely still hidden
+      lanes.ts                 Real lane results by opponent
+      coach.ts                 Builds, and items bought more into an enemy
       calibration.ts           Fits the counter baseline and shrinkage from the cached data
       reasoning.ts             Per-hero "Why?" explanation via Claude
-      bans.ts                  Pre-queue ban suggestions from your hero pool
+      bans.ts                  Pre-queue ban suggestions for your role
     profile/
       manager.ts               Player profile read/write, env defaults
       screenshot.ts            Screenshot → hero stats extraction

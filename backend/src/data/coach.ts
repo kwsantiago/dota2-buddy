@@ -12,7 +12,7 @@ const MIN_FINISHED_COST = 2000;
 
 export const ITEMS: Record<string, ItemInfo> = Object.fromEntries(
   Object.entries(
-    read<Record<string, { dname?: string; cost?: number | null; components?: string[] | null }>>(
+    read<Record<string, { id?: number; dname?: string; cost?: number | null; components?: string[] | null }>>(
       "items.json"
     )
   )
@@ -20,6 +20,7 @@ export const ITEMS: Record<string, ItemInfo> = Object.fromEntries(
     .map(([key, item]) => [
       key,
       {
+        id: item.id ?? 0,
         label: item.dname!,
         cost: item.cost ?? 0,
         finished:
@@ -29,6 +30,10 @@ export const ITEMS: Record<string, ItemInfo> = Object.fromEntries(
         parts: item.components ?? [],
       },
     ])
+);
+
+export const ITEM_BY_ID = new Map(
+  Object.entries(ITEMS).map(([key, info]) => [info.id, { key, info }])
 );
 
 const ids = read<Record<string, string>>("ability_ids.json");

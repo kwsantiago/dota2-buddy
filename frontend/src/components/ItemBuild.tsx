@@ -5,6 +5,10 @@ const CDN = "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react
 
 const saved = new Map<string, CoachAdvice>();
 
+export function forgetBuilds(): void {
+  saved.clear();
+}
+
 function Icon({ entry, kind }: { entry: NamedKey; kind: "items" | "abilities" }) {
   return (
     <img
@@ -22,7 +26,7 @@ function sourceNote(advice: CoachAdvice): string {
   if (advice.source === "older") {
     return `From ${advice.games} league games, mostly before this patch. Check the skills in game.`;
   }
-  return "Too few league games for a build in this role.";
+  return "Too few league games for item timings and skills in this role.";
 }
 
 export function HeroBuildCard({
@@ -112,7 +116,10 @@ export function HeroBuildCard({
           ))}
         </Row>
       )}
-      <div className="text-muted text-[10px]">{sourceNote(advice)}</div>
+      <div className="text-muted text-[10px]">
+        {advice.startAtRank && "Starting items from ranked games at Crusader and Archon. "}
+        {sourceNote(advice)}
+      </div>
     </div>
   );
 }

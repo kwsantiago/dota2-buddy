@@ -5,6 +5,7 @@ import { OWN_BUILDS } from "../src/data/own_builds.js";
 import { draftTables } from "../src/data/opendota.js";
 
 const item = (cost: number, finished = false, parts: string[] = []): ItemInfo => ({
+  id: 0,
   label: "x",
   cost,
   finished,

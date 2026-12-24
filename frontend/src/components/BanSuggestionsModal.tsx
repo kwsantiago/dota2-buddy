@@ -1,30 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import type { Hero } from "../types";
+import type { BanSuggestion, Hero } from "../types";
 import { HeroPortrait } from "./HeroPortrait";
-
-// Mirrors BanSuggestion in backend/src/engine/bans.ts, the shape /api/bans returns.
-interface BanSuggestion {
-  heroId: number;
-  heroName: string;
-  iconUrl: string;
-  banScore: number;
-  reason?: string;
-  worstMatchups: Array<{
-    heroId: number;
-    heroName: string;
-    winRateAgainstYou: number;
-    yourComfort: number;
-    yourGames: number;
-  }>;
-}
 
 interface Props {
   open: boolean;
   onClose: () => void;
   heroes: Hero[];
+  role: number;
 }
 
-export function BanSuggestionsModal({ open, onClose, heroes }: Props) {
+export function BanSuggestionsModal({ open, onClose, heroes, role }: Props) {
   const [suggestions, setSuggestions] = useState<BanSuggestion[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,12 +20,12 @@ export function BanSuggestionsModal({ open, onClose, heroes }: Props) {
     if (!open) return;
     setLoading(true);
     setError(null);
-    fetch("/api/bans")
-      .then((r) => r.json())
+    fetch(`/api/bans?role=${role}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then((j) => setSuggestions(j.suggestions ?? []))
       .catch((e) => setError(e instanceof Error ? e.message : String(e)))
       .finally(() => setLoading(false));
-  }, [open]);
+  }, [open, role]);
 
   useEffect(() => {
     if (!open) return;
@@ -90,7 +75,7 @@ export function BanSuggestionsModal({ open, onClose, heroes }: Props) {
 
         <div className="p-4 overflow-y-auto">
           <p className="text-xs text-muted mb-4 max-w-xl">
-            Ban these four before you queue. Set them in the Dota 2 Heroes tab.
+            {role === 0 ? "For any role" : `For position ${role}`}: heroes who show up often and hurt the most good picks. Set them in the Dota 2 Heroes tab before you queue.
           </p>
 
           {loading && (
@@ -103,12 +88,8 @@ export function BanSuggestionsModal({ open, onClose, heroes }: Props) {
           )}
           {suggestions && suggestions.length === 0 && (
             <div className="text-sm text-muted py-8 text-center max-w-md mx-auto">
-              No ban suggestions yet. Either you don't have any heroes rated
-              3+ stars in your profile, or matchup data hasn't been fetched (
-              <code className="bg-bg-elevated px-1 rounded">
-                npm run fetch-data
-              </code>
-              ).
+              No ban suggestions yet. Run{" "}
+              <code className="bg-bg-elevated px-1 rounded">npm run fetch-data</code> first.
             </div>
           )}
           {suggestions && suggestions.length > 0 && (
@@ -127,27 +108,23 @@ export function BanSuggestionsModal({ open, onClose, heroes }: Props) {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-baseline justify-between gap-2">
                         <div className="font-semibold text-slate-100">
-                          {s.heroName}
+                          {hero?.localizedName ?? `Hero ${s.heroId}`}
                         </div>
-                        {!s.reason && (
-                          <div className="text-enemy text-sm font-bold">
-                            {s.banScore.toFixed(0)}
-                          </div>
-                        )}
+                        <div className="text-muted text-xs tabular-nums">
+                          on a team in {Math.round(s.chance * 100)}% of games
+                        </div>
                       </div>
                       <div className="text-[11px] text-muted mt-1">
-                        {s.reason ?? (
-                          <>
-                            Beats your{" "}
-                            {s.worstMatchups.map((m, j) => (
-                              <span key={m.heroId}>
-                                {j > 0 && ", "}
-                                <span className="text-slate-300">{m.heroName}</span>{" "}
-                                ({(m.winRateAgainstYou * 100).toFixed(0)}%)
-                              </span>
-                            ))}
-                          </>
-                        )}
+                        Hurts{" "}
+                        {s.hurts.map((pair, j) => (
+                          <span key={pair.heroId}>
+                            {j > 0 && ", "}
+                            <span className="text-slate-300">
+                              {heroById.get(pair.heroId)?.localizedName}
+                            </span>{" "}
+                            {pair.points.toFixed(1)}
+                          </span>
+                        ))}
                       </div>
                     </div>
                   </div>

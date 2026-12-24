@@ -6,7 +6,10 @@ import {
   type HeroShape,
 } from "../data/hero_shape.js";
 import { fitCounterModel, type CounterModel } from "./calibration.js";
+import type { LaneTable } from "./lanes.js";
+import { roleFit, type ItemShares } from "./role_fit.js";
 import {
+  LANE_OPPONENTS,
   ROLES,
   enemyRoles,
   hiddenChances,
@@ -39,10 +42,13 @@ const ROLE_PRIOR_GAMES = 1000;
 // Points lost at the bottom of the scale. A weakness counts against a hero, but a
 // strength adds nothing, or the same all-round heroes would lead every draft.
 const SHAPE_POINTS = { lane: 2.4, scale: 1.6, impact: 1.6 };
+// Points per net lane won in 100. Matchups show about 0.024, part of which the counter
+// score already holds. This is a little more on purpose, to favor strong laning.
+const LANE_POINTS = 0.04;
 const TAG_SYNERGY_POINTS = 1.5;
 // Rarely or never played in the queued role. Listed, but under every hero who is.
 const OFF_ROLE = -15;
-const MIN_ROLE_SHARE = 0.003;
+export const MIN_ROLE_SHARE = 0.003;
 const RISK_POINTS = -1;
 const MAX_RISKS = 3;
 
@@ -56,6 +62,8 @@ interface Inputs {
   shape?: Record<number, HeroShape>;
   roleWins?: Record<number, { rate: number; games: number }>;
   rolePrior?: RolePrior;
+  lanes?: LaneTable;
+  buys?: ItemShares;
 }
 
 interface Context extends Inputs {
@@ -151,6 +159,7 @@ function recommendHero(hero: Hero, context: Context): Recommendation {
     matchups,
     hiddenCarry: context.factors.counter ? round1(hiddenEdge(hero, 1, context)) : 0,
     risks: risksFor(hero, context),
+    laneNet: best.laneNet,
     ...(yourRole === 0 ? { roleScores: rows } : {}),
   };
 }
@@ -170,11 +179,17 @@ function scoreRole(hero: Hero, role: number, context: Context): RoleScore {
   const base = record
     ? (record.rate * record.games + 0.5 * ROLE_PRIOR_GAMES) / (record.games + ROLE_PRIOR_GAMES)
     : 0.5;
+  const lane = expectedLane(hero.id, role, context);
   const points: ScorePoints = {
     hero: factors.winRate ? (base - 0.5) * 100 : 0,
     counter: factors.counter ? counterPoints(hero, context) : 0,
     team: factors.synergy ? teamPoints(hero, role, context) : 0,
-    shape: measured ? shapePoints(measured, factors) : 0,
+    lane: lane && factors.lane ? lane.points : 0,
+    // Net worth at 10 minutes stands in for the lane until real results are fetched.
+    shape: measured
+      ? shapePoints(measured, { ...factors, lane: factors.lane && !context.lanes?.[role] })
+      : 0,
+    fit: factors.fit ? roleFit(hero, role, context.buys) : 0,
     offRole: playsRole(hero.id, role, inRole != null || shape != null, context) ? 0 : OFF_ROLE,
   };
   const total = 50 + Object.values(points).reduce((sum, value) => sum + value, 0);
@@ -182,6 +197,7 @@ function scoreRole(hero: Hero, role: number, context: Context): RoleScore {
     role,
     totalScore: round1(Math.max(0, Math.min(100, total))),
     winRate: record?.rate ?? null,
+    laneNet: lane ? Math.round(lane.net) : null,
     points: Object.fromEntries(
       Object.entries(points).map(([key, value]) => [key, round1(value)])
     ) as unknown as ScorePoints,
@@ -190,6 +206,32 @@ function scoreRole(hero: Hero, role: number, context: Context): RoleScore {
       scaleScore: measured?.scale ?? null,
       impactScore: measured?.impact ?? null,
     },
+  };
+}
+
+// Net lanes this hero should win in 100 against the enemies who will be there, shown
+// or likely. Being good at lanes in general earns nothing, but being bad at them costs.
+function expectedLane(
+  heroId: number,
+  role: number,
+  context: Context
+): { net: number; points: number } | null {
+  const table = context.lanes?.[role];
+  const own = table?.heroes[heroId];
+  if (!table || !own) return null;
+  const edge = (otherId: number) => (own.versus[otherId] ?? own.net) - own.net;
+  let here = 0;
+  for (const facing of LANE_OPPONENTS[role] ?? []) {
+    for (const enemy of context.enemies) {
+      here += context.roles.roleOf.get(enemy.id)![facing] * edge(enemy.id);
+    }
+    for (const row of context.hidden[facing]) {
+      if (row.heroId !== heroId) here += context.roles.open[facing] * row.chance * edge(row.heroId);
+    }
+  }
+  return {
+    net: own.net - table.usual + here,
+    points: LANE_POINTS * (here + Math.min(0, own.net - table.usual)),
   };
 }
 
@@ -223,6 +265,15 @@ function pairEdge(
   if (!row || !own || !other || row.gamesPlayed < MATCHUP_SAMPLE_FLOOR) return 0;
   const expected = 0.5 + model.beta * (own.winRate - 0.5 + sign * (other.winRate - 0.5));
   return ((row.winRate - expected) * 100 * row.gamesPlayed) / (row.gamesPlayed + model.prior);
+}
+
+export function matchupEdge(
+  matchups: MatchupTable,
+  meta: HeroMetaTable,
+  heroId: number,
+  enemyId: number
+): number {
+  return pairEdge(matchups, modelFor(matchups, meta, -1), -1, heroId, enemyId, meta);
 }
 
 function counterEdge(heroId: number, enemyId: number, context: Context): number {

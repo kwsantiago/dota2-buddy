@@ -89,6 +89,7 @@ export default function App() {
         open={bansOpen}
         onClose={() => setBansOpen(false)}
         heroes={store.heroes}
+        role={store.draft.yourRole}
       />
     </div>
   );

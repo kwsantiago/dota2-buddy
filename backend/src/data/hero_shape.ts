@@ -58,6 +58,12 @@ let measuredCache: Record<number, HeroShape> | null = null;
 let roleCache: Record<number, Record<number, HeroShape>> | null = null;
 let roleWinCache: Record<number, Record<number, RoleWin>> | null = null;
 
+export function forgetShapes(): void {
+  measuredCache = null;
+  roleCache = null;
+  roleWinCache = null;
+}
+
 function validShape(shape: HeroShape | undefined): shape is HeroShape {
   return (
     typeof shape?.lane === "number" &&

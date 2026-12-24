@@ -9,7 +9,6 @@
     "start": "node dist/server.js",
     "fetch-data": "tsx src/scripts/fetch-data.ts",
     "fetch-shape": "tsx src/scripts/fetch-shape.ts",
-    "fetch-items": "tsx src/scripts/fetch-items.ts",
     "test": "vitest run",
     "test:watch": "vitest"
   },

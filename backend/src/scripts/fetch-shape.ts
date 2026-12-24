@@ -6,10 +6,14 @@
 // Impact is the best of tower damage, hero damage, disable time, and stun time in the long games.
 // Role win rate is games in that role that reached minute 15.
 import "dotenv/config";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
+import { ITEM_BY_ID } from "../data/coach.js";
+import { fetchLanes, startingItems, stratzStats } from "../data/stratz.js";
+import { reloadRunningApp } from "./reload.js";
+import { laneTable } from "../engine/lanes.js";
 import { laneScores } from "../engine/lane.js";
 import { shapesByRole, type RoleSample } from "../engine/role_shape.js";
 import { scaleScores, type ScaleSample } from "../engine/scale.js";
@@ -19,7 +23,8 @@ const heroes = JSON.parse(
   readFileSync(join(dirname(require.resolve("dotaconstants")), "build", "heroes.json"), "utf8")
 ) as Record<string, { id: number }>;
 
-const STRATZ = "https://api.stratz.com/graphql";
+// Fewer heroes than this means a failed fetch, not a smaller game.
+const MIN_HERO_SHARE = 0.8;
 const OUT = join(dirname(fileURLToPath(import.meta.url)), "../../data/hero_shape.json");
 
 interface StatRow {
@@ -34,26 +39,8 @@ interface StatRow {
   stunDuration: number;
 }
 
-async function query(graphql: string): Promise<StatRow[]> {
-  const key = process.env.STRATZ_API_KEY;
-  if (!key) throw new Error("no Stratz key");
-  const res = await fetch(STRATZ, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${key}`,
-      "Content-Type": "application/json",
-      "User-Agent": "STRATZ_API",
-    },
-    body: JSON.stringify({ query: graphql }),
-  });
-  if (res.status === 429) throw new Error("Stratz shape query failed (429)");
-  if (!res.ok) throw new Error(`Stratz shape query failed (${res.status})`);
-  const json = (await res.json()) as {
-    data?: { heroStats?: { rows?: StatRow[] } };
-    errors?: Array<{ message: string }>;
-  };
-  if (json.errors?.length) throw new Error(`Stratz shape query failed: ${json.errors[0]?.message}`);
-  return json.data?.heroStats?.rows ?? [];
+async function query(fields: string): Promise<StatRow[]> {
+  return ((await stratzStats(fields)).rows ?? []) as StatRow[];
 }
 
 function roleOf(position: string): number {
@@ -83,13 +70,13 @@ const select =
   "heroId position matchCount winCount networth towerDamage heroDamage disableDuration stunDuration";
 
 const laneRows = await query(
-  `{ heroStats { rows: stats(heroIds: [${idList}], bracketBasicIds: [CRUSADER_ARCHON], minTime: 10, maxTime: 10, groupByPosition: true) { ${select} } } }`
+  `rows: stats(heroIds: [${idList}], bracketBasicIds: [CRUSADER_ARCHON], minTime: 10, maxTime: 10, groupByPosition: true) { ${select} }`
 );
 const openedRows = await query(
-  `{ heroStats { rows: stats(heroIds: [${idList}], bracketBasicIds: [CRUSADER_ARCHON], minTime: 15, maxTime: 15, groupByPosition: true) { ${select} } } }`
+  `rows: stats(heroIds: [${idList}], bracketBasicIds: [CRUSADER_ARCHON], minTime: 15, maxTime: 15, groupByPosition: true) { ${select} }`
 );
 const lateRows = await query(
-  `{ heroStats { rows: stats(heroIds: [${idList}], bracketBasicIds: [CRUSADER_ARCHON], minTime: 35, groupByPosition: true) { ${select} } } }`
+  `rows: stats(heroIds: [${idList}], bracketBasicIds: [CRUSADER_ARCHON], minTime: 35, groupByPosition: true) { ${select} }`
 );
 
 interface Measured {
@@ -225,10 +212,21 @@ for (const [role, heroes] of Object.entries(roles)) {
   }
   roleWins[role] = wins;
 }
+const measured = Object.keys(heroesOut).length;
+if (measured < ids.length * MIN_HERO_SHARE) {
+  throw new Error(`Only ${measured} of ${ids.length} heroes came back. Nothing written.`);
+}
+
+// Rename keeps an interrupted run from leaving a half-written file.
+function save(path: string, value: unknown, indent?: number): void {
+  const tmp = `${path}.tmp`;
+  writeFileSync(tmp, JSON.stringify(value, null, indent));
+  renameSync(tmp, path);
+}
+
 mkdirSync(dirname(OUT), { recursive: true });
-writeFileSync(
+save(
   OUT,
-  JSON.stringify(
     {
       _meta: {
         source: "stratz",
@@ -238,10 +236,32 @@ writeFileSync(
       heroes: heroesOut,
       roles,
       roleWins,
-    },
-    null,
-    2
-  )
+  },
+  2
 );
 console.log(`shape: ${Object.keys(heroesOut).length} heroes`);
 if (skipped.length > 0) console.log(`skipped: ${skipped.join(",")}`);
+
+console.log("Fetching lane results and starting items…");
+const { lanes, starts } = await fetchLanes(ids);
+const table = laneTable(lanes);
+const covered = Object.keys(table[3]?.heroes ?? {}).length;
+if (covered < ids.length / 2) throw new Error(`Only ${covered} offlaners came back. Lanes not written.`);
+
+// Mid has one opponent and the side lanes have two, so each game appears that often.
+const laneGames: Record<string, number> = {};
+for (const row of lanes) {
+  const key = `${row.heroId}-${row.role}`;
+  laneGames[key] = (laneGames[key] ?? 0) + row.games / (row.role === 2 ? 1 : 2);
+}
+save(join(dirname(OUT), "lanes.json"), {
+  generatedAt: new Date().toISOString(),
+  table,
+  starts: Object.fromEntries(
+    Object.entries(starts)
+      .map(([key, rows]) => [key, startingItems(rows, laneGames[key] ?? 0, ITEM_BY_ID)] as const)
+      .filter(([, items]) => items.length > 0)
+  ),
+});
+console.log(`lanes: ${lanes.length} hero pairs`);
+await reloadRunningApp();

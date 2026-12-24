@@ -7,6 +7,8 @@ export interface ReasoningRequest {
   enemyHeroIds: number[];
   yourRole: number;
   rankBracket?: string;
+  // Measured numbers for this pick, one per line.
+  facts?: string[];
 }
 
 const MAX_CACHE_ENTRIES = 500;
@@ -16,7 +18,7 @@ const cache = new Map<string, string>();
 function cacheKey(req: ReasoningRequest): string {
   const allies = [...req.allyHeroIds].sort((a, b) => a - b).join(",");
   const enemies = [...req.enemyHeroIds].sort((a, b) => a - b).join(",");
-  return `${req.heroId}|${req.yourRole}|${req.rankBracket ?? "-"}|${allies}|${enemies}`;
+  return `${req.heroId}|${req.yourRole}|${req.rankBracket ?? "-"}|${allies}|${enemies}|${(req.facts ?? []).join(";")}`;
 }
 
 function buildPrompt(req: ReasoningRequest): string {
@@ -39,13 +41,17 @@ function buildPrompt(req: ReasoningRequest): string {
   const role = rolePos[req.yourRole] ?? `Pos ${req.yourRole}`;
   const bracket = req.rankBracket ? ` at ${req.rankBracket} bracket` : "";
 
+  const facts = req.facts?.length
+    ? `\nMeasured in Crusader and Archon games:\n${req.facts.map((fact) => `- ${fact}`).join("\n")}\n\nYour verdict must agree with these numbers. Under 1 point either way is about even. Use abilities to explain them.\n`
+    : "";
+
   return `You are a Dota 2 coaching assistant${bracket}.
 
 A player is drafting Ranked All Pick and is considering picking ${hero.localizedName} for ${role}.
 
 Allies already picked: ${allyNames}
 Enemies already picked: ${enemyNames}
-
+${facts}
 In 2-3 short sentences, explain why ${hero.localizedName} is (or isn't) a strong pick here. Be specific about ability interactions, lane matchups, and team-fight contributions when relevant. Focus on what makes this pick situationally good or bad — don't just describe the hero in general. No preamble, no markdown headers, just the explanation.`;
 }
 

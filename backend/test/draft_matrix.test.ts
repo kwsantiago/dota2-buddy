@@ -3,7 +3,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { activeShape, roleGames, roleShape } from "../src/data/hero_shape.js";
-import { getAllies, getHeroes, getHeroMeta, getMatchups } from "../src/data/loader.js";
+import { getAllies, getCoach, getHeroes, getLanes, getHeroMeta, getMatchups } from "../src/data/loader.js";
+import { HALF_FIT } from "../src/engine/role_fit.js";
 import { recommend } from "../src/engine/recommendation.js";
 import type { DraftState } from "../src/types.js";
 
@@ -24,7 +25,7 @@ const factors = {
   impact: true,
   counter: true,
   synergy: true,
-  meta: false,
+  fit: true,
   winRate: true,
 };
 
@@ -47,13 +48,15 @@ describe.skipIf(!ready)("drafts against every position and every hero", () => {
   const meta = getHeroMeta();
   const allies = getAllies();
   const rolePrior = roleGames();
+  const lanes = getLanes()?.table;
+  const buys = getCoach()?.buys;
 
   it("scores every available hero for every role against every enemy", () => {
     const holes: string[] = [];
     for (const role of [0, 1, 2, 3, 4, 5]) {
       for (const enemy of heroes) {
         const recs = recommend(
-          { heroes, matchups, meta, profile: null, draft: draft(role, [enemy.id]), allies, rolePrior },
+          { heroes, matchups, meta, profile: null, draft: draft(role, [enemy.id]), allies, rolePrior, lanes, buys },
           0
         );
         const expected = heroes.filter((hero) => hero.id !== enemy.id);
@@ -97,7 +100,7 @@ describe.skipIf(!ready)("drafts against every position and every hero", () => {
 
   it("scores All by each hero's own roles", () => {
     const recs = recommend(
-      { heroes, matchups, meta, profile: null, draft: draft(0, [70]), allies, rolePrior },
+      { heroes, matchups, meta, profile: null, draft: draft(0, [70]), allies, rolePrior, lanes, buys },
       0
     );
     for (const rec of recs) {
@@ -112,10 +115,10 @@ describe.skipIf(!ready)("drafts against every position and every hero", () => {
     for (const role of [1, 2, 3, 4, 5]) {
       for (const enemy of heroes) {
         const [top] = recommend(
-          { heroes, matchups, meta, profile: null, draft: draft(role, [enemy.id]), allies, rolePrior },
+          { heroes, matchups, meta, profile: null, draft: draft(role, [enemy.id]), allies, rolePrior, lanes, buys },
           1
         );
-        if (!roleShape(top.heroId, role)) misses.push(`role ${role} vs ${enemy.id}: ${top.heroId}`);
+        if (!roleShape(top.heroId, role) || top.points.fit < HALF_FIT) misses.push(`role ${role} vs ${enemy.id}: ${top.heroId}`);
       }
     }
     expect(misses).toEqual([]);

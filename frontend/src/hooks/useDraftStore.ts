@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useReducer, useRef } from "react";
+import { forgetBuilds } from "../components/ItemBuild";
 import type {
   DraftState,
   Hero,
@@ -16,6 +17,7 @@ export interface DataStatus {
   generatedAt: string | null;
   source: string | null;
   games: number | null;
+  lanesGeneratedAt: string | null;
 }
 
 interface AppState {
@@ -49,7 +51,7 @@ type Action =
 const SLOT_LIMITS: Record<SlotKind, number> = {
   ally: 5,
   enemy: 5,
-  ban: 8,
+  ban: 16,
 };
 
 const RECONNECT_BASE_MS = 500;
@@ -61,7 +63,7 @@ const INITIAL_FACTORS: ScoreFactors = {
   impact: true,
   counter: true,
   synergy: true,
-  meta: true,
+  fit: true,
   winRate: false,
 };
 
@@ -235,6 +237,7 @@ export function useDraftStore() {
               dispatch({ type: "set-profile", profile: msg.payload });
               break;
             case "data-status":
+              forgetBuilds();
               dispatch({ type: "set-data-status", status: msg.payload });
               break;
             case "error":
@@ -284,7 +287,7 @@ export function useDraftStore() {
         payload: state.draft,
       })
     );
-  }, [state.draft, state.connected, state.profile]);
+  }, [state.draft, state.connected, state.profile, state.dataStatus]);
 
   const addHero = useCallback(
     (heroId: number, kind: SlotKind) => dispatch({ type: "add-hero", heroId, kind }),

@@ -1,145 +1,66 @@
-import type { Hero, HeroMetaTable, MatchupTable, PlayerProfile } from "../types.js";
+import type { Hero, HeroMetaTable, MatchupTable } from "../types.js";
+import { ROLES, type RolePrior } from "./opponents.js";
+import { NO_FIT, roleFit, type ItemShares } from "./role_fit.js";
+import { MIN_ROLE_SHARE, matchupEdge } from "./recommendation.js";
 
 export interface BanSuggestion {
   heroId: number;
-  heroName: string;
-  iconUrl: string;
-  banScore: number;
-  worstMatchups: Array<{
-    heroId: number;
-    heroName: string;
-    winRateAgainstYou: number;
-    yourComfort: number;
-    yourGames: number;
-  }>;
-  reason?: string;
+  // Chance that a given team has this hero.
+  chance: number;
+  // Points it takes off the average good pick in your role.
+  harm: number;
+  hurts: Array<{ heroId: number; points: number }>;
 }
 
 interface Inputs {
   heroes: Hero[];
   matchups: MatchupTable;
   meta: HeroMetaTable;
-  profile: PlayerProfile | null;
+  rolePrior: RolePrior;
+  roleWinRate: (heroId: number, role: number) => { rate: number } | null;
+  buys?: ItemShares;
+  // 0 means any role.
+  role: number;
 }
 
-const COMFORT_THRESHOLD = 3;
-const MIN_MATCHUP_GAMES = 100;
-const GAMES_CAP = 200;
+const GOOD_PICK = 0.5;
+const MAX_HURTS = 4;
 
-// Hand-rated heroes carry no game count, and zero would drop them entirely.
-const ASSUMED_GAMES = 25;
-
-// Banning a hero nobody picks wastes it, but a rare counter should still rank.
-const MIN_PICK_FACTOR = 0.5;
-const MAX_PICK_FACTOR = 1.5;
-
-const QUEUE_BANS: Array<{ heroId: number; reason: string }> = [
-  { heroId: 35, reason: "1 win and 10 losses in the last 40 games." },
-  { heroId: 119, reason: "0 wins and 4 losses." },
-  { heroId: 30, reason: "1 win and 4 losses." },
-  {
-    heroId: 1,
-    reason: "Burns the mana a first-pick Wraith King needs to reincarnate.",
-  },
-];
-
-export function queueBans(heroes: Hero[]): BanSuggestion[] {
-  const heroById = new Map(heroes.map((h) => [h.id, h]));
-  const out: BanSuggestion[] = [];
-  for (const ban of QUEUE_BANS) {
-    const hero = heroById.get(ban.heroId);
-    if (!hero) continue;
-    out.push({
-      heroId: hero.id,
-      heroName: hero.localizedName,
-      iconUrl: hero.iconUrl,
-      banScore: 0,
-      worstMatchups: [],
-      reason: ban.reason,
-    });
-  }
-  return out;
-}
-
-// Ranks heroes by how badly they beat the user's comfort pool.
+// A ban is worth how often the hero shows up times how much it hurts what you would
+// pick. Its own strength is left out: it could land on your team just as easily.
 export function suggestBans(inputs: Inputs, limit = 4): BanSuggestion[] {
-  const { heroes, matchups, meta, profile } = inputs;
-  if (!profile) return [];
-
-  const heroById = new Map(heroes.map((h) => [h.id, h]));
-  const ownPool = Object.entries(profile.heroComfort ?? {})
-    .map(([id, c]) => ({
-      heroId: Number(id),
-      comfort: c.comfortLevel,
-      games: c.gamesPlayed && c.gamesPlayed > 0 ? c.gamesPlayed : ASSUMED_GAMES,
-    }))
-    .filter((h) => h.comfort >= COMFORT_THRESHOLD);
-
-  if (ownPool.length === 0) return [];
-
-  const ownIds = new Set(ownPool.map((h) => h.heroId));
-  const pickFactor = pickRateScaler(heroes, meta);
-
-  const ranked: BanSuggestion[] = [];
-
-  for (const candidate of heroes) {
-    if (ownIds.has(candidate.id)) continue;
-
-    let score = 0;
-    const hurts: BanSuggestion["worstMatchups"] = [];
-
-    for (const own of ownPool) {
-      const ownHero = heroById.get(own.heroId);
-      if (!ownHero) continue;
-      const m = matchups[own.heroId]?.[candidate.id];
-      if (!m || m.gamesPlayed < MIN_MATCHUP_GAMES || m.winRate >= 0.5) continue;
-
-      const weight = own.comfort * Math.sqrt(Math.min(own.games, GAMES_CAP));
-      score += (0.5 - m.winRate) * 100 * weight;
-
-      hurts.push({
-        heroId: own.heroId,
-        heroName: ownHero.localizedName,
-        winRateAgainstYou: 1 - m.winRate,
-        yourComfort: own.comfort,
-        yourGames: own.games,
-      });
+  const { heroes, matchups, meta, rolePrior, roleWinRate, buys, role } = inputs;
+  const good = new Set<number>();
+  for (const at of role === 0 ? ROLES : [role]) {
+    const games = rolePrior[at] ?? {};
+    const total = Object.values(games).reduce((sum, n) => sum + n, 0);
+    for (const hero of heroes) {
+      if ((games[hero.id] ?? 0) < total * MIN_ROLE_SHARE || total === 0) continue;
+      if (roleFit(hero, at, buys) === NO_FIT) continue;
+      if ((roleWinRate(hero.id, at)?.rate ?? 0) >= GOOD_PICK) good.add(hero.id);
     }
-
-    if (score <= 0) continue;
-
-    hurts.sort((a, b) => b.winRateAgainstYou - a.winRateAgainstYou);
-    ranked.push({
-      heroId: candidate.id,
-      heroName: candidate.localizedName,
-      iconUrl: candidate.iconUrl,
-      banScore: Math.round(score * pickFactor(candidate.id) * 10) / 10,
-      worstMatchups: hurts.slice(0, 3),
-    });
   }
+  const teams = Object.values(meta).reduce((sum, row) => sum + row.pickRate, 0) / 5;
+  if (good.size === 0 || teams === 0) return [];
 
-  ranked.sort((a, b) => b.banScore - a.banScore);
-  return ranked.slice(0, limit);
-}
-
-function pickRateScaler(
-  heroes: Hero[],
-  meta: HeroMetaTable
-): (heroId: number) => number {
-  const rates = heroes
-    .map((h) => meta[h.id]?.pickRate ?? 0)
-    .filter((r) => r > 0)
-    .sort((a, b) => a - b);
-  if (rates.length === 0) return () => 1;
-
-  const low = rates[Math.floor(rates.length * 0.1)];
-  const high = rates[Math.floor(rates.length * 0.9)];
-  if (high <= low) return () => 1;
-
-  return (heroId) => {
-    const rate = meta[heroId]?.pickRate;
-    if (!rate) return MIN_PICK_FACTOR;
-    const t = Math.max(0, Math.min(1, (rate - low) / (high - low)));
-    return MIN_PICK_FACTOR + t * (MAX_PICK_FACTOR - MIN_PICK_FACTOR);
-  };
+  return heroes
+    .filter((hero) => role === 0 || !good.has(hero.id))
+    .map((hero) => {
+      const pairs = [...good]
+        .filter((id) => id !== hero.id)
+        .map((id) => ({ heroId: id, points: matchupEdge(matchups, meta, id, hero.id) }));
+      return {
+        heroId: hero.id,
+        chance: (meta[hero.id]?.pickRate ?? 0) / teams,
+        harm: -pairs.reduce((sum, pair) => sum + pair.points, 0) / Math.max(1, pairs.length),
+        hurts: pairs
+          .filter((pair) => pair.points <= -1)
+          .sort((a, b) => a.points - b.points)
+          .slice(0, MAX_HURTS)
+          .map((pair) => ({ ...pair, points: Math.round(pair.points * 10) / 10 })),
+      };
+    })
+    .filter((row) => row.harm > 0 && row.hurts.length > 0)
+    .sort((a, b) => b.chance * b.harm - a.chance * a.harm || a.heroId - b.heroId)
+    .slice(0, limit);
 }

@@ -18,7 +18,7 @@ export interface ScoreFactors {
   impact: boolean;
   counter: boolean;
   synergy: boolean;
-  meta: boolean;
+  fit: boolean;
   winRate: boolean;
 }
 
@@ -43,7 +43,10 @@ export interface ScorePoints {
   hero: number;
   counter: number;
   team: number;
+  lane: number;
   shape: number;
+  // Position 3 only: a tank who can start fights.
+  fit: number;
   offRole: number;
 }
 
@@ -56,6 +59,8 @@ export interface RoleScore {
   role: number;
   totalScore: number;
   winRate: number | null;
+  // Net lanes won in 100 against this lane, compared with the usual for the role.
+  laneNet: number | null;
   points: ScorePoints;
   breakdown: RecommendationBreakdown;
 }
@@ -64,6 +69,8 @@ export interface Recommendation {
   heroId: number;
   totalScore: number;
   winRate: number | null;
+  // Net lanes won in 100 against this lane, compared with the usual for the role.
+  laneNet: number | null;
   points: ScorePoints;
   breakdown: RecommendationBreakdown;
   suggestedPosition: number;
@@ -138,10 +145,18 @@ export interface CoachAdvice {
   games: number;
   source: "patch" | "older" | "yours" | null;
   start: NamedKey[];
+  startAtRank: boolean;
   core: Array<NamedKey & { share: number; minute: number }>;
   skills: NamedKey[];
   swaps: CoachAnswer[];
   answers: CoachAnswer[];
+}
+
+export interface BanSuggestion {
+  heroId: number;
+  chance: number;
+  harm: number;
+  hurts: PairPoints[];
 }
 
 export type SlotKind = "ally" | "enemy" | "ban";

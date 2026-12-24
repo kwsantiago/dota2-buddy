@@ -10,8 +10,8 @@ const ENEMY = 301;
 
 const heroes = [
   hero({ id: OFF_A, positions: [3], roles: ["Initiator", "Durable"] }),
-  hero({ id: OFF_B, positions: [3], roles: ["Durable"] }),
-  hero({ id: OFF_C, positions: [3], roles: ["Nuker"] }),
+  hero({ id: OFF_B, positions: [3], roles: ["Initiator", "Durable"] }),
+  hero({ id: OFF_C, positions: [3], roles: ["Initiator", "Durable"] }),
   hero({ id: CARRY_A, positions: [1], roles: ["Carry", "Escape"] }),
   hero({ id: CARRY_B, positions: [1], roles: ["Carry"] }),
   hero({ id: CARRY_C, positions: [1], roles: ["Carry"] }),
@@ -61,6 +61,21 @@ describe("role filtering", () => {
     });
     expect(recs[0].heroId).toBe(42);
     expect(recs[1].points.offRole).toBeLessThan(0);
+  });
+});
+
+describe("offlane fit", () => {
+  it("keeps a great matchup without tank or initiation under a real offlaner", () => {
+    const run = (yourRole: number, fit = true) =>
+      recommend({
+        ...base,
+        shape: { ...evenShape, [CARRY_A]: even },
+        matchups: matchup({ [CARRY_A]: { [ENEMY]: [50000, 0.6] } }),
+        draft: draft({ yourRole, enemyPicks: [ENEMY], factors: { ...DEFAULT_FACTORS, fit } }),
+      })[0].heroId;
+    expect(run(3)).not.toBe(CARRY_A);
+    expect(run(3, false)).toBe(CARRY_A);
+    expect(run(1)).toBe(CARRY_A);
   });
 });
 
@@ -159,6 +174,42 @@ describe("lane, scaling, and impact", () => {
     const recs = recommend({ ...base, shape, draft: draft({ yourRole: 3 }) });
     expect(find(recs, OFF_A).points.shape).toBeLessThan(-1);
     expect(find(recs, OFF_B).points.shape).toBe(0);
+  });
+});
+
+describe("real lane results", () => {
+  const lanes = (a: number, b: number, versusA: number) => ({
+    3: {
+      usual: 0,
+      heroes: {
+        [OFF_A]: { net: a, versus: { [ENEMY]: versusA } },
+        [OFF_B]: { net: b, versus: { [ENEMY]: b } },
+      },
+    },
+  });
+  const rolePrior = { 1: { [ENEMY]: 1000 } };
+  const run = (table: ReturnType<typeof lanes>, enemyPicks: number[] = [ENEMY]) =>
+    recommend({ ...base, rolePrior, lanes: table, draft: draft({ yourRole: 3, enemyPicks }) });
+
+  it("rewards the lane against this enemy, shown or likely", () => {
+    for (const enemies of [[ENEMY], []]) {
+      const recs = run(lanes(0, 0, 25), enemies);
+      expect(find(recs, OFF_A).points.lane).toBeCloseTo(1, 1);
+      expect(find(recs, OFF_A).laneNet).toBeGreaterThan(20);
+      expect(find(recs, OFF_B).points.lane).toBe(0);
+    }
+  });
+
+  it("gives no fixed bonus for good lanes, but charges for bad ones", () => {
+    const recs = run(lanes(30, -30, 30));
+    expect(find(recs, OFF_A).points.lane).toBe(0);
+    expect(find(recs, OFF_B).points.lane).toBeLessThan(-1);
+  });
+
+  it("replaces the net worth stand-in instead of adding to it", () => {
+    const shape = { ...evenShape, [OFF_A]: { ...even, lane: 10 } };
+    const recs = recommend({ ...base, shape, rolePrior, lanes: lanes(0, 0, 0), draft: draft({ yourRole: 3 }) });
+    expect(find(recs, OFF_A).points.shape).toBe(0);
   });
 });
 

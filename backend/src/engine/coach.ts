@@ -13,6 +13,7 @@ export interface LeagueGame {
 }
 
 export interface ItemInfo {
+  id: number;
   label: string;
   cost: number;
   // Big enough to be a decision of its own, not a component.

@@ -31,7 +31,7 @@ export interface ScoreFactors {
   impact: boolean;
   counter: boolean;
   synergy: boolean;
-  meta: boolean;
+  fit: boolean;
   winRate: boolean;
 }
 
@@ -41,7 +41,7 @@ export const DEFAULT_FACTORS: ScoreFactors = {
   impact: true,
   counter: true,
   synergy: true,
-  meta: true,
+  fit: true,
   winRate: false,
 };
 
@@ -67,7 +67,10 @@ export interface ScorePoints {
   hero: number;
   counter: number;
   team: number;
+  lane: number;
   shape: number;
+  // Position 3 only: a tank who can start fights.
+  fit: number;
   offRole: number;
 }
 
@@ -80,6 +83,8 @@ export interface RoleScore {
   role: number;
   totalScore: number;
   winRate: number | null;
+  // Net lanes won in 100 against this lane, compared with the usual for the role.
+  laneNet: number | null;
   points: ScorePoints;
   breakdown: RecommendationBreakdown;
 }
@@ -88,6 +93,8 @@ export interface Recommendation {
   heroId: number;
   totalScore: number;
   winRate: number | null;
+  // Net lanes won in 100 against this lane, compared with the usual for the role.
+  laneNet: number | null;
   points: ScorePoints;
   breakdown: RecommendationBreakdown;
   suggestedPosition: number;
