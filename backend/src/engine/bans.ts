@@ -1,7 +1,7 @@
 import type { Hero, HeroMetaTable, MatchupTable } from "../types.js";
-import { ROLES, type RolePrior } from "./opponents.js";
-import { NO_FIT, roleFit, type ItemShares } from "./role_fit.js";
-import { MIN_ROLE_SHARE, matchupEdge } from "./recommendation.js";
+import { OFFLANE, ROLES, playedIn, type RolePrior } from "./opponents.js";
+import { brings, type ItemShares } from "./role_fit.js";
+import { matchupEdge } from "./recommendation.js";
 
 export interface BanSuggestion {
   heroId: number;
@@ -32,11 +32,9 @@ export function suggestBans(inputs: Inputs, limit = 4): BanSuggestion[] {
   const { heroes, matchups, meta, rolePrior, roleWinRate, buys, role } = inputs;
   const good = new Set<number>();
   for (const at of role === 0 ? ROLES : [role]) {
-    const games = rolePrior[at] ?? {};
-    const total = Object.values(games).reduce((sum, n) => sum + n, 0);
     for (const hero of heroes) {
-      if ((games[hero.id] ?? 0) < total * MIN_ROLE_SHARE || total === 0) continue;
-      if (roleFit(hero, at, buys) === NO_FIT) continue;
+      if (!playedIn(rolePrior, hero.id, at)) continue;
+      if (at === OFFLANE && !Object.values(brings(hero, buys)).some(Boolean)) continue;
       if ((roleWinRate(hero.id, at)?.rate ?? 0) >= GOOD_PICK) good.add(hero.id);
     }
   }

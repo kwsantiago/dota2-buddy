@@ -62,7 +62,6 @@ const INITIAL_FACTORS: ScoreFactors = {
   impact: true,
   counter: true,
   synergy: true,
-  fit: true,
   winRate: false,
 };
 

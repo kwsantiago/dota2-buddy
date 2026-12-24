@@ -66,15 +66,14 @@ describe("role filtering", () => {
 
 describe("offlane fit", () => {
   it("keeps a great matchup without tank or initiation under a real offlaner", () => {
-    const run = (yourRole: number, fit = true) =>
+    const run = (yourRole: number) =>
       recommend({
         ...base,
         shape: { ...evenShape, [CARRY_A]: even },
         matchups: matchup({ [CARRY_A]: { [ENEMY]: [50000, 0.6] } }),
-        draft: draft({ yourRole, enemyPicks: [ENEMY], factors: { ...DEFAULT_FACTORS, fit } }),
+        draft: draft({ yourRole, enemyPicks: [ENEMY] }),
       })[0].heroId;
     expect(run(3)).not.toBe(CARRY_A);
-    expect(run(3, false)).toBe(CARRY_A);
     expect(run(1)).toBe(CARRY_A);
   });
 });

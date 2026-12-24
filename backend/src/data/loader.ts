@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { CoachData } from "../engine/coach.js";
+import type { RankedBuilds } from "../engine/build_choice.js";
 import type { LaneTable } from "../engine/lanes.js";
 import type { Hero, HeroMetaTable, MatchupTable } from "../types.js";
 import { forgetShapes } from "./hero_shape.js";
@@ -87,7 +88,7 @@ interface DataFileMeta {
 interface LaneFile {
   generatedAt: string;
   table: LaneTable;
-  starts: Record<string, string[]>;
+  builds?: RankedBuilds;
 }
 
 let matchupTable: MatchupTable = {};

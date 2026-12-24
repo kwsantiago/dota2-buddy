@@ -70,11 +70,6 @@ const FACTORS: Array<{ key: keyof ScoreFactors; label: string; title: string }> 
     label: "lane",
     title: "Real lane results against the enemies you will probably face. A hero who is good in every lane gets nothing extra, one who is bad in every lane loses points.",
   },
-  {
-    key: "fit",
-    label: "tank initiator",
-    title: "Position 3 only. Wants a tank who can start fights, from the kit or with Blink or Harpoon. Only one of the two costs points, neither goes to the bottom.",
-  },
   { key: "scale", label: "scaling", title: "Whether the hero holds up past 35 minutes. Only a weakness counts." },
   {
     key: "impact",
@@ -188,7 +183,7 @@ const PARTS: Array<[key: keyof ScorePoints, label: string]> = [
   ["counter", "counters"],
   ["team", "team"],
   ["lane", "lane"],
-  ["fit", "offlane fit"],
+  ["fit", "not an offlaner"],
   ["shape", "weak spots"],
 ];
 
@@ -333,14 +328,16 @@ function RecRow({
                 title={
                   key === "shape"
                     ? `scaling ${rec.breakdown.scaleScore ?? "-"}, impact ${rec.breakdown.impactScore ?? "-"}`
-                    : key === "lane" && rec.laneNet != null
+                    : key === "fit"
+                      ? "Position 3 brings a tank and an initiator. An ally who covers the missing one removes this, and the chance that a later pick covers it makes it smaller."
+                      : key === "lane" && rec.laneNet != null
                       ? `Expected to win ${rec.laneNet > 0 ? "+" : ""}${rec.laneNet} net lanes in 100 against this lane, compared with the usual for the role`
                       : key === "hero" && rec.winRate != null
                       ? `Wins ${(rec.winRate * 100).toFixed(1)}% in this role`
                       : undefined
                 }
               >
-                {label} <span className={pointColor(rec.points[key])}>{signed(rec.points[key])}</span>
+                {key === "fit" && rec.needs ? `team lacks ${rec.needs}` : label} <span className={pointColor(rec.points[key])}>{signed(rec.points[key])}</span>
               </span>
             ))}
             <button

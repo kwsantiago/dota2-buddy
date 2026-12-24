@@ -4,6 +4,7 @@ import type { Hero, HeroMetaTable, MatchupTable } from "../types.js";
 export type RolePrior = Record<number, Record<number, number>>;
 
 export const ROLES = [1, 2, 3, 4, 5];
+export const OFFLANE = 3;
 
 // Who you stand against for the first ten minutes.
 export const LANE_OPPONENTS: Record<number, number[]> = {
@@ -13,6 +14,23 @@ export const LANE_OPPONENTS: Record<number, number[]> = {
   4: [1, 5],
   5: [3, 4],
 };
+
+const COMMON_SHARE = 0.003;
+const FLEX_SHARE = 0.002;
+const FLEX_OWN_SHARE = 0.05;
+
+// A hero belongs in a role when it is common there. The offlane also takes a less
+// common hero when it is a real part of how that hero is played, like Phoenix. Only
+// there does the tank and initiator rule catch the odd ones, like Omniknight mid.
+export function playedIn(prior: RolePrior, heroId: number, role: number): boolean {
+  const games = prior[role]?.[heroId] ?? 0;
+  const total = Object.values(prior[role] ?? {}).reduce((sum, n) => sum + n, 0);
+  if (games === 0 || total === 0) return false;
+  const share = games / total;
+  if (share >= COMMON_SHARE || role !== OFFLANE) return share >= COMMON_SHARE;
+  const own = ROLES.reduce((sum, at) => sum + (prior[at]?.[heroId] ?? 0), 0);
+  return share >= FLEX_SHARE && games / own >= FLEX_OWN_SHARE;
+}
 
 export interface EnemyRoles {
   // Enemy hero -> role -> chance of that role.

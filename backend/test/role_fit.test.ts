@@ -1,27 +1,62 @@
 import { describe, expect, it } from "vitest";
 import { getHeroes } from "../src/data/loader.js";
-import { HALF_FIT, NO_FIT, roleFit } from "../src/engine/role_fit.js";
+import { NO_FIT, roleFit, teamFor } from "../src/engine/role_fit.js";
 
-const by = (name: string) => getHeroes().find((hero) => hero.localizedName === name)!;
+const heroes = getHeroes();
+const by = (name: string) => heroes.find((hero) => hero.localizedName === name)!;
+const games = (...names: string[]) => Object.fromEntries(names.map((name) => [by(name).id, 1000]));
+// Half the carries and mids here could cover the offlane, and no support can.
+const prior = {
+  1: games("Wraith King", "Anti-Mage"),
+  2: games("Dragon Knight", "Zeus"),
+  4: games("Mirana"),
+  5: games("Crystal Maiden"),
+};
+const fit = (name: string, allies: string[] = [], role = 3) =>
+  roleFit(by(name), role, {}, teamFor(allies.map(by), heroes, prior));
 
 describe("offlane fit", () => {
-  it("takes tanks who start fights from their kit", () => {
+  it("asks nothing of a tank who starts fights", () => {
     for (const name of ["Axe", "Wraith King", "Tidehunter", "Mars", "Legion Commander"]) {
-      expect(roleFit(by(name), 3), name).toBe(0);
+      expect(fit(name), name).toEqual({ points: 0, needs: null });
     }
   });
 
-  it("takes a tank who starts fights with Blink or Harpoon", () => {
+  it("counts Blink or Harpoon as a way to start fights", () => {
     const omni = by("Omniknight");
-    expect(roleFit(omni, 3)).toBe(HALF_FIT);
-    expect(roleFit(omni, 3, { [omni.id]: { harpoon: 0.88 } })).toBe(0);
-    expect(roleFit(omni, 3, { [omni.id]: { blink: 0.1 } })).toBe(HALF_FIT);
+    const team = teamFor([], heroes, prior);
+    expect(roleFit(omni, 3, {}, team).needs).toBe("initiator");
+    expect(roleFit(omni, 3, { [omni.id]: { harpoon: 0.88 } }, team).points).toBe(0);
+    expect(roleFit(omni, 3, { [omni.id]: { blink: 0.1 } }, team).points).toBeLessThan(0);
   });
 
-  it("puts heroes who do neither at the bottom, only on the offlane", () => {
+  it("lets Vengeful Spirit and Phoenix play it once an ally is the tank", () => {
+    for (const name of ["Vengeful Spirit", "Phoenix"]) {
+      expect(fit(name).needs, name).toBe("tank");
+      expect(fit(name, ["Dragon Knight"]).points, name).toBe(0);
+    }
+  });
+
+  it("costs more as the chance of a later tank runs out", () => {
+    const none = fit("Phoenix").points;
+    const some = fit("Phoenix", ["Anti-Mage"]).points;
+    const last = fit("Phoenix", ["Anti-Mage", "Zeus", "Mirana", "Crystal Maiden"]).points;
+    expect(none).toBeLessThan(0);
+    expect(some).toBeLessThan(none);
+    expect(last).toBeLessThan(some);
+    expect(last).toBeCloseTo(-2.5, 1);
+  });
+
+  it("does not call a support an initiator for buying Blink", () => {
+    const rubick = by("Rubick");
+    const team = teamFor([], heroes, prior);
+    expect(roleFit(rubick, 3, { [rubick.id]: { blink: 0.9 } }, team).points).toBe(NO_FIT);
+  });
+
+  it("keeps out heroes who bring neither, and only on the offlane", () => {
     for (const name of ["Sniper", "Weaver", "Riki", "Slark"]) {
-      expect(roleFit(by(name), 3), name).toBe(NO_FIT);
-      expect(roleFit(by(name), 1), name).toBe(0);
+      expect(fit(name, ["Dragon Knight"]).points, name).toBe(NO_FIT);
+      expect(fit(name, [], 1).points, name).toBe(0);
     }
   });
 });

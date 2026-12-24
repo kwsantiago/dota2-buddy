@@ -8,7 +8,7 @@ A local draft assistant for Dota 2 Ranked All Pick. Node backend + React fronten
 - **Recommendations** for your role (pos 1-5), ranked by the draft: matchups against the enemies shown, matchups against the likely ones still hidden, and team fit, minus points for a weak lane, scaling, or impact. Hero strength is a button, off by default (see [Scoring](#scoring)). Each card also shows how often the hero wins in that role, which does not change the order.
 - **Lane panel** shows who you will probably lane against, from the enemies shown so far and what people usually play.
 - **Watch for** lists common heroes still in the pool who would hurt the pick.
-- **Builds** with starting items, core items with timings, skill order, and items for the enemies shown. Your own guide for a hero goes in `backend/src/data/own_builds.ts` and replaces the data.
+- **Builds** with starting items, core items with timings, skill order, and items for the enemies shown. Every hero has one in every role: your own guide first, then league games on this patch, then ranked games at your rank, then the hero's main role. Your own guide for a hero goes in `backend/src/data/own_builds.ts`.
 - **"Why?" button** — click on any recommendation to get a short Claude-generated explanation of why that hero fits (or doesn't) in this specific draft situation.
 - **Pre-queue ban suggestions** for your role: heroes who show up often and hurt the most good picks.
 - **Player profile** — hero comfort ratings (1–5 stars, manually or via screenshot import). Claude vision reads your in-game Hero Stats page and extracts heroes + stats. You review and confirm before anything is saved. Stars only decide who shows up when the **pool** button is on. Your own record never changes the ranking.
@@ -35,7 +35,7 @@ npm run dev
 
 Open <http://localhost:5173>.
 
-Without a Stratz key the app still works. Win rates by role come from the copy in the repo, net worth at 10 minutes stands in for lane results, and starting items come from league games.
+Without a Stratz key the app still works. Win rates by role come from the copy in the repo, net worth at 10 minutes stands in for lane results, and builds come from league games only, which do not cover every role.
 
 Run `npm test` for the engine and data-integrity suite. The data tests validate
 whatever is in `backend/data/`, so run both fetch commands first to get full coverage.
@@ -47,11 +47,11 @@ All ranked data is from Crusader and Archon games, whatever `PLAYER_RANK` says. 
 `npm run fetch-data` needs no key and takes about two minutes. It reads OpenDota's public database for:
 
 - about two weeks of ranked Crusader and Archon drafts on the current patch, for matchups and ally pairs
-- 90 days of league games, for builds. A build uses the current patch when it has enough games, and says so when it does not.
+- 90 days of league games, for builds and for the items people buy into each enemy
 
 `npm run fetch-data -- --builds` refreshes only the builds.
 
-`npm run fetch-shape` refreshes win rates by role, real lane results by opponent, scaling, impact, and starting items at your rank. It takes about a minute and needs `STRATZ_API_KEY` in `backend/.env` ([get one free](https://stratz.com/api)).
+`npm run fetch-shape` refreshes win rates by role, real lane results by opponent, scaling, impact, starting items, item timings, and skill order at your rank. Stratz only says when each skill is first taken and maxed, so the order is worked out from that. It takes about a minute and needs `STRATZ_API_KEY` in `backend/.env` ([get one free](https://stratz.com/api)).
 
 Run both about once a week. An open app picks up the new data by itself, and warns you when either one is a week old.
 
@@ -75,7 +75,8 @@ The parts are win chance points and are simply added. Trained on 1.5 million dra
 - **Hero strength** is off by default. It is a real part of winning, but it is the same in every draft, so it puts the same heroes on top.
 - **Hidden enemies** count by chance: how often each hero is played in the open position, adjusted for bans and for who gets picked with and against the heroes shown. With hero strength on, only the change from the usual opponents counts, since a role win rate already includes them.
 - **Lane** uses real lane results against the enemies you will probably face. A bad laner loses points everywhere, a good one gains them only against opponents it beats. It weighs a little more than the data asks for, on purpose, to favor strong laning.
-- **Position 3** wants a tank who can start fights, from the kit or with Blink or Harpoon. Only one of the two costs 2 points, neither goes to the bottom.
+- **Position 3** brings a tank and an initiator, from the kit or with Blink or Harpoon. A hero with only one of them, like Vengeful Spirit or Phoenix, loses nothing when an ally covers the other. Before that it loses up to 2.5 points, less while a later teammate might still cover it. Teams with nobody who is both won about 1.3 points less in 157,000 ranked games. A hero with neither goes to the bottom.
+- **Rare roles** go under everyone else. A hero counts in a role when it is common there. The offlane also takes less common heroes when it is a real part of how they are played.
 - **Scaling and impact** only cost points when they are weak.
 
 ## Screenshot import
@@ -106,7 +107,7 @@ backend/
       hero_positions.ts        Curated position map (pos 1-5) for all heroes
       hero_shape.ts            Win rate, scaling, and impact by role
       opendota.ts              Ranked drafts and league games from OpenDota
-      stratz.ts                Lane results and starting items from Stratz
+      stratz.ts                Lane results and builds at your rank, from Stratz
       guard.ts                 Refuses a fetch too small to replace good data
       coach.ts                 Item and skill names
       own_builds.ts            Your written guides, used ahead of the data
@@ -114,9 +115,11 @@ backend/
       recommendation.ts        Scoring: counters, hidden enemies, lane, team
       opponents.ts             Who plays which position, and who is likely still hidden
       lanes.ts                 Real lane results by opponent
-      role_fit.ts              Position 3 as a tank who starts fights
+      role_fit.ts              What position 3 has to bring to this team
       coach.ts                 Builds, and items bought more into an enemy
       calibration.ts           Fits the counter baseline and shrinkage from the cached data
+      ranked_build.ts          Items and skill order from ranked games
+      build_choice.ts          Which build a card shows
       role_shape.ts            Turns role stats into scores, with lane.ts, scale.ts, rank.ts
       reasoning.ts             Per-hero "Why?" explanation via Claude, given the measured numbers
       bans.ts                  Pre-queue ban suggestions for your role
@@ -125,7 +128,7 @@ backend/
       screenshot.ts            Screenshot → hero stats extraction
     scripts/
       fetch-data.ts            Matchups, ally pairs, and builds
-      fetch-shape.ts           Role stats, lane results, and starting items
+      fetch-shape.ts           Role stats, lane results, and builds at your rank
       reload.ts                Hands new data to a running app
   data/                        Generated JSON and your profile (gitignored, except hero_shape.json)
   test/                        Engine, request, and data-integrity tests (vitest)

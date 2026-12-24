@@ -18,6 +18,7 @@ import { ITEMS, skillInfo } from "./data/coach.js";
 import { OWN_ANSWERS, OWN_BUILDS } from "./data/own_builds.js";
 import { roleGames, roleWinRate } from "./data/hero_shape.js";
 import { recommend } from "./engine/recommendation.js";
+import { chooseBuild } from "./engine/build_choice.js";
 import { answersFor, laneSwaps, type Answer } from "./engine/coach.js";
 import { laneOpponents, pickLift } from "./engine/opponents.js";
 import { explainPick } from "./engine/reasoning.js";
@@ -189,9 +190,8 @@ app.post("/api/coach", (req, res) => {
   }
   const { heroId, role, enemyHeroIds } = parsed.value;
   const coach = getCoach();
-  const key = `${heroId}-${role}`;
-  const ranked = OWN_BUILDS[key] ? null : getLanes()?.starts[key];
-  const build = OWN_BUILDS[key] ?? coach?.builds[key] ?? null;
+  const ranked = getLanes()?.builds ?? {};
+  const build = chooseBuild(heroId, role, OWN_BUILDS, coach?.builds ?? {}, ranked);
   const item = (key: string) => ({ key, label: ITEMS[key]?.label ?? key });
   const answers = (rows: Answer[]) => rows.map((row) => ({ ...item(row.key), against: row.against }));
   const laners = laneOpponents(
@@ -201,11 +201,12 @@ app.post("/api/coach", (req, res) => {
     roleGames()
   ).filter((row) => row.shown && row.chance >= 0.3);
   res.json({
-    ready: coach != null,
+    ready: build != null,
     games: build?.games ?? 0,
     source: build?.source ?? null,
-    start: (ranked ?? build?.start ?? []).map(item),
-    startAtRank: ranked != null,
+    fromRole: build?.fromRole ?? null,
+    start: build?.start.map(item) ?? [],
+    startAtRank: build?.startAtRank ?? false,
     core: build?.core.map((row) => ({ ...item(row.key), share: row.share, minute: row.minute })) ?? [],
     skills: build?.skills.map(skillInfo) ?? [],
     swaps: coach ? answers(laneSwaps(coach, role, [...new Set(laners.map((row) => row.heroId))])) : [],

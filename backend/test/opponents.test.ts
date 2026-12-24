@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { enemyRoles, hiddenChances, laneOpponents, pickLift } from "../src/engine/opponents.js";
+import { enemyRoles, hiddenChances, laneOpponents, pickLift, playedIn } from "../src/engine/opponents.js";
 import { hero, matchup, meta } from "./fixtures.js";
 
 const PA = hero({ id: 1, positions: [1] });
@@ -20,6 +20,21 @@ describe("enemy roles", () => {
     const five = [PA, AM, FLEX, CM, hero({ id: 5, positions: [2] })];
     const { open } = enemyRoles(five, prior);
     for (const chance of Object.values(open)) expect(chance).toBeCloseTo(0, 6);
+  });
+});
+
+describe("who plays a role", () => {
+  const prior = {
+    3: { 1: 99000, 2: 250, 3: 250, 4: 100 },
+    5: { 2: 1000, 3: 60000, 4: 100 },
+  };
+
+  it("takes common heroes and real flex picks, not a big hero's odd games", () => {
+    expect(playedIn(prior, 1, 3)).toBe(true);
+    expect(playedIn(prior, 2, 3)).toBe(true);
+    expect(playedIn(prior, 3, 3)).toBe(false);
+    expect(playedIn(prior, 4, 3)).toBe(false);
+    expect(playedIn({ 2: prior[3], 5: prior[5] }, 2, 2)).toBe(false);
   });
 });
 

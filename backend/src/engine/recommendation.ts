@@ -7,13 +7,14 @@ import {
 } from "../data/hero_shape.js";
 import { fitCounterModel, type CounterModel } from "./calibration.js";
 import type { LaneTable } from "./lanes.js";
-import { roleFit, type ItemShares } from "./role_fit.js";
+import { roleFit, teamFor, type ItemShares, type Team } from "./role_fit.js";
 import {
   LANE_OPPONENTS,
   ROLES,
   enemyRoles,
   hiddenChances,
   pickLift,
+  playedIn,
   type EnemyRoles,
   type RolePrior,
 } from "./opponents.js";
@@ -48,7 +49,6 @@ const LANE_POINTS = 0.04;
 const TAG_SYNERGY_POINTS = 1.5;
 // Rarely or never played in the queued role. Listed, but under every hero who is.
 const OFF_ROLE = -15;
-export const MIN_ROLE_SHARE = 0.003;
 const RISK_POINTS = -1;
 const MAX_RISKS = 3;
 
@@ -77,7 +77,7 @@ interface Context extends Inputs {
   popularity: Map<number, number>;
   // Role -> chance of each hero for a position nobody has shown.
   hidden: Record<number, Array<{ heroId: number; chance: number }>>;
-  roleTotals: Record<number, number>;
+  team: Team;
 }
 
 // reloadDynamicData swaps the tables wholesale rather than mutating them.
@@ -119,12 +119,10 @@ export function recommend(inputs: Inputs, limit = 0): Recommendation[] {
     allyModel: allies && Object.keys(allies).length > 0 ? modelFor(allies, meta, 1) : null,
     roles: enemyRoles(enemies, prior),
     used,
+    team: teamFor(allyHeroes, heroes, prior, inputs.buys),
     popularity,
     hidden: Object.fromEntries(
       ROLES.map((role) => [role, hiddenChances(prior[role] ?? {}, used, lift)])
-    ),
-    roleTotals: Object.fromEntries(
-      ROLES.map((role) => [role, Object.values(prior[role] ?? {}).reduce((sum, n) => sum + n, 0)])
     ),
   };
 
@@ -160,6 +158,7 @@ function recommendHero(hero: Hero, context: Context): Recommendation {
     hiddenCarry: context.factors.counter ? round1(hiddenEdge(hero, 1, context)) : 0,
     risks: risksFor(hero, context),
     laneNet: best.laneNet,
+    needs: best.needs,
     ...(yourRole === 0 ? { roleScores: rows } : {}),
   };
 }
@@ -180,6 +179,7 @@ function scoreRole(hero: Hero, role: number, context: Context): RoleScore {
     ? (record.rate * record.games + 0.5 * ROLE_PRIOR_GAMES) / (record.games + ROLE_PRIOR_GAMES)
     : 0.5;
   const lane = expectedLane(hero.id, role, context);
+  const fit = roleFit(hero, role, context.buys ?? {}, context.team);
   const points: ScorePoints = {
     hero: factors.winRate ? (base - 0.5) * 100 : 0,
     counter: factors.counter ? counterPoints(hero, context) : 0,
@@ -189,7 +189,7 @@ function scoreRole(hero: Hero, role: number, context: Context): RoleScore {
     shape: measured
       ? shapePoints(measured, { ...factors, lane: factors.lane && !context.lanes?.[role] })
       : 0,
-    fit: factors.fit ? roleFit(hero, role, context.buys) : 0,
+    fit: fit.points,
     offRole: playsRole(hero.id, role, inRole != null || shape != null, context) ? 0 : OFF_ROLE,
   };
   const total = 50 + Object.values(points).reduce((sum, value) => sum + value, 0);
@@ -198,6 +198,7 @@ function scoreRole(hero: Hero, role: number, context: Context): RoleScore {
     totalScore: round1(Math.max(0, Math.min(100, total))),
     winRate: record?.rate ?? null,
     laneNet: lane ? Math.round(lane.net) : null,
+    needs: fit.needs,
     points: Object.fromEntries(
       Object.entries(points).map(([key, value]) => [key, round1(value)])
     ) as unknown as ScorePoints,
@@ -236,9 +237,8 @@ function expectedLane(
 }
 
 function playsRole(heroId: number, role: number, measured: boolean, context: Context): boolean {
-  const total = context.roleTotals[role] ?? 0;
-  if (!measured || total === 0) return measured;
-  return (context.rolePrior?.[role]?.[heroId] ?? 0) / total >= MIN_ROLE_SHARE;
+  if (!measured || Object.keys(context.rolePrior?.[role] ?? {}).length === 0) return measured;
+  return playedIn(context.rolePrior ?? {}, heroId, role);
 }
 
 function shapePoints(shape: HeroShape, factors: ScoreFactors): number {

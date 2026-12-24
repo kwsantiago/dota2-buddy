@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { activeShape, roleGames, roleShape } from "../src/data/hero_shape.js";
 import { getAllies, getCoach, getHeroes, getLanes, getHeroMeta, getMatchups } from "../src/data/loader.js";
-import { HALF_FIT } from "../src/engine/role_fit.js";
+import { NO_FIT } from "../src/engine/role_fit.js";
 import { recommend } from "../src/engine/recommendation.js";
 import type { DraftState } from "../src/types.js";
 
@@ -25,7 +25,6 @@ const factors = {
   impact: true,
   counter: true,
   synergy: true,
-  fit: true,
   winRate: true,
 };
 
@@ -118,9 +117,26 @@ describe.skipIf(!ready)("drafts against every position and every hero", () => {
           { heroes, matchups, meta, profile: null, draft: draft(role, [enemy.id]), allies, rolePrior, lanes, buys },
           1
         );
-        if (!roleShape(top.heroId, role) || top.points.fit < HALF_FIT) misses.push(`role ${role} vs ${enemy.id}: ${top.heroId}`);
+        if (!roleShape(top.heroId, role) || top.points.fit <= NO_FIT) misses.push(`role ${role} vs ${enemy.id}: ${top.heroId}`);
       }
     }
     expect(misses).toEqual([]);
   }, 180000);
+
+  it("never puts a support or a pure carry near the top of the offlane", () => {
+    const wrong = new Set(
+      ["Rubick", "Silencer", "Juggernaut", "Sniper", "Weaver", "Crystal Maiden", "Lion"].map(
+        (name) => heroes.find((hero) => hero.localizedName === name)!.id
+      )
+    );
+    const misses: string[] = [];
+    for (const enemy of heroes) {
+      const top = recommend(
+        { heroes, matchups, meta, profile: null, draft: draft(3, [enemy.id]), allies, rolePrior, lanes, buys },
+        20
+      );
+      for (const rec of top) if (wrong.has(rec.heroId)) misses.push(`${rec.heroId} vs ${enemy.id}`);
+    }
+    expect(misses).toEqual([]);
+  }, 60000);
 });

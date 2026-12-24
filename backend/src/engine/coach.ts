@@ -24,7 +24,7 @@ export interface ItemInfo {
 
 export interface HeroBuild {
   games: number;
-  source: "patch" | "older" | "yours";
+  source: "patch" | "older" | "yours" | "ranked";
   start: string[];
   core: Array<{ key: string; share: number; minute: number }>;
   skills: number[];
@@ -177,6 +177,26 @@ function shares(games: LeagueGame[], keysOf: (game: LeagueGame) => Iterable<stri
   return Object.fromEntries([...counts].map(([key, n]) => [key, n / games.length]));
 }
 
+export function coreItems(
+  rows: HeroBuild["core"],
+  items: Record<string, ItemInfo>,
+  minShare: number
+): HeroBuild["core"] {
+  return rows
+    .filter((row) => row.share >= minShare)
+    .filter(
+      (row, _, kept) =>
+        !kept.some(
+          (other) =>
+            items[other.key]?.parts.includes(row.key) && other.share >= row.share * UPGRADED_SHARE
+        )
+    )
+    .sort((a, b) => b.share - a.share)
+    .slice(0, MAX_CORE)
+    .map((row) => ({ ...row, share: Math.round(row.share * 100) / 100 }))
+    .sort((a, b) => a.minute - b.minute);
+}
+
 export function buildCoach(
   games: LeagueGame[],
   items: Record<string, ItemInfo>,
@@ -205,24 +225,15 @@ export function buildCoach(
       games: rows.length,
       source: onPatch ? "patch" : "older",
       start: commonStart(rows, items),
-      core: [...times]
-        .map(([item, at]) => ({
+      core: coreItems(
+        [...times].map(([item, at]) => ({
           key: item,
-          share: Math.round((at.length / rows.length) * 100) / 100,
+          share: at.length / rows.length,
           minute: Math.round(median(at) / 60),
-        }))
-        .filter((row) => row.share >= CORE_SHARE)
-        .filter(
-          (row, _, kept) =>
-            !kept.some(
-              (other) =>
-                items[other.key]?.parts.includes(row.key) &&
-                other.share >= row.share * UPGRADED_SHARE
-            )
-        )
-        .sort((a, b) => b.share - a.share)
-        .slice(0, MAX_CORE)
-        .sort((a, b) => a.minute - b.minute),
+        })),
+        items,
+        CORE_SHARE
+      ),
       skills: commonSkills(rows, isSkill),
     };
   }

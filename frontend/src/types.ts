@@ -18,7 +18,6 @@ export interface ScoreFactors {
   impact: boolean;
   counter: boolean;
   synergy: boolean;
-  fit: boolean;
   winRate: boolean;
 }
 
@@ -45,7 +44,7 @@ export interface ScorePoints {
   team: number;
   lane: number;
   shape: number;
-  // Position 3 only: a tank who can start fights.
+  // Position 3 only: what the team would lack as a tank or initiator.
   fit: number;
   offRole: number;
 }
@@ -61,6 +60,8 @@ export interface RoleScore {
   winRate: number | null;
   // Net lanes won in 100 against this lane, compared with the usual for the role.
   laneNet: number | null;
+  // What the team would still lack with this hero on the offlane.
+  needs: "tank" | "initiator" | null;
   points: ScorePoints;
   breakdown: RecommendationBreakdown;
 }
@@ -71,6 +72,8 @@ export interface Recommendation {
   winRate: number | null;
   // Net lanes won in 100 against this lane, compared with the usual for the role.
   laneNet: number | null;
+  // What the team would still lack with this hero on the offlane.
+  needs: "tank" | "initiator" | null;
   points: ScorePoints;
   breakdown: RecommendationBreakdown;
   suggestedPosition: number;
@@ -143,7 +146,9 @@ export interface CoachAnswer extends NamedKey {
 export interface CoachAdvice {
   ready: boolean;
   games: number;
-  source: "patch" | "older" | "yours" | null;
+  source: "patch" | "older" | "yours" | "ranked" | null;
+  // The role this build is from, when the hero is hardly played in the one asked for.
+  fromRole: number | null;
   start: NamedKey[];
   startAtRank: boolean;
   core: Array<NamedKey & { share: number; minute: number }>;

@@ -11,9 +11,10 @@ import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
-import { ITEM_BY_ID } from "../data/coach.js";
+import { ITEM_BY_ID, ITEMS, isSkill } from "../data/coach.js";
 import { fetchLanes, startingItems, stratzStats } from "../data/stratz.js";
 import { reloadRunningApp } from "./reload.js";
+import { rankedBuild } from "../engine/ranked_build.js";
 import { laneTable } from "../engine/lanes.js";
 import { rankScore } from "../engine/rank.js";
 import { laneScores } from "../engine/lane.js";
@@ -238,8 +239,8 @@ save(
 console.log(`shape: ${Object.keys(heroesOut).length} heroes`);
 if (skipped.length > 0) console.log(`skipped: ${skipped.join(",")}`);
 
-console.log("Fetching lane results and starting items…");
-const { lanes, starts } = await fetchLanes(ids);
+console.log("Fetching lane results and builds at your rank…");
+const { lanes, starts, builds } = await fetchLanes(ids);
 const table = laneTable(lanes);
 const covered = Object.keys(table[3]?.heroes ?? {}).length;
 if (covered < ids.length / 2) throw new Error(`Only ${covered} offlaners came back. Lanes not written.`);
@@ -250,14 +251,19 @@ for (const row of lanes) {
   const key = `${row.heroId}-${row.role}`;
   laneGames[key] = (laneGames[key] ?? 0) + row.games / (row.role === 2 ? 1 : 2);
 }
+const startItems = Object.fromEntries(
+  Object.entries(starts)
+    .map(([key, rows]) => [key, startingItems(rows, laneGames[key] ?? 0, ITEM_BY_ID)] as const)
+    .filter(([, items]) => items.length > 0)
+);
+const ranked = Object.entries(builds).flatMap(([key, counts]) => {
+  const build = rankedBuild(counts, startItems[key] ?? [], ITEM_BY_ID, ITEMS, isSkill);
+  return build ? [[key, build] as const] : [];
+});
 save(join(dirname(OUT), "lanes.json"), {
   generatedAt: new Date().toISOString(),
   table,
-  starts: Object.fromEntries(
-    Object.entries(starts)
-      .map(([key, rows]) => [key, startingItems(rows, laneGames[key] ?? 0, ITEM_BY_ID)] as const)
-      .filter(([, items]) => items.length > 0)
-  ),
+  builds: Object.fromEntries(ranked),
 });
-console.log(`lanes: ${lanes.length} hero pairs`);
+console.log(`lanes: ${lanes.length} hero pairs, ${ranked.length} builds`);
 await reloadRunningApp();

@@ -17,12 +17,15 @@ function Icon({ entry, kind }: { entry: NamedKey; kind: "items" | "abilities" })
 }
 
 function sourceNote(advice: CoachAdvice): string {
+  if (advice.source === "ranked") {
+    return `From ${advice.games.toLocaleString("en-US")} ranked games at Crusader and Archon.`;
+  }
   if (advice.source === "yours") return "From your own guide.";
   if (advice.source === "patch") return `From ${advice.games} league games on this patch.`;
   if (advice.source === "older") {
     return `From ${advice.games} league games, mostly before this patch. Check the skills in game.`;
   }
-  return "Too few league games for item timings and skills in this role.";
+  return "No builds yet. Run npm run fetch-shape.";
 }
 
 export function HeroBuildCard({
@@ -117,6 +120,8 @@ export function HeroBuildCard({
       <div className="text-muted text-[10px]">
         {advice.startAtRank && "Starting items from ranked games at Crusader and Archon. "}
         {sourceNote(advice)}
+        {advice.fromRole != null &&
+          ` Hardly anyone plays this hero here, so this is its position ${advice.fromRole} build.`}
       </div>
     </div>
   );
