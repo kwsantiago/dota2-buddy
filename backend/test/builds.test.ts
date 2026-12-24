@@ -113,6 +113,17 @@ describe("choosing starting items", () => {
     expect(start({ "1-3": build("yours", ["m"]) }, {}, ranked)).toEqual(["m"]);
   });
 
+  it("finds the main role from league games alone, and keeps Quelling Blade off a borrowed offlane start", () => {
+    const league = {
+      "1-1": build("patch", ["quelling_blade", "tango", "branches", "circlet"], 40),
+      "1-4": build("patch", ["a", "b", "c"], 9),
+    };
+    const chosen = chooseBuild(1, 3, { own: {}, league, high: {}, ranked: {} } as never)!;
+    expect(chosen.fromRole).toBe(1);
+    expect(chosen.start).toEqual(["tango", "branches", "circlet"]);
+    expect(chooseBuild(1, 2, { own: {}, league, high: {}, ranked: {} } as never)!.start).toContain("quelling_blade");
+  });
+
   it("borrows the main role's start when this role has none", () => {
     const ranked = { "1-3": build("ranked", [], 300), "1-1": build("ranked", ["a", "b", "c"], 9000) };
     expect(start({}, {}, ranked)).toEqual(["a", "b", "c"]);

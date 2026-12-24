@@ -51,6 +51,7 @@ export interface Lift {
 }
 
 export interface CoachData {
+  generatedAt?: string;
   games: number;
   builds: Record<string, HeroBuild>;
   // Hero-role key -> league games and wins on this patch.
@@ -64,6 +65,8 @@ export interface CoachData {
 }
 
 const START_GOLD = 600;
+// Handed out for free, so they are not a choice.
+export const FREE = /^ward_/;
 const START_SHARE = 0.35;
 // Spends what is left on the next most common items.
 const FILL_SHARE = 0.15;
@@ -97,7 +100,7 @@ const bump = (map: Map<string, number>, key: string, by = 1) =>
 
 function startingItems(game: LeagueGame): string[] {
   return (game.buys ?? [])
-    .filter(([key, time]) => time <= 0 && key !== "ward_observer" && key !== "ward_sentry")
+    .filter(([key, time]) => time <= 0 && !FREE.test(key))
     .map(([key]) => key);
 }
 
@@ -343,7 +346,7 @@ export interface Answer {
 
 // Items this hero does buy that show up more against these enemies.
 export function answersFor(
-  coach: CoachData,
+  coach: CoachData | null,
   heroId: number,
   enemies: number[],
   own: Record<string, number[]> = {}
@@ -353,9 +356,9 @@ export function answersFor(
     for (const enemy of enemies) if (against.includes(enemy)) pushTo(found, key, { heroId: enemy });
   }
   for (const enemy of enemies) {
-    for (const lift of coach.versus[enemy] ?? []) {
+    for (const lift of coach?.versus[enemy] ?? []) {
       if (found.get(lift.key)?.some((row) => row.heroId === enemy)) continue;
-      if ((coach.buys[heroId]?.[lift.key] ?? 0) < HERO_BUYS_IT) continue;
+      if ((coach?.buys[heroId]?.[lift.key] ?? 0) < HERO_BUYS_IT) continue;
       pushTo(found, lift.key, { heroId: enemy, more: lift.more });
     }
   }

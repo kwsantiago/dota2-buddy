@@ -44,7 +44,10 @@ function recordLine({ share, rank, high, pro }: CoachAdvice["record"]): string {
     `Played in ${pct(share)} of games in this role`,
     rank && `wins ${pct(rank.rate)} at your rank`,
     high && `${pct(high.rate)} at Divine and Immortal`,
-    pro.games > 0 ? `pros ${pro.wins}-${pro.games - pro.wins} this patch` : "no pro games this patch",
+    pro &&
+      (pro.games > 0
+        ? `pros ${pro.wins}-${pro.games - pro.wins} this patch`
+        : "no pro games this patch"),
   ]
     .filter(Boolean)
     .join(", ");
@@ -184,6 +187,7 @@ export function HeroBuildCard({
       )}
       <div className="text-muted text-[10px]">
         {advice.startSource && `Starting items from ${START_SOURCE[advice.startSource]}. `}
+        {advice.startRole != null && `Starting items are from position ${advice.startRole}. `}
         {sourceNote(advice)}
         {advice.fromRole != null &&
           ` Hardly anyone plays this hero here, so this is its position ${advice.fromRole} build.`}

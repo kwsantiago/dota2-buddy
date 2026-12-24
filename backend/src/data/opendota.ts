@@ -174,5 +174,8 @@ export async function fetchLeagueGames(): Promise<LeagueGame[]> {
         WHERE p.match_id = c.match_id AND (p.player_slot < 128) <> (c.player_slot < 128))
     ) AS game FROM laners c WHERE c.farm = 1 OR (c.farm = 2 AND c.lane_role <> 2)`
   );
-  return rows.map((row) => row.game);
+  // These become object keys, so anything but plain ids is dropped.
+  return rows
+    .map((row) => row.game)
+    .filter((game) => Number.isInteger(game?.hero) && Number.isInteger(game?.role));
 }

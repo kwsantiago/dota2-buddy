@@ -159,6 +159,7 @@ export function getDataStatus() {
     generatedAt: fileMeta.generatedAt ?? null,
     source: fileMeta.source ?? null,
     games: fileMeta.games ?? null,
+    buildsGeneratedAt: coachData?.generatedAt ?? null,
     lanesGeneratedAt: laneData?.generatedAt ?? null,
   };
 }

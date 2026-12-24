@@ -118,7 +118,7 @@ export function BanSuggestionsModal({ open, onClose, heroes, role }: Props) {
                           {hero?.localizedName ?? `Hero ${s.heroId}`}
                         </div>
                         <div className="text-muted text-xs tabular-nums">
-                          on a team in {Math.round(s.chance * 100)}% of games
+                          on {Math.round(s.chance * 100)}% of enemy teams
                         </div>
                       </div>
                       <div className="text-[11px] text-muted mt-1">

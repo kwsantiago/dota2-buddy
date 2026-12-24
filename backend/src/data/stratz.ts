@@ -1,4 +1,4 @@
-import type { ItemInfo } from "../engine/coach.js";
+import { FREE, type ItemInfo } from "../engine/coach.js";
 import type { LaneRow } from "../engine/lanes.js";
 import { OFFLANE } from "../engine/opponents.js";
 import type { RankedCounts } from "../engine/ranked_build.js";
@@ -212,8 +212,6 @@ const START_GOLD = 600;
 // Low, so the gold gets spent. The most bought items still go in first.
 const START_SHARE = 0.1;
 const MIN_START_GAMES = 200;
-// Handed out for free, so they are not a choice.
-const FREE = /^ward_/;
 
 // Only 1 in 10 pro offlaners starts it, and it does not win more at any rank from
 // Legend up. The gold goes to lane stats instead.

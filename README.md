@@ -156,7 +156,7 @@ frontend/
 
 All config lives in `backend/.env` (gitignored). See `backend/.env.example` for the template.
 
-The API only answers this machine. Requests from other websites are refused, and so is any address that is not `localhost` or an IP, so with a wider `HOST` open the app by IP.
+The API only answers this machine. Requests from other websites are refused. There is no login, so `HOST` should stay on loopback.
 
 | Variable | Required | Description |
 |---|---|---|

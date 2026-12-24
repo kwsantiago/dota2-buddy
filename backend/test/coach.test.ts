@@ -49,6 +49,16 @@ describe("builds", () => {
     expect(build(many(20)).builds["1-1"].afterRunes).toEqual([]);
   });
 
+  it("does not spend the gold on free wards", () => {
+    const buys: LeagueGame["buys"] = [["ward_dispenser", -80], ["ward_dispenser", -80], ["tango", -80]];
+    const row = buildCoach(many(20, { buys }), { ...items, ward_dispenser: item(50) }, () => true);
+    expect(row.builds["1-1"].start).toEqual(["tango"]);
+  });
+
+  it("keeps the written guide's answers with no fetched data", () => {
+    expect(answersFor(null, 1, [7], { mkb: [7] }).map((row) => row.key)).toEqual(["mkb"]);
+  });
+
   it("fills the gold with the next most common item", () => {
     const buys: LeagueGame["buys"] = [["branches", -80], ["tango", -80]];
     const row = buildCoach(

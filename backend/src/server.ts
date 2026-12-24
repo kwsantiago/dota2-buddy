@@ -124,6 +124,7 @@ app.get("/api/bans", (req, res) => {
       rolePrior: roleGames(),
       roleWinRate,
       buys: getCoach()?.coreBuys,
+      proRecords: getCoach()?.records,
       role,
     }),
   });
@@ -192,7 +193,8 @@ function recordFor(heroId: number, role: number) {
     share: total > 0 ? (games[heroId] ?? 0) / total : 0,
     rank: own ? { games: own.games, rate: own.rate } : null,
     high: high?.wins != null ? { games: high.games, rate: high.wins / high.games } : null,
-    pro: getCoach()?.records?.[key] ?? { games: 0, wins: 0 },
+    // Unknown is not the same as none.
+    pro: getCoach()?.records ? (getCoach()?.records[key] ?? { games: 0, wins: 0 }) : null,
   };
 }
 
@@ -227,12 +229,13 @@ app.post("/api/coach", (req, res) => {
     start: build?.start.map(item) ?? [],
     afterRunes: build?.afterRunes?.map(item) ?? [],
     startSource: build?.startSource ?? null,
+    startRole: build?.startRole ?? null,
     record: recordFor(heroId, role),
     early: build?.early?.map((row) => ({ ...item(row.key), minute: row.minute, copies: row.copies })) ?? [],
     core: build?.core.map((row) => ({ ...item(row.key), share: row.share, minute: row.minute })) ?? [],
     skills: build?.skills.map(skillInfo) ?? [],
     swaps: coach ? answers(laneSwaps(coach, role, [...new Set(laners.map((row) => row.heroId))])) : [],
-    answers: coach ? answers(answersFor(coach, heroId, enemyHeroIds, OWN_ANSWERS[heroId])) : [],
+    answers: answers(answersFor(coach, heroId, enemyHeroIds, OWN_ANSWERS[heroId])),
   });
 });
 
@@ -374,7 +377,10 @@ wss.on("connection", (ws) => {
   ws.on("message", (raw) => {
     let msg: ClientToServerMessage;
     try {
-      msg = JSON.parse(raw.toString()) as ClientToServerMessage;
+      // `null` and bare values parse fine but have no type to read.
+      const parsed: unknown = JSON.parse(raw.toString());
+      if (!parsed || typeof parsed !== "object") throw new Error("not a message");
+      msg = parsed as ClientToServerMessage;
     } catch {
       send(ws, {
         type: "error",

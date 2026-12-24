@@ -92,6 +92,7 @@ function dataWarnings(status: DraftStore["dataStatus"]): string[] {
   };
   return [
     ...check("matchup data", status.generatedAt, "npm run fetch-data"),
+    ...check("league build data", status.buildsGeneratedAt, "npm run fetch-data"),
     ...check("lane and role data", status.lanesGeneratedAt, "npm run fetch-shape"),
   ];
 }

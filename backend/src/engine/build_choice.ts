@@ -1,4 +1,5 @@
 import type { CoachData, HeroBuild } from "./coach.js";
+import { OFFLANE } from "./opponents.js";
 
 export type RankedBuilds = Record<string, HeroBuild>;
 
@@ -12,6 +13,13 @@ export interface ChosenBuild extends HeroBuild {
   fromRole?: number;
   // Where the starting items are from, when that is not where the rest is from.
   startSource?: HeroBuild["source"];
+  // Set when only the starting items are borrowed from another role.
+  startRole?: number;
+}
+
+// A start made for another role was never checked for the offlane.
+function offlaneStart(start: string[]): string[] {
+  return start.filter((key) => key !== "quelling_blade");
 }
 
 function whole(build: HeroBuild | undefined): boolean {
@@ -37,8 +45,11 @@ function inRole(key: string, { own, league, high, ranked }: BuildSources): HeroB
 export function chooseBuild(heroId: number, role: number, sources: BuildSources): ChosenBuild | null {
   const { league, high, ranked } = sources;
   const key = (at: number) => `${heroId}-${at}`;
+  // League counts only stand in when no ranked ones were fetched.
+  const fetched = ROLES.some((at) => ranked[key(at)]);
+  const games = (at: number) => (fetched ? ranked : league)[key(at)]?.games ?? 0;
   const byGames = ROLES.filter((at) => ranked[key(at)] ?? league[key(at)]).sort(
-    (a, b) => (ranked[key(b)]?.games ?? 0) - (ranked[key(a)]?.games ?? 0)
+    (a, b) => games(b) - games(a)
   );
   const here = inRole(key(role), sources);
   const at = here ? role : byGames[0];
@@ -48,18 +59,25 @@ export function chooseBuild(heroId: number, role: number, sources: BuildSources)
 
   if (build.source !== "yours") {
     const start = [at, ...byGames]
-      .flatMap((from) => [
-        ...(league[key(from)]?.source === "patch" ? [league[key(from)]] : []),
-        high[key(from)],
-        ranked[key(from)],
-      ])
-      .find((from) => (from?.start.length ?? 0) >= FULL_START);
+      .flatMap((from) =>
+        [
+          ...(league[key(from)]?.source === "patch" ? [league[key(from)]] : []),
+          high[key(from)],
+          ranked[key(from)],
+        ].flatMap((found) =>
+          found
+            ? [{ ...found, start: role === OFFLANE && from !== OFFLANE ? offlaneStart(found.start) : found.start, from }]
+            : []
+        )
+      )
+      .find((found) => found.start.length >= FULL_START);
     if (start) {
       chosen = {
         ...chosen,
         start: start.start,
         afterRunes: start.afterRunes ?? [],
         ...(start.source !== build.source ? { startSource: start.source } : {}),
+        ...(start.from !== at ? { startRole: start.from } : {}),
       };
     }
   }

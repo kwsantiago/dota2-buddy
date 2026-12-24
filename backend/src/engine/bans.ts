@@ -1,6 +1,6 @@
 import type { Hero, HeroMetaTable, MatchupTable } from "../types.js";
-import { OFFLANE, ROLES, playedIn, type RolePrior } from "./opponents.js";
-import { brings, type ItemShares } from "./role_fit.js";
+import { OFFLANE, ROLES, type RolePrior } from "./opponents.js";
+import { PRO_OFFLANE_GAMES, brings, fillsRole, type ItemShares, type ProRecords } from "./role_fit.js";
 import { matchupEdge } from "./recommendation.js";
 
 export interface BanSuggestion {
@@ -19,6 +19,7 @@ interface Inputs {
   rolePrior: RolePrior;
   roleWinRate: (heroId: number, role: number) => { rate: number } | null;
   buys?: ItemShares;
+  proRecords?: ProRecords;
   // 0 means any role.
   role: number;
 }
@@ -29,12 +30,14 @@ const MAX_HURTS = 4;
 // A ban is worth how often the hero shows up times how much it hurts what you would
 // pick. Its own strength is left out: it could land on your team just as easily.
 export function suggestBans(inputs: Inputs, limit = 4): BanSuggestion[] {
-  const { heroes, matchups, meta, rolePrior, roleWinRate, buys, role } = inputs;
+  const { heroes, matchups, meta, rolePrior, roleWinRate, buys, proRecords, role } = inputs;
   const good = new Set<number>();
   for (const at of role === 0 ? ROLES : [role]) {
     for (const hero of heroes) {
-      if (!playedIn(rolePrior, hero.id, at)) continue;
-      if (at === OFFLANE && !Object.values(brings(hero, buys)).some(Boolean)) continue;
+      if (!fillsRole(hero.id, at, rolePrior, proRecords)) continue;
+      const pro = proRecords?.[`${hero.id}-${at}`]?.games ?? 0;
+      const offlaner = Object.values(brings(hero, buys)).some(Boolean) || pro >= PRO_OFFLANE_GAMES;
+      if (at === OFFLANE && !offlaner) continue;
       if ((roleWinRate(hero.id, at)?.rate ?? 0) >= GOOD_PICK) good.add(hero.id);
     }
   }

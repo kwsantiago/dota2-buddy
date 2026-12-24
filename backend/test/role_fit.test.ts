@@ -63,6 +63,14 @@ describe("offlane fit", () => {
     expect(at(["Dragon Knight"], 14).points).toBe(0);
   });
 
+  it("counts an unseen teammate who brings only the missing one", () => {
+    const tanky = { ...prior, 1: games("Spectre") };
+    const team = teamFor([], heroes, tanky);
+    expect(team.uncovered.tank).toBeLessThan(0.05);
+    expect(team.uncovered.initiator).toBeGreaterThan(0.4);
+    expect(roleFit(by("Phoenix"), 3, {}, team).points).toBeGreaterThan(-0.2);
+  });
+
   it("keeps out heroes who bring neither, and only on the offlane", () => {
     for (const name of ["Sniper", "Weaver", "Riki", "Slark"]) {
       expect(fit(name, ["Dragon Knight"]).points, name).toBe(NO_FIT);

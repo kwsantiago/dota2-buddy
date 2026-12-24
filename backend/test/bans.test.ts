@@ -45,6 +45,13 @@ describe("ban suggestions", () => {
     expect(rows).toEqual([]);
   });
 
+  it("treats a hero pros play on the offlane as one of your picks", () => {
+    const over = { rolePrior: { 3: { [WEAK]: 5000 }, 1: { [COMMON]: 9800, [RARE]: 200 } } };
+    expect(suggestBans(inputs(over))).toEqual([]);
+    const rows = suggestBans(inputs({ ...over, proRecords: { [`${GOOD}-3`]: { games: 30 } } }));
+    expect(rows[0].hurts.map((pair) => pair.heroId)).toEqual([GOOD]);
+  });
+
   it("covers every role at once, and returns nothing without data", () => {
     expect(suggestBans(inputs({ role: 0 })).length).toBeGreaterThan(0);
     expect(suggestBans(inputs({ rolePrior: {} }))).toEqual([]);

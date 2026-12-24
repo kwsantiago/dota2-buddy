@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "concurrently -n backend,frontend -c blue,magenta \"npm:dev -w backend\" \"npm:dev -w frontend\"",
     "build": "npm run build -w backend && npm run build -w frontend",
-    "fetch-data": "npm run fetch-data -w backend",
+    "fetch-data": "npm run fetch-data -w backend --",
     "fetch-shape": "npm run fetch-shape -w backend",
     "start": "npm run start -w backend",
     "test": "npm run test -w backend"

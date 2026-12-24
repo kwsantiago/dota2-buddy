@@ -7,16 +7,14 @@ import {
 } from "../data/hero_shape.js";
 import { fitCounterModel, type CounterModel } from "./calibration.js";
 import type { LaneTable } from "./lanes.js";
-import { PRO_OFFLANE_GAMES, roleFit, teamFor, type ItemShares, type Team } from "./role_fit.js";
+import { fillsRole, roleFit, teamFor, type ItemShares, type ProRecords, type Team } from "./role_fit.js";
 import {
   LANE_OPPONENTS,
   ROLES,
   enemyRoles,
   hiddenChances,
-  OFFLANE,
   pairLift,
   pickLift,
-  playedIn,
   teamCount,
   type EnemyRoles,
   type RolePrior,
@@ -69,7 +67,7 @@ interface Inputs {
   rolePrior?: RolePrior;
   lanes?: LaneTable;
   buys?: ItemShares;
-  proRecords?: Record<string, { games: number }>;
+  proRecords?: ProRecords;
 }
 
 interface Context extends Inputs {
@@ -250,10 +248,8 @@ function expectedLane(
 }
 
 function playsRole(heroId: number, role: number, measured: boolean, context: Context): boolean {
-  const pro = context.proRecords?.[`${heroId}-${role}`]?.games ?? 0;
-  if (role === OFFLANE && pro >= PRO_OFFLANE_GAMES) return true;
-  if (!measured || Object.keys(context.rolePrior?.[role] ?? {}).length === 0) return measured;
-  return playedIn(context.rolePrior ?? {}, heroId, role);
+  if (fillsRole(heroId, role, context.rolePrior ?? {}, context.proRecords)) return true;
+  return measured && Object.keys(context.rolePrior?.[role] ?? {}).length === 0;
 }
 
 function shapePoints(shape: HeroShape | null, key: keyof HeroShape): number {

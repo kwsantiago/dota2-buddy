@@ -161,11 +161,12 @@ export interface CoachAdvice {
   start: NamedKey[];
   afterRunes: NamedKey[];
   startSource: CoachAdvice["source"];
+  startRole: number | null;
   record: {
     share: number;
     rank: { games: number; rate: number } | null;
     high: { games: number; rate: number } | null;
-    pro: { games: number; wins: number };
+    pro: { games: number; wins: number } | null;
   };
   early: Array<NamedKey & { minute: number; copies: number }>;
   core: Array<NamedKey & { share: number; minute: number }>;

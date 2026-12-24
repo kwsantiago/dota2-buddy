@@ -239,6 +239,9 @@ save(
 console.log(`shape: ${Object.keys(heroesOut).length} heroes`);
 if (skipped.length > 0) console.log(`skipped: ${skipped.join(",")}`);
 
+// The role stats are saved, so the app gets them even if the lanes fail below.
+await reloadRunningApp();
+
 console.log("Fetching lane results and builds…");
 const { lanes, own, high } = await fetchLanes(ids);
 const table = laneTable(lanes);

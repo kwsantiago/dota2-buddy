@@ -19,12 +19,13 @@ const MIN_LEAGUE_GAMES = 500;
 
 async function main(): Promise<void> {
   mkdirSync(DATA_DIR, { recursive: true });
-  const written = process.argv.includes("--builds") || (await writeDrafts());
-  // The drafts are saved by now, so a failed build fetch must not hide them.
+  const written = !process.argv.includes("--builds") && (await writeDrafts());
+  // Either one may be saved without the other, and the app should get what there is.
+  let builds = false;
   try {
-    await writeBuilds();
+    builds = await writeBuilds();
   } finally {
-    if (written) await reloadRunningApp();
+    if (written || builds) await reloadRunningApp();
   }
 }
 
@@ -52,16 +53,17 @@ async function writeDrafts(): Promise<boolean> {
   return true;
 }
 
-async function writeBuilds(): Promise<void> {
+async function writeBuilds(): Promise<boolean> {
   console.log("Fetching league builds…");
   const coach = buildCoach(await fetchLeagueGames(), ITEMS, isSkill);
   if (coach.games < MIN_LEAGUE_GAMES) {
     console.error(`     Kept the old builds: only ${coach.games} league lanes came back.`);
     process.exitCode = 1;
-    return;
+    return false;
   }
-  writeJson("coach.json", coach);
+  writeJson("coach.json", { generatedAt: new Date().toISOString(), ...coach });
   console.log(`     saved ${Object.keys(coach.builds).length} builds`);
+  return true;
 }
 
 // Missing or unreadable counts as zero, so a first run is never blocked.
