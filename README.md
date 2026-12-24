@@ -84,7 +84,7 @@ Checked on Archon drafts the matchup tables had not seen, with only both teams' 
 - **Lane results** are real ones, against the enemies you will probably face.
 - **Position 3** brings a tank and an initiator, from the kit or with Blink or Harpoon. A hero with only one of them, like Vengeful Spirit or Phoenix, loses nothing when an ally covers the other. Before that it loses up to 2.5 points, less while a later teammate might still cover it. Teams with nobody who is both won about 1.3 points less in 157,000 ranked games. A hero with neither goes to the bottom, unless pros played it there at least 5 times this patch. Offlane starts leave out Quelling Blade, which 1 in 10 pro offlaners buys.
 - **Items into an enemy** are compared with what the same hero buys in the same role and patch otherwise, so an enemy gets no credit for its usual opponents or for a patch. Changes found this way in half the games showed up again in the other half 99.7% of the time. It says what pros do, not that the item caused a win.
-- **Rare roles** go under everyone else. A hero counts in a role when it is common there. The offlane also takes less common heroes when it is a real part of how they are played.
+- **Rare roles** go under everyone else. A hero counts in a role when it is common there. The offlane also takes less common heroes when it is a real part of how they are played, or when they are both a tank and an initiator.
 
 ## Screenshot import
 

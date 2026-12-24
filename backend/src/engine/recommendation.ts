@@ -203,7 +203,7 @@ function scoreRole(hero: Hero, role: number, context: Context): RoleScore {
     scale: factors.scale ? shapePoints(measured, "scale") : 0,
     impact: factors.impact ? shapePoints(measured, "impact") : 0,
     fit: fit.points,
-    offRole: playsRole(hero.id, role, inRole != null || shape != null, context) ? 0 : OFF_ROLE,
+    offRole: playsRole(hero, role, inRole != null || shape != null, context) ? 0 : OFF_ROLE,
   };
   const total = 50 + Object.values(points).reduce((sum, value) => sum + value, 0);
   return {
@@ -247,8 +247,8 @@ function expectedLane(
   return { net, points: clamp(net * LANE_POINTS, MAX_LANE_POINTS) };
 }
 
-function playsRole(heroId: number, role: number, measured: boolean, context: Context): boolean {
-  if (fillsRole(heroId, role, context.rolePrior ?? {}, context.proRecords)) return true;
+function playsRole(hero: Hero, role: number, measured: boolean, context: Context): boolean {
+  if (fillsRole(hero, role, context.rolePrior ?? {}, context.proRecords, context.buys)) return true;
   return measured && Object.keys(context.rolePrior?.[role] ?? {}).length === 0;
 }
 

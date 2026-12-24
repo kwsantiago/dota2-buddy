@@ -1,5 +1,5 @@
 import type { Hero } from "../types.js";
-import { OFFLANE, ROLES, enemyRoles, playedIn, type RolePrior } from "./opponents.js";
+import { FLEX_SHARE, OFFLANE, ROLES, enemyRoles, playedIn, type RolePrior } from "./opponents.js";
 
 // Hero -> item -> share of its league games as a core. Thin samples are left out.
 export type ItemShares = Record<number, Record<string, number>>;
@@ -61,15 +61,26 @@ export function teamFor(allies: Hero[], heroes: Hero[], prior: RolePrior, buys: 
   return { allies, uncovered };
 }
 
-// Common in the role at your rank, or picked there by pros on this patch.
+// Common in the role at your rank, or picked there by pros on this patch. A tank who
+// starts fights is an offlaner by nature, so it only needs enough games there, even
+// when most of its games are elsewhere, like Faceless Void.
 export function fillsRole(
-  heroId: number,
+  hero: Hero,
   role: number,
   prior: RolePrior,
-  records: ProRecords = {}
+  records: ProRecords = {},
+  buys: ItemShares = {}
 ): boolean {
-  const pro = records[`${heroId}-${role}`]?.games ?? 0;
-  return (role === OFFLANE && pro >= PRO_OFFLANE_GAMES) || playedIn(prior, heroId, role);
+  if (playedIn(prior, hero.id, role)) return true;
+  if (role !== OFFLANE) return false;
+  if ((records[`${hero.id}-${role}`]?.games ?? 0) >= PRO_OFFLANE_GAMES) return true;
+  const games = prior[role] ?? {};
+  const total = Object.values(games).reduce((sum, n) => sum + n, 0);
+  return (
+    total > 0 &&
+    (games[hero.id] ?? 0) / total >= FLEX_SHARE &&
+    Object.values(brings(hero, buys)).every(Boolean)
+  );
 }
 
 // What position 3 still has to bring, given who is on the team and who may join it.

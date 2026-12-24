@@ -34,7 +34,7 @@ export function suggestBans(inputs: Inputs, limit = 4): BanSuggestion[] {
   const good = new Set<number>();
   for (const at of role === 0 ? ROLES : [role]) {
     for (const hero of heroes) {
-      if (!fillsRole(hero.id, at, rolePrior, proRecords)) continue;
+      if (!fillsRole(hero, at, rolePrior, proRecords, buys)) continue;
       const pro = proRecords?.[`${hero.id}-${at}`]?.games ?? 0;
       const offlaner = Object.values(brings(hero, buys)).some(Boolean) || pro >= PRO_OFFLANE_GAMES;
       if (at === OFFLANE && !offlaner) continue;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getHeroes } from "../src/data/loader.js";
-import { NO_FIT, roleFit, teamFor } from "../src/engine/role_fit.js";
+import { NO_FIT, fillsRole, roleFit, teamFor } from "../src/engine/role_fit.js";
 
 const heroes = getHeroes();
 const by = (name: string) => heroes.find((hero) => hero.localizedName === name)!;
@@ -14,6 +14,23 @@ const prior = {
 };
 const fit = (name: string, allies: string[] = [], role = 3) =>
   roleFit(by(name), role, {}, teamFor(allies.map(by), heroes, prior));
+
+describe("who fills the offlane", () => {
+  const rare = (name: string, here: number) =>
+    fillsRole(by(name), 3, {
+      3: { [by(name).id]: here, [by("Axe").id]: 100000 - here },
+      1: { [by(name).id]: 40000 },
+    });
+
+  it("takes a tank who starts fights, even when it is mostly a carry", () => {
+    expect(rare("Faceless Void", 220)).toBe(true);
+    expect(rare("Faceless Void", 50)).toBe(false);
+  });
+
+  it("does not take a carry who only tanks", () => {
+    expect(rare("Spectre", 220)).toBe(false);
+  });
+});
 
 describe("offlane fit", () => {
   it("asks nothing of a tank who starts fights", () => {

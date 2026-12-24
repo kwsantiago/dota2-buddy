@@ -16,7 +16,7 @@ export const LANE_OPPONENTS: Record<number, number[]> = {
 };
 
 const COMMON_SHARE = 0.003;
-const FLEX_SHARE = 0.002;
+export const FLEX_SHARE = 0.002;
 const FLEX_OWN_SHARE = 0.05;
 
 // A hero belongs in a role when it is common there. The offlane also takes a less
