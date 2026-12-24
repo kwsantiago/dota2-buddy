@@ -1,5 +1,5 @@
 // Builds the draft tables and the build advice, and writes them to backend/data/.
-// Run every few days and after each Dota patch. Takes a few minutes, no key.
+// Run every few days and after each Dota patch. Takes up to ten minutes, no key.
 //
 //   npm run fetch-data
 //   npm run fetch-data -- --builds  (only the item and skill builds, a few seconds)

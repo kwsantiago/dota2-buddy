@@ -24,7 +24,7 @@ npm install
 cp backend/.env.example backend/.env
 # edit backend/.env: STRATZ_API_KEY is worth adding, the rest is optional
 
-# fetch matchups and builds (a few minutes, no key)
+# fetch matchups, builds, and item answers (up to 10 minutes the first time, no key)
 npm run fetch-data
 
 # fetch lane results and win rates by role (about a minute, needs STRATZ_API_KEY)
@@ -45,7 +45,7 @@ whatever is in `backend/data/`, so run both fetch commands first to get full cov
 
 Win rates, lane results, and how often heroes are played are from Crusader and Archon games, whatever `PLAYER_RANK` says. To use another bracket, change `CRUSADER_ARCHON` in `backend/src/data/stratz.ts` and `backend/src/scripts/fetch-shape.ts`.
 
-`npm run fetch-data` needs no key and takes a few minutes. It reads OpenDota's public database for:
+`npm run fetch-data` needs no key. It takes up to 10 minutes when it also redoes the year of league lanes, and less otherwise, because OpenDota limits requests per minute. It reads OpenDota's public database for:
 
 - about two weeks of ranked drafts from Crusader to Immortal on the current patch, for matchups and ally pairs. What a matchup adds came out the same at every rank, and all ranks together predicted held-out Archon games better than Archon and Crusader alone.
 - 90 days of league games, for builds
@@ -53,7 +53,7 @@ Win rates, lane results, and how often heroes are played are from Crusader and A
 
 `npm run fetch-data -- --builds` refreshes only the builds.
 
-`npm run fetch-shape` refreshes win rates by role, real lane results by opponent, scaling, impact, starting items, item timings, and skill order at your rank. Stratz only says when each skill is first taken and maxed, so the order is worked out from that. It takes about a minute and needs `STRATZ_API_KEY` in `backend/.env` ([get one free](https://stratz.com/api)).
+`npm run fetch-shape` refreshes win rates by role, real lane results by opponent, scaling, impact, and starting items, item timings, and skill order, both at your rank and at Divine and Immortal. Stratz only says when each skill is first taken and maxed, so the order is worked out from that. It takes about a minute and needs `STRATZ_API_KEY` in `backend/.env` ([get one free](https://stratz.com/api)).
 
 Run both about once a week. An open app picks up the new data by itself, and warns you when either one is a week old.
 
@@ -76,6 +76,7 @@ In a backtest on held-out drafts, matchups and hero strength each predicted wins
 
 - **Matchups** count in full, in measured win chance points.
 - **Laning, scaling, and impact** reward a strong hero and charge a weak one, up to 2, 1.2, and 1.2 points.
+- **Team** counts how well the hero does with each ally shown, measured the same way as a matchup.
 - **Win rate** in the role counts at 30%, up to 1.5 points, so it settles close calls and cannot outrank a real counter.
 
 Checked on Archon drafts the matchup tables had not seen, with only both teams' supports visible: offlaners the picker scored in the lowest fifth won 46.3% of 26,000 games, and those in the highest fifth won 56.2%.
@@ -114,7 +115,7 @@ backend/
       hero_positions.ts        Curated position map (pos 1-5) for all heroes
       hero_shape.ts            Win rate, scaling, and impact by role
       opendota.ts              Ranked drafts and league games from OpenDota
-      stratz.ts                Lane results and builds at your rank, from Stratz
+      stratz.ts                Lane results and ranked builds, from Stratz
       guard.ts                 Refuses a fetch too small to replace good data
       coach.ts                 Item and skill names
       own_builds.ts            Your written guides, used ahead of the data
@@ -135,8 +136,8 @@ backend/
       manager.ts               Player profile read/write, env defaults
       screenshot.ts            Screenshot → hero stats extraction
     scripts/
-      fetch-data.ts            Matchups, ally pairs, and builds
-      fetch-shape.ts           Role stats, lane results, and builds at your rank
+      fetch-data.ts            Matchups, ally pairs, builds, and item answers
+      fetch-shape.ts           Role stats, lane results, and ranked builds
       reload.ts                Hands new data to a running app
   data/                        Generated JSON and your profile (gitignored, except hero_shape.json)
   test/                        Engine, request, and data-integrity tests (vitest)
