@@ -7,14 +7,17 @@ import {
 } from "../data/hero_shape.js";
 import { fitCounterModel, type CounterModel } from "./calibration.js";
 import type { LaneTable } from "./lanes.js";
-import { roleFit, teamFor, type ItemShares, type Team } from "./role_fit.js";
+import { PRO_OFFLANE_GAMES, roleFit, teamFor, type ItemShares, type Team } from "./role_fit.js";
 import {
   LANE_OPPONENTS,
   ROLES,
   enemyRoles,
   hiddenChances,
+  OFFLANE,
+  pairLift,
   pickLift,
   playedIn,
+  teamCount,
   type EnemyRoles,
   type RolePrior,
 } from "./opponents.js";
@@ -24,6 +27,7 @@ import {
   type Hero,
   type HeroMetaTable,
   type MatchupTable,
+  type Outlook,
   type PlayerProfile,
   type Recommendation,
   type RoleScore,
@@ -31,21 +35,22 @@ import {
   type ScorePoints,
 } from "../types.js";
 
-// Every part is in win chance points, so the parts add up. Backtested on ranked
-// Crusader and Archon drafts: hero strength and the enemy matchups each earn a
-// weight of about 1. Hero strength is off by default, because the same few heroes
-// have it in every game and the draft should decide the order.
+// Points for comparing picks in this draft. Matchups are in measured win chance. Lane,
+// scaling, and impact are weighted on purpose, because that is how these picks are
+// chosen. Win rate has a say, but too small a one to outrank a real counter.
 
 const POOL_STARS = 3;
 // Even games added to a role win rate. A rare pick is mostly played by its
 // specialists, so a few hundred games say little about you on it.
 const ROLE_PRIOR_GAMES = 1000;
-// Points lost at the bottom of the scale. A weakness counts against a hero, but a
-// strength adds nothing, or the same all-round heroes would lead every draft.
-const SHAPE_POINTS = { lane: 2.4, scale: 1.6, impact: 1.6 };
+// Points at the top of the scale, and the same taken off at the bottom.
+const SHAPE_POINTS = { lane: 1.5, scale: 1.2, impact: 1.2 };
 // Points per net lane won in 100. Matchups show about 0.024, part of which the counter
-// score already holds. This is a little more on purpose, to favor strong laning.
-const LANE_POINTS = 0.04;
+// score already holds. This is more on purpose, to favor strong laning.
+const LANE_POINTS = 0.05;
+const MAX_LANE_POINTS = 2;
+const WIN_RATE_WEIGHT = 0.3;
+const MAX_WIN_RATE_POINTS = 1.5;
 const TAG_SYNERGY_POINTS = 1.5;
 // Rarely or never played in the queued role. Listed, but under every hero who is.
 const OFF_ROLE = -15;
@@ -64,6 +69,7 @@ interface Inputs {
   rolePrior?: RolePrior;
   lanes?: LaneTable;
   buys?: ItemShares;
+  proRecords?: Record<string, { games: number }>;
 }
 
 interface Context extends Inputs {
@@ -78,6 +84,7 @@ interface Context extends Inputs {
   // Role -> chance of each hero for a position nobody has shown.
   hidden: Record<number, Array<{ heroId: number; chance: number }>>;
   team: Team;
+  teams: number;
 }
 
 // reloadDynamicData swaps the tables wholesale rather than mutating them.
@@ -119,6 +126,7 @@ export function recommend(inputs: Inputs, limit = 0): Recommendation[] {
     allyModel: allies && Object.keys(allies).length > 0 ? modelFor(allies, meta, 1) : null,
     roles: enemyRoles(enemies, prior),
     used,
+    teams: teamCount(meta),
     team: teamFor(allyHeroes, heroes, prior, inputs.buys),
     popularity,
     hidden: Object.fromEntries(
@@ -155,7 +163,7 @@ function recommendHero(hero: Hero, context: Context): Recommendation {
     breakdown: best.breakdown,
     suggestedPosition: best.role,
     matchups,
-    hiddenCarry: context.factors.counter ? round1(hiddenEdge(hero, 1, context)) : 0,
+    outlook: outlookFor(hero, best.role, context),
     risks: risksFor(hero, context),
     laneNet: best.laneNet,
     needs: best.needs,
@@ -179,16 +187,23 @@ function scoreRole(hero: Hero, role: number, context: Context): RoleScore {
     ? (record.rate * record.games + 0.5 * ROLE_PRIOR_GAMES) / (record.games + ROLE_PRIOR_GAMES)
     : 0.5;
   const lane = expectedLane(hero.id, role, context);
-  const fit = roleFit(hero, role, context.buys ?? {}, context.team);
+  const fit = roleFit(
+    hero,
+    role,
+    context.buys ?? {},
+    context.team,
+    context.proRecords?.[`${hero.id}-${role}`]?.games
+  );
   const points: ScorePoints = {
-    hero: factors.winRate ? (base - 0.5) * 100 : 0,
+    hero: factors.winRate
+      ? clamp((base - 0.5) * 100 * WIN_RATE_WEIGHT, MAX_WIN_RATE_POINTS)
+      : 0,
     counter: factors.counter ? counterPoints(hero, context) : 0,
     team: factors.synergy ? teamPoints(hero, role, context) : 0,
-    lane: lane && factors.lane ? lane.points : 0,
     // Net worth at 10 minutes stands in for the lane until real results are fetched.
-    shape: measured
-      ? shapePoints(measured, { ...factors, lane: factors.lane && !context.lanes?.[role] })
-      : 0,
+    lane: factors.lane ? (lane?.points ?? shapePoints(measured, "lane")) : 0,
+    scale: factors.scale ? shapePoints(measured, "scale") : 0,
+    impact: factors.impact ? shapePoints(measured, "impact") : 0,
     fit: fit.points,
     offRole: playsRole(hero.id, role, inRole != null || shape != null, context) ? 0 : OFF_ROLE,
   };
@@ -211,7 +226,7 @@ function scoreRole(hero: Hero, role: number, context: Context): RoleScore {
 }
 
 // Net lanes this hero should win in 100 against the enemies who will be there, shown
-// or likely. Being good at lanes in general earns nothing, but being bad at them costs.
+// or likely, and the points for it.
 function expectedLane(
   heroId: number,
   role: number,
@@ -230,24 +245,19 @@ function expectedLane(
       if (row.heroId !== heroId) here += context.roles.open[facing] * row.chance * edge(row.heroId);
     }
   }
-  return {
-    net: own.net - table.usual + here,
-    points: LANE_POINTS * (here + Math.min(0, own.net - table.usual)),
-  };
+  const net = own.net - table.usual + here;
+  return { net, points: clamp(net * LANE_POINTS, MAX_LANE_POINTS) };
 }
 
 function playsRole(heroId: number, role: number, measured: boolean, context: Context): boolean {
+  const pro = context.proRecords?.[`${heroId}-${role}`]?.games ?? 0;
+  if (role === OFFLANE && pro >= PRO_OFFLANE_GAMES) return true;
   if (!measured || Object.keys(context.rolePrior?.[role] ?? {}).length === 0) return measured;
   return playedIn(context.rolePrior ?? {}, heroId, role);
 }
 
-function shapePoints(shape: HeroShape, factors: ScoreFactors): number {
-  let sum = 0;
-  for (const key of ["lane", "scale", "impact"] as const) {
-    if (!factors[key]) continue;
-    sum += SHAPE_POINTS[key] * Math.min(0, (shape[key] - 50) / 50);
-  }
-  return sum;
+function shapePoints(shape: HeroShape | null, key: keyof HeroShape): number {
+  return shape ? (SHAPE_POINTS[key] * (shape[key] - 50)) / 50 : 0;
 }
 
 // What the pairing adds beyond how strong the two heroes are, in points.
@@ -287,20 +297,55 @@ function counterPoints(hero: Hero, context: Context): number {
   return sum;
 }
 
-// Each likely hero for a position nobody has shown, weighted by its chance.
+// Who may still fill a position, given this pick: enemies pick into you, so a hero
+// that beats yours shows up a little more often than its popularity says.
+function hiddenRows(
+  hero: Hero,
+  role: number,
+  context: Context
+): Array<{ heroId: number; chance: number; points: number }> {
+  const rows = context.hidden[role]
+    .filter((row) => row.heroId !== hero.id)
+    .map((row) => ({
+      heroId: row.heroId,
+      chance:
+        row.chance * pairLift(context.matchups, context.meta, context.teams, hero.id, row.heroId),
+      points: counterEdge(hero.id, row.heroId, context),
+    }));
+  const total = rows.reduce((sum, row) => sum + row.chance, 0);
+  return total > 0 ? rows.map((row) => ({ ...row, chance: row.chance / total })) : [];
+}
+
 function hiddenEdge(hero: Hero, role: number, context: Context): number {
   const open = context.roles.open[role];
-  const rows = context.hidden[role].filter((row) => row.heroId !== hero.id);
-  if (!(open > 0) || rows.length === 0) return 0;
-  const average = (list: typeof rows) =>
-    list.reduce((sum, row) => sum + row.chance * counterEdge(hero.id, row.heroId, context), 0) /
-    list.reduce((sum, row) => sum + row.chance, 0);
-  const expected = average(rows);
-  if (!context.factors.winRate) return open * expected;
-  // A role win rate already includes the usual opponents, so beside it only the
-  // change this draft makes to them counts.
-  const usual = hiddenChances(context.rolePrior?.[role] ?? {}, new Set([hero.id]));
-  return open * (expected - average(usual));
+  if (!(open > 0)) return 0;
+  return (
+    open * hiddenRows(hero, role, context).reduce((sum, row) => sum + row.chance * row.points, 0)
+  );
+}
+
+// The core you meet first: their carry from the offlane side, their offlaner from the
+// safelane side, their mid from mid.
+const KEY_OPPONENT: Record<number, number> = { 1: 3, 2: 2, 3: 1, 4: 1, 5: 3 };
+const CLEAR_EDGE = 1;
+const MAX_NAMED = 3;
+
+function outlookFor(hero: Hero, role: number, context: Context): Outlook | null {
+  const facing = KEY_OPPONENT[role];
+  if (!facing || context.roles.open[facing] < 0.5) return null;
+  const rows = hiddenRows(hero, facing, context);
+  if (rows.length === 0) return null;
+  const sum = (list: typeof rows) => list.reduce((total, row) => total + row.chance, 0);
+  const bad = rows.filter((row) => row.points <= -CLEAR_EDGE);
+  return {
+    role: facing,
+    good: sum(rows.filter((row) => row.points >= CLEAR_EDGE)),
+    bad: sum(bad),
+    worst: bad
+      .sort((a, b) => a.chance * a.points - b.chance * b.points)
+      .slice(0, MAX_NAMED)
+      .map((row) => ({ heroId: row.heroId, points: round1(row.points) })),
+  };
 }
 
 // Common heroes still in the pool who would hurt this pick, worst first.
@@ -339,6 +384,10 @@ function tagSynergy(hero: Hero, allies: Hero[], yourRole: number): number {
   if (yourRole === 1 && allyRoles.has("Carry") && hero.roles.includes("Carry")) score -= 18;
   if (!allyRoles.has("Durable") && hero.roles.includes("Durable")) score += 12;
   return Math.max(0, Math.min(100, score));
+}
+
+function clamp(n: number, limit: number): number {
+  return Math.max(-limit, Math.min(limit, n));
 }
 
 function round1(n: number): number {

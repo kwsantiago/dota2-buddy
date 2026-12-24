@@ -4,7 +4,8 @@ import { coreItems, type HeroBuild, type ItemInfo } from "./coach.js";
 
 export interface RankedCounts {
   games: number;
-  items: Array<{ itemId: number; minute: number; games: number }>;
+  wins: number;
+  items: Array<{ itemId: number; copy: number; minute: number; games: number }>;
   // Kept apart by the source. The first pair only.
   boots: Array<{ itemId: number; minute: number; games: number }>;
   // How many games took the first point, or the last one, at each level.
@@ -17,6 +18,9 @@ const MIN_GAMES = 200;
 // The lower bars are only for a role where nothing is a common buy.
 const CORE_SHARES = [0.15, 0.08, 0.03, 0];
 const MIN_CORE = 3;
+const EARLY_MINUTE = 10;
+const EARLY_SHARE = 0.25;
+const MAX_EARLY = 4;
 const LEVELS = 10;
 const RANKS = 4;
 // Quas, Wex, and Exort take seven points.
@@ -86,19 +90,51 @@ export function skillOrder(counts: RankedCounts, isSkill: (id: number) => boolea
   return out;
 }
 
+function earlyItems(
+  counts: RankedCounts,
+  itemById: Map<number, { key: string; info: ItemInfo }>
+): NonNullable<HeroBuild["early"]> {
+  const early = counts.items.filter((row) => row.minute <= EARLY_MINUTE);
+  const share = (rows: typeof early) => rows.reduce((sum, row) => sum + row.games, 0) / counts.games;
+  return [...byKey(early, (row) => row.itemId)]
+    .flatMap(([id, rows]) => {
+      const item = itemById.get(id);
+      // Built from parts but too small for the core list, like Bracer or Magic Wand.
+      if (!item || item.info.finished || item.info.parts.length === 0) return [];
+      const first = rows.filter((row) => row.copy === 0);
+      const second = rows.filter((row) => row.copy === 1);
+      return [
+        {
+          key: item.key,
+          share: share(first),
+          minute: typical(first.map((row) => ({ at: row.minute, games: row.games }))),
+          copies: share(second) >= EARLY_SHARE ? 2 : 1,
+        },
+      ];
+    })
+    .filter((row) => row.share >= EARLY_SHARE)
+    .sort((a, b) => b.share - a.share)
+    .slice(0, MAX_EARLY)
+    .sort((a, b) => a.minute - b.minute)
+    .map(({ key, minute, copies }) => ({ key, minute, copies }));
+}
+
 export function rankedBuild(
   counts: RankedCounts,
   start: string[],
   itemById: Map<number, { key: string; info: ItemInfo }>,
   items: Record<string, ItemInfo>,
-  isSkill: (id: number) => boolean
+  isSkill: (id: number) => boolean,
+  source: "ranked" | "high" = "ranked"
 ): HeroBuild | null {
   if (counts.games < MIN_GAMES) return null;
   const boot = [...counts.boots]
     .filter((row) => itemById.get(row.itemId)?.info.finished)
     .sort((a, b) => b.games - a.games)
     .slice(0, 1);
-  const rows = [...byKey([...boot, ...counts.items], (row) => row.itemId)].flatMap(([id, list]) => {
+  const rows = [
+    ...byKey([...boot, ...counts.items.filter((row) => row.copy === 0)], (row) => row.itemId),
+  ].flatMap(([id, list]) => {
     const item = itemById.get(id);
     if (!item?.info.finished) return [];
     return [
@@ -112,8 +148,10 @@ export function rankedBuild(
   const cores = CORE_SHARES.map((share) => coreItems(rows, items, share));
   return {
     games: Math.round(counts.games),
-    source: "ranked",
+    wins: counts.wins,
+    source,
     start,
+    early: earlyItems(counts, itemById),
     core: cores.find((core) => core.length >= MIN_CORE) ?? cores[cores.length - 1],
     skills: skillOrder(counts, isSkill),
   };

@@ -41,7 +41,6 @@ export function Recommendations({ store }: Props) {
               draftAllies={draft.allyPicks}
               draftEnemies={draft.enemyPicks}
               yourRole={draft.yourRole}
-              strengthOn={draft.factors?.winRate === true}
               bans={draft.bans}
               factors={draft.factors}
               dataVersion={store.dataStatus?.dataLoadedAt ?? ""}
@@ -55,26 +54,26 @@ export function Recommendations({ store }: Props) {
 
 const FACTORS: Array<{ key: keyof ScoreFactors; label: string; title: string }> = [
   {
-    key: "winRate",
-    label: "hero strength",
-    title: "How often this hero wins in your role at Crusader and Archon. Off by default, so the draft decides the order.",
-  },
-  {
     key: "counter",
     label: "counters",
-    title: "What each matchup adds beyond how strong the two heroes are. Hidden positions count by how likely each hero is.",
+    title: "What each matchup adds beyond how strong the two heroes are. Hidden positions count by how likely each hero is. This has the most say.",
   },
   { key: "synergy", label: "team", title: "How well the hero does alongside your allies." },
   {
     key: "lane",
-    label: "lane",
-    title: "Real lane results against the enemies you will probably face. A hero who is good in every lane gets nothing extra, one who is bad in every lane loses points.",
+    label: "laning",
+    title: "Real lane results for this hero, against the enemies you will probably face.",
   },
-  { key: "scale", label: "scaling", title: "Whether the hero holds up past 35 minutes. Only a weakness counts." },
+  { key: "scale", label: "scaling", title: "How the hero holds up past 35 minutes." },
   {
     key: "impact",
     label: "impact",
-    title: "Tower damage, hero damage, and disables in long games, ranked inside the role. Only a weakness counts.",
+    title: "Tower damage, hero damage, and disables in long games, ranked inside the role.",
+  },
+  {
+    key: "winRate",
+    label: "win rate",
+    title: "How often the hero wins in your role at Crusader and Archon. Capped low, so it cannot outrank a real counter.",
   },
 ];
 
@@ -100,14 +99,11 @@ function dataWarnings(status: DraftStore["dataStatus"]): string[] {
 function ScoreLegend({ store }: { store: DraftStore }) {
   const factors = store.draft.factors;
   const poolOn = store.draft.poolOnly === true;
-  const strengthOn = factors?.winRate === true;
   const warnings = dataWarnings(store.dataStatus);
   return (
     <div className="px-4 py-2 border-b border-white/5 text-[10px] text-muted flex items-center gap-2 flex-wrap">
       <span className="text-slate-400 w-full">
-        {strengthOn
-          ? "Estimated win chance. Hero strength is on, so generally strong heroes lead more often."
-          : "Points of win chance this draft gives each hero, from the enemies shown and the likely ones still hidden."}
+        Points this draft gives each hero: matchups first, then laning, scaling, and impact, with a small say for win rate.
       </span>
       {warnings.map((warning) => (
         <span key={warning} className="text-enemy w-full">
@@ -179,13 +175,20 @@ const ROLE_NAME: Record<number, string> = {
 };
 
 const PARTS: Array<[key: keyof ScorePoints, label: string]> = [
-  ["hero", "hero"],
   ["counter", "counters"],
   ["team", "team"],
-  ["lane", "lane"],
+  ["lane", "laning"],
+  ["scale", "scaling"],
+  ["impact", "impact"],
   ["fit", "not an offlaner"],
-  ["shape", "weak spots"],
+  ["hero", "win rate"],
 ];
+
+const HIDDEN_CORE: Record<number, string> = {
+  1: "Their carry is",
+  2: "Their mid is",
+  3: "Their offlaner is",
+};
 
 function signed(points: number): string {
   return points > 0 ? `+${points.toFixed(1)}` : points.toFixed(1);
@@ -203,7 +206,6 @@ function RecRow({
   draftAllies,
   draftEnemies,
   yourRole,
-  strengthOn,
   bans,
   factors,
   dataVersion,
@@ -214,7 +216,6 @@ function RecRow({
   draftAllies: number[];
   draftEnemies: number[];
   yourRole: number;
-  strengthOn: boolean;
   bans: number[];
   factors: ScoreFactors | undefined;
   dataVersion: string;
@@ -283,14 +284,14 @@ function RecRow({
                   rec.totalScore < 50 ? "text-enemy" : "text-accent"
                 }`}
               >
-                {strengthOn ? `${rec.totalScore.toFixed(1)}%` : signed(rec.totalScore - 50)}
+                {signed(rec.totalScore - 50)}
               </div>
               <div className="text-[10px] text-muted mt-0.5">
                 {rec.points.offRole < 0 ? `rarely ${roleName}` : roleName}
                 {rec.winRate != null && (
                   <span
                     className={rec.winRate < 0.48 ? "text-enemy" : ""}
-                    title="How often this hero wins in this role at Crusader and Archon. Does not change the order unless hero strength is on."
+                    title="How often this hero wins in this role at Crusader and Archon."
                   >
                     {" "}· wins {(rec.winRate * 100).toFixed(1)}%
                   </span>
@@ -326,8 +327,8 @@ function RecRow({
                 key={key}
                 className="tabular-nums"
                 title={
-                  key === "shape"
-                    ? `scaling ${rec.breakdown.scaleScore ?? "-"}, impact ${rec.breakdown.impactScore ?? "-"}`
+                  key === "scale" || key === "impact"
+                    ? `${rec.breakdown[key === "scale" ? "scaleScore" : "impactScore"] ?? "-"} of 100 for this role`
                     : key === "fit"
                       ? "Position 3 brings a tank and an initiator. An ally who covers the missing one removes this, and the chance that a later pick covers it makes it smaller."
                       : key === "lane" && rec.laneNet != null
@@ -337,7 +338,7 @@ function RecRow({
                       : undefined
                 }
               >
-                {key === "fit" && rec.needs ? `team lacks ${rec.needs}` : label} <span className={pointColor(rec.points[key])}>{signed(rec.points[key])}</span>
+                {key === "fit" && rec.needs.length > 0 ? `team lacks ${rec.needs.join(" and ")}` : label} <span className={pointColor(rec.points[key])}>{signed(rec.points[key])}</span>
               </span>
             ))}
             <button
@@ -360,10 +361,16 @@ function RecRow({
             </button>
           </div>
           <PairList label="vs" rows={rec.matchups} heroById={heroById} />
-          {rec.hiddenCarry !== 0 && (
+          {rec.outlook && (
             <div className="text-[11px] text-muted mt-0.5">
-              likely carries{" "}
-              <span className={pointColor(rec.hiddenCarry)}>{signed(rec.hiddenCarry)}</span>
+              {HIDDEN_CORE[rec.outlook.role]} still hidden: good into{" "}
+              <span className="text-ally">{Math.round(rec.outlook.good * 100)}%</span> of likely
+              picks, bad into{" "}
+              <span className="text-enemy">{Math.round(rec.outlook.bad * 100)}%</span>
+              {rec.outlook.worst.length > 0 &&
+                ` (${rec.outlook.worst
+                  .map((row) => heroById.get(row.heroId)?.localizedName)
+                  .join(", ")})`}
             </div>
           )}
           <PairList label="watch for" rows={rec.risks} heroById={heroById} />
@@ -386,6 +393,7 @@ function RecRow({
           enemies={draftEnemies}
           heroById={heroById}
           dataVersion={dataVersion}
+          laneNet={rec.laneNet}
         />
       )}
     </div>

@@ -1,5 +1,5 @@
 // Builds the draft tables and the build advice, and writes them to backend/data/.
-// Run every few days and after each Dota patch. Takes about two minutes, no key.
+// Run every few days and after each Dota patch. Takes a few minutes, no key.
 //
 //   npm run fetch-data
 //   npm run fetch-data -- --builds  (only the item and skill builds, a few seconds)
@@ -29,7 +29,7 @@ async function main(): Promise<void> {
 }
 
 async function writeDrafts(): Promise<boolean> {
-  console.log("Fetching ranked Crusader and Archon drafts from OpenDota…");
+  console.log("Fetching ranked drafts, Crusader to Immortal, from OpenDota…");
   const { matchups, allies, meta, games } = await fetchDraftTables();
   const refusal = refuseDrafts({ heroes: Object.keys(meta).length, games }, savedHeroes());
   if (refusal && !process.argv.includes("--force")) {
@@ -44,7 +44,7 @@ async function writeDrafts(): Promise<boolean> {
     _meta: {
       generatedAt: new Date().toISOString(),
       source: "opendota",
-      bracket: "CRUSADER_ARCHON",
+      bracket: "CRUSADER_TO_IMMORTAL",
       games,
     },
   });

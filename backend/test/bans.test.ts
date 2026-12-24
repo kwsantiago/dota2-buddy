@@ -9,8 +9,6 @@ const heroes = [GOOD, WEAK, COMMON, RARE, HARMLESS].map((id) =>
 
 function inputs(over: Partial<Parameters<typeof suggestBans>[0]> = {}) {
   const table = meta(Object.fromEntries(heroes.map((h) => [h.id, 0.5])));
-  table[COMMON].pickRate = 30000;
-  table[RARE].pickRate = 500;
   return {
     heroes,
     meta: table,
@@ -18,7 +16,10 @@ function inputs(over: Partial<Parameters<typeof suggestBans>[0]> = {}) {
       [GOOD]: { [COMMON]: [50000, 0.46], [RARE]: [50000, 0.44], [HARMLESS]: [50000, 0.52] },
       [WEAK]: { [HARMLESS]: [50000, 0.4] },
     }),
-    rolePrior: { 3: { [GOOD]: 5000, [WEAK]: 5000 } },
+    rolePrior: {
+      3: { [GOOD]: 5000, [WEAK]: 5000 },
+      1: { [COMMON]: 9800, [RARE]: 200 },
+    },
     roleWinRate: (id: number) => ({ rate: id === GOOD ? 0.53 : 0.46 }),
     role: 3,
     ...over,

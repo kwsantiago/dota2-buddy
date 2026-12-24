@@ -10,58 +10,66 @@ const FULL_START = 3;
 export interface ChosenBuild extends HeroBuild {
   // Set when the hero is hardly played here and this is the build from its main role.
   fromRole?: number;
-  // The starting items are from ranked games while the rest is not.
-  startAtRank: boolean;
+  // Where the starting items are from, when that is not where the rest is from.
+  startSource?: HeroBuild["source"];
 }
 
 function whole(build: HeroBuild | undefined): boolean {
   return build != null && build.core.length >= FULL_CORE && build.skills.length >= FULL_SKILLS;
 }
 
-function inRole(
-  key: string,
-  own: Record<string, HeroBuild>,
-  league: CoachData["builds"],
-  ranked: RankedBuilds
-): HeroBuild | null {
+export interface BuildSources {
+  own: Record<string, HeroBuild>;
+  league: CoachData["builds"];
+  high: RankedBuilds;
+  ranked: RankedBuilds;
+}
+
+function inRole(key: string, { own, league, high, ranked }: BuildSources): HeroBuild | null {
   if (own[key]) return own[key];
   if (league[key]?.source === "patch" && whole(league[key])) return league[key];
+  if (whole(high[key])) return high[key];
   return ranked[key] ?? league[key] ?? null;
 }
 
-// Your guide, then league games on this patch, then ranked games at your rank, then
-// the hero's main role. Every hero ends up with a build in every role.
-export function chooseBuild(
-  heroId: number,
-  role: number,
-  own: Record<string, HeroBuild>,
-  league: CoachData["builds"],
-  ranked: RankedBuilds
-): ChosenBuild | null {
-  const keys = ROLES.map((at) => `${heroId}-${at}`);
-  const byGames = ROLES.filter((at) => ranked[`${heroId}-${at}`] ?? league[`${heroId}-${at}`]).sort(
-    (a, b) => (ranked[`${heroId}-${b}`]?.games ?? 0) - (ranked[`${heroId}-${a}`]?.games ?? 0)
+// Your guide, then league games on this patch, then Divine and Immortal, then your
+// rank, then the hero's main role. Every hero ends up with a build in every role.
+export function chooseBuild(heroId: number, role: number, sources: BuildSources): ChosenBuild | null {
+  const { league, high, ranked } = sources;
+  const key = (at: number) => `${heroId}-${at}`;
+  const byGames = ROLES.filter((at) => ranked[key(at)] ?? league[key(at)]).sort(
+    (a, b) => (ranked[key(b)]?.games ?? 0) - (ranked[key(a)]?.games ?? 0)
   );
-  const here = inRole(`${heroId}-${role}`, own, league, ranked);
+  const here = inRole(key(role), sources);
   const at = here ? role : byGames[0];
-  const build = here ?? (at ? inRole(`${heroId}-${at}`, own, league, ranked) : null);
+  const build = here ?? (at ? inRole(key(at), sources) : null);
   if (!build) return null;
-  let chosen: ChosenBuild = { ...build, startAtRank: false, ...(here ? {} : { fromRole: at }) };
+  let chosen: ChosenBuild = { ...build, ...(here ? {} : { fromRole: at }) };
 
   if (build.source !== "yours") {
-    // Starting items follow the lane, so ranked games at your level come first.
-    const full = (start: string[] | undefined) => (start?.length ?? 0) >= FULL_START;
-    const atRank = [at, ...byGames]
-      .map((from) => ranked[`${heroId}-${from}`]?.start)
-      .filter(full);
-    const start = full(ranked[`${heroId}-${at}`]?.start) || !full(build.start) ? atRank[0] : undefined;
-    if (start) chosen = { ...chosen, start, startAtRank: build.source !== "ranked" };
+    const start = [at, ...byGames]
+      .flatMap((from) => [
+        ...(league[key(from)]?.source === "patch" ? [league[key(from)]] : []),
+        high[key(from)],
+        ranked[key(from)],
+      ])
+      .find((from) => (from?.start.length ?? 0) >= FULL_START);
+    if (start) {
+      chosen = {
+        ...chosen,
+        start: start.start,
+        afterRunes: start.afterRunes ?? [],
+        ...(start.source !== build.source ? { startSource: start.source } : {}),
+      };
+    }
   }
+  // League logs are read for the big items only.
+  chosen.early ??= (high[key(at)] ?? ranked[key(at)])?.early ?? [];
+
   if (chosen.skills.length < FULL_SKILLS) {
     // Two skills can share one id in the ranked counts, which leaves the order short.
-    const known = keys
-      .map((key) => league[key])
-      .filter((build) => build?.skills.length >= FULL_SKILLS)
+    const known = ROLES.map((from) => league[key(from)])
+      .filter((from) => from?.skills.length >= FULL_SKILLS)
       .sort((a, b) => b.games - a.games)[0];
     if (known) chosen = { ...chosen, skills: known.skills };
   }

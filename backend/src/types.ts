@@ -40,7 +40,7 @@ export const DEFAULT_FACTORS: ScoreFactors = {
   impact: true,
   counter: true,
   synergy: true,
-  winRate: false,
+  winRate: true,
 };
 
 export interface DraftState {
@@ -52,6 +52,14 @@ export interface DraftState {
   yourSide: "radiant" | "dire";
   poolOnly?: boolean;
   factors?: ScoreFactors;
+}
+
+// How this pick stands against the core still hidden, by the chance of each hero.
+export interface Outlook {
+  role: number;
+  good: number;
+  bad: number;
+  worst: PairPoints[];
 }
 
 export interface RecommendationBreakdown {
@@ -66,7 +74,8 @@ export interface ScorePoints {
   counter: number;
   team: number;
   lane: number;
-  shape: number;
+  scale: number;
+  impact: number;
   // Position 3 only: what the team would lack as a tank or initiator.
   fit: number;
   offRole: number;
@@ -84,7 +93,7 @@ export interface RoleScore {
   // Net lanes won in 100 against this lane, compared with the usual for the role.
   laneNet: number | null;
   // What the team would still lack with this hero on the offlane.
-  needs: "tank" | "initiator" | null;
+  needs: Array<"tank" | "initiator">;
   points: ScorePoints;
   breakdown: RecommendationBreakdown;
 }
@@ -96,13 +105,12 @@ export interface Recommendation {
   // Net lanes won in 100 against this lane, compared with the usual for the role.
   laneNet: number | null;
   // What the team would still lack with this hero on the offlane.
-  needs: "tank" | "initiator" | null;
+  needs: Array<"tank" | "initiator">;
   points: ScorePoints;
   breakdown: RecommendationBreakdown;
   suggestedPosition: number;
   matchups: PairPoints[];
-  // Expected points against their carry while it is hidden. Part of `counter`.
-  hiddenCarry: number;
+  outlook: Outlook | null;
   risks: PairPoints[];
   roleScores?: RoleScore[];
   reasoning?: string;

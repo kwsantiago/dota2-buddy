@@ -49,13 +49,14 @@ describe.skipIf(!ready)("drafts against every position and every hero", () => {
   const rolePrior = roleGames();
   const lanes = getLanes()?.table;
   const buys = getCoach()?.coreBuys;
+  const proRecords = getCoach()?.records;
 
   it("scores every available hero for every role against every enemy", () => {
     const holes: string[] = [];
     for (const role of [0, 1, 2, 3, 4, 5]) {
       for (const enemy of heroes) {
         const recs = recommend(
-          { heroes, matchups, meta, profile: null, draft: draft(role, [enemy.id]), allies, rolePrior, lanes, buys },
+          { heroes, matchups, meta, profile: null, draft: draft(role, [enemy.id]), allies, rolePrior, lanes, buys, proRecords },
           0
         );
         const expected = heroes.filter((hero) => hero.id !== enemy.id);
@@ -99,7 +100,7 @@ describe.skipIf(!ready)("drafts against every position and every hero", () => {
 
   it("scores All by each hero's own roles", () => {
     const recs = recommend(
-      { heroes, matchups, meta, profile: null, draft: draft(0, [70]), allies, rolePrior, lanes, buys },
+      { heroes, matchups, meta, profile: null, draft: draft(0, [70]), allies, rolePrior, lanes, buys, proRecords },
       0
     );
     for (const rec of recs) {
@@ -114,7 +115,7 @@ describe.skipIf(!ready)("drafts against every position and every hero", () => {
     for (const role of [1, 2, 3, 4, 5]) {
       for (const enemy of heroes) {
         const [top] = recommend(
-          { heroes, matchups, meta, profile: null, draft: draft(role, [enemy.id]), allies, rolePrior, lanes, buys },
+          { heroes, matchups, meta, profile: null, draft: draft(role, [enemy.id]), allies, rolePrior, lanes, buys, proRecords },
           1
         );
         if (!roleShape(top.heroId, role) || top.points.fit <= NO_FIT) misses.push(`role ${role} vs ${enemy.id}: ${top.heroId}`);
@@ -132,7 +133,7 @@ describe.skipIf(!ready)("drafts against every position and every hero", () => {
     const misses: string[] = [];
     for (const enemy of heroes) {
       const top = recommend(
-        { heroes, matchups, meta, profile: null, draft: draft(3, [enemy.id]), allies, rolePrior, lanes, buys },
+        { heroes, matchups, meta, profile: null, draft: draft(3, [enemy.id]), allies, rolePrior, lanes, buys, proRecords },
         20
       );
       for (const rec of top) if (wrong.has(rec.heroId)) misses.push(`${rec.heroId} vs ${enemy.id}`);

@@ -5,10 +5,10 @@ A local draft assistant for Dota 2 Ranked All Pick. Node backend + React fronten
 ## Features
 
 - **Draft board** — click heroes to mark picks (left-click ally, right-click enemy, ctrl-click ban). Radiant/Dire side toggle. Round auto-advances from pick counts.
-- **Recommendations** for your role (pos 1-5), ranked by the draft: matchups against the enemies shown, matchups against the likely ones still hidden, and team fit, minus points for a weak lane, scaling, or impact. Hero strength is a button, off by default (see [Scoring](#scoring)). Each card also shows how often the hero wins in that role, which does not change the order.
+- **Recommendations** for your role (pos 1-5), ranked by the draft: matchups against the enemies shown and the likely ones still hidden, then laning, scaling, impact, and team fit. Win rate has a small say. Each card also shows how often the hero is played and wins in the role, at your rank, at Divine and Immortal, and in pro games.
 - **Lane panel** shows who you will probably lane against, from the enemies shown so far and what people usually play.
 - **Watch for** lists common heroes still in the pool who would hurt the pick.
-- **Builds** with starting items, core items with timings, skill order, and items for the enemies shown. Every hero has one in every role: your own guide first, then league games on this patch, then ranked games at your rank, then the hero's main role. Your own guide for a hero goes in `backend/src/data/own_builds.ts`.
+- **Builds** with starting items, core items with timings, skill order, and items for the enemies shown. Every hero has one in every role: your own guide first, then league games on this patch, then Divine and Immortal, then your rank, then the hero's main role. They include the small lane items, and tell an offlaner when the lane calls for another Bracer. Your own guide for a hero goes in `backend/src/data/own_builds.ts`.
 - **"Why?" button** — click on any recommendation to get a short Claude-generated explanation of why that hero fits (or doesn't) in this specific draft situation.
 - **Pre-queue ban suggestions** for your role: heroes who show up often and hurt the most good picks.
 - **Player profile** — hero comfort ratings (1–5 stars, manually or via screenshot import). Claude vision reads your in-game Hero Stats page and extracts heroes + stats. You review and confirm before anything is saved. Stars only decide who shows up when the **pool** button is on. Your own record never changes the ranking.
@@ -23,7 +23,7 @@ npm install
 cp backend/.env.example backend/.env
 # edit backend/.env: STRATZ_API_KEY is worth adding, the rest is optional
 
-# fetch matchups and builds (about 2 minutes, no key)
+# fetch matchups and builds (a few minutes, no key)
 npm run fetch-data
 
 # fetch lane results and win rates by role (about a minute, needs STRATZ_API_KEY)
@@ -42,11 +42,11 @@ whatever is in `backend/data/`, so run both fetch commands first to get full cov
 
 ## Data sources
 
-All ranked data is from Crusader and Archon games, whatever `PLAYER_RANK` says. To use another bracket, change the rank tiers in `backend/src/data/opendota.ts` and `CRUSADER_ARCHON` in `backend/src/data/stratz.ts` and `backend/src/scripts/fetch-shape.ts`.
+Win rates, lane results, and how often heroes are played are from Crusader and Archon games, whatever `PLAYER_RANK` says. To use another bracket, change `CRUSADER_ARCHON` in `backend/src/data/stratz.ts` and `backend/src/scripts/fetch-shape.ts`.
 
-`npm run fetch-data` needs no key and takes about two minutes. It reads OpenDota's public database for:
+`npm run fetch-data` needs no key and takes a few minutes. It reads OpenDota's public database for:
 
-- about two weeks of ranked Crusader and Archon drafts on the current patch, for matchups and ally pairs
+- about two weeks of ranked drafts from Crusader to Immortal on the current patch, for matchups and ally pairs. What a matchup adds came out the same at every rank, and all ranks together predicted held-out Archon games better than Archon and Crusader alone.
 - 90 days of league games, for builds and for the items people buy into each enemy
 
 `npm run fetch-data -- --builds` refreshes only the builds.
@@ -68,16 +68,20 @@ strong the two heroes are generally and you can explain over half of it:
 winRate(a vs b) ≈ 0.5 + beta * (globalWinRate(a) - globalWinRate(b))
 ```
 
-So the counter score uses only what is left after that baseline, shrunk toward zero by `games / (games + prior)`. A hero that beats everyone equally gets nothing there and earns its place through hero strength instead.
+So the counter score uses only what is left after that baseline, shrunk toward zero by `games / (games + prior)`. A hero that beats everyone equally gets nothing there.
 
-The parts are win chance points and are simply added. Trained on 1.5 million drafts and tested on later ones, hero strength and counters each earned a weight of about 1. Against five known enemies they move one hero's chance by a similar amount.
+In a backtest on held-out drafts, matchups and hero strength each predicted wins about as well as the other. The picker does not weigh them that way. It is built to answer the draft, so these are choices, in order of pull:
 
-- **Hero strength** is off by default. It is a real part of winning, but it is the same in every draft, so it puts the same heroes on top.
-- **Hidden enemies** count by chance: how often each hero is played in the open position, adjusted for bans and for who gets picked with and against the heroes shown. With hero strength on, only the change from the usual opponents counts, since a role win rate already includes them.
-- **Lane** uses real lane results against the enemies you will probably face. A bad laner loses points everywhere, a good one gains them only against opponents it beats. It weighs a little more than the data asks for, on purpose, to favor strong laning.
-- **Position 3** brings a tank and an initiator, from the kit or with Blink or Harpoon. A hero with only one of them, like Vengeful Spirit or Phoenix, loses nothing when an ally covers the other. Before that it loses up to 2.5 points, less while a later teammate might still cover it. Teams with nobody who is both won about 1.3 points less in 157,000 ranked games. A hero with neither goes to the bottom.
+- **Matchups** count in full, in measured win chance points.
+- **Laning, scaling, and impact** reward a strong hero and charge a weak one, up to 2, 1.2, and 1.2 points.
+- **Win rate** in the role counts at 30%, up to 1.5 points, so it settles close calls and cannot outrank a real counter.
+
+Checked on Archon drafts the matchup tables had not seen, with only both teams' supports visible: offlaners the picker scored in the lowest fifth won 46.3% of 26,000 games, and those in the highest fifth won 56.2%.
+
+- **Hidden enemies** count by chance: how often each hero is played in the open position, adjusted for bans and for who gets picked with and against the heroes shown. Your own pick counts too, since enemies pick into it. Each card says how much of the likely cores is good or bad for the hero.
+- **Lane results** are real ones, against the enemies you will probably face.
+- **Position 3** brings a tank and an initiator, from the kit or with Blink or Harpoon. A hero with only one of them, like Vengeful Spirit or Phoenix, loses nothing when an ally covers the other. Before that it loses up to 2.5 points, less while a later teammate might still cover it. Teams with nobody who is both won about 1.3 points less in 157,000 ranked games. A hero with neither goes to the bottom, unless pros played it there at least 5 times this patch. Offlane starts leave out Quelling Blade, which 1 in 10 pro offlaners buys.
 - **Rare roles** go under everyone else. A hero counts in a role when it is common there. The offlane also takes less common heroes when it is a real part of how they are played.
-- **Scaling and impact** only cost points when they are weak.
 
 ## Screenshot import
 

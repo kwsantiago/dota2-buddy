@@ -16,9 +16,46 @@ function Icon({ entry, kind }: { entry: NamedKey; kind: "items" | "abilities" })
   );
 }
 
+const START_SOURCE: Record<NonNullable<CoachAdvice["source"]>, string> = {
+  yours: "your guide",
+  patch: "league games on this patch",
+  older: "older league games",
+  high: "Divine and Immortal",
+  ranked: "Crusader and Archon",
+};
+
+const OFFLANE = 3;
+// Net lanes in 100, compared with the usual for the role.
+const ROUGH_LANE = -5;
+
+// Bracers are how an offlaner gets tanky enough to stay in a lane it is losing.
+function bracerNote(early: CoachAdvice["early"], role: number, laneNet: number | null): string | null {
+  if (role !== OFFLANE) return null;
+  const has = early.find((item) => item.key === "bracer");
+  const rough = laneNet !== null && laneNet <= ROUGH_LANE;
+  if (has && has.copies >= 2) return null;
+  if (rough) return has ? "Rough lane, get a second Bracer." : "Rough lane, get a Bracer.";
+  return has ? "Second Bracer if you are not tanky enough." : null;
+}
+
+function recordLine({ share, rank, high, pro }: CoachAdvice["record"]): string {
+  const pct = (rate: number) => `${(rate * 100).toFixed(1)}%`;
+  return [
+    `Played in ${pct(share)} of games in this role`,
+    rank && `wins ${pct(rank.rate)} at your rank`,
+    high && `${pct(high.rate)} at Divine and Immortal`,
+    pro.games > 0 ? `pros ${pro.wins}-${pro.games - pro.wins} this patch` : "no pro games this patch",
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
 function sourceNote(advice: CoachAdvice): string {
   if (advice.source === "ranked") {
     return `From ${advice.games.toLocaleString("en-US")} ranked games at Crusader and Archon.`;
+  }
+  if (advice.source === "high") {
+    return `From ${advice.games.toLocaleString("en-US")} ranked games at Divine and Immortal.`;
   }
   if (advice.source === "yours") return "From your own guide.";
   if (advice.source === "patch") return `From ${advice.games} league games on this patch.`;
@@ -34,12 +71,14 @@ export function HeroBuildCard({
   enemies,
   heroById,
   dataVersion,
+  laneNet,
 }: {
   heroId: number;
   role: number;
   enemies: number[];
   heroById: Map<number, Hero>;
   dataVersion: string;
+  laneNet: number | null;
 }) {
   const key = `${heroId}|${role}|${enemies.join(",")}|${dataVersion}`;
   const [advice, setAdvice] = useState<CoachAdvice | null>(() => saved.get(key) ?? null);
@@ -72,6 +111,8 @@ export function HeroBuildCard({
 
   if (!advice) return null;
 
+  const bracer = bracerNote(advice.early, role, laneNet);
+
   const answers = (rows: CoachAnswer[]) =>
     rows.map((row) => (
       <span key={row.key} className="flex items-center gap-1.5">
@@ -88,14 +129,38 @@ export function HeroBuildCard({
 
   return (
     <div className="mt-2 ml-9 space-y-2 text-[11px] text-slate-300">
+      <div className="text-muted">{recordLine(advice.record)}</div>
       {advice.start.length > 0 && (
         <Row label="Start">
           {advice.start.map((item, i) => (
             <Icon key={i} entry={item} kind="items" />
           ))}
+          {advice.afterRunes.length > 0 && (
+            <span className="flex items-center gap-1">
+              then
+              {advice.afterRunes.map((item) => (
+                <Icon key={item.key} entry={item} kind="items" />
+              ))}
+              with rune gold
+            </span>
+          )}
         </Row>
       )}
       {advice.swaps.length > 0 && <Row label="This lane">{answers(advice.swaps)}</Row>}
+      {(advice.early.length > 0 || bracer) && (
+        <Row label="Lane">
+          {advice.early.map((item) => (
+            <span key={item.key} className="flex items-center gap-1">
+              <Icon entry={item} kind="items" />
+              <span className="text-muted">
+                {item.copies > 1 && `x${item.copies} `}
+                {item.minute}m
+              </span>
+            </span>
+          ))}
+          {bracer && <span>{bracer}</span>}
+        </Row>
+      )}
       {advice.core.length > 0 && (
         <Row label="Core">
           {advice.core.map((item) => (
@@ -118,7 +183,7 @@ export function HeroBuildCard({
         </Row>
       )}
       <div className="text-muted text-[10px]">
-        {advice.startAtRank && "Starting items from ranked games at Crusader and Archon. "}
+        {advice.startSource && `Starting items from ${START_SOURCE[advice.startSource]}. `}
         {sourceNote(advice)}
         {advice.fromRole != null &&
           ` Hardly anyone plays this hero here, so this is its position ${advice.fromRole} build.`}

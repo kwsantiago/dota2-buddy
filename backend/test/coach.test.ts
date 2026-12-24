@@ -23,6 +23,7 @@ const game = (over: Partial<LeagueGame> = {}): LeagueGame => ({
   hero: 1,
   role: 1,
   current: true,
+  won: true,
   buys: [["tango", -80], ["branches", -80], ["branches", -80], ["yasha", 900], ["manta", 1300]],
   skills: [10, 11, 10, 11, 10, 12, 10, 11, 11, 13],
   enemies: [[9, 3]],
@@ -38,6 +39,46 @@ describe("builds", () => {
     expect(row.core.map((c) => c.key)).toEqual(["manta"]);
     expect(row.skills).toEqual(game().skills);
     expect(row.source).toBe("patch");
+  });
+
+  it("shows a stat start with the Tango bought at the runes", () => {
+    const later: LeagueGame["buys"] = [["branches", -80], ["branches", -80], ["tango", 20], ["yasha", 900]];
+    const row = build([...many(14, { buys: later }), ...many(6)]).builds["1-1"];
+    expect(row.start).toEqual(["branches", "branches"]);
+    expect(row.afterRunes).toEqual(["tango"]);
+    expect(build(many(20)).builds["1-1"].afterRunes).toEqual([]);
+  });
+
+  it("fills the gold with the next most common item", () => {
+    const buys: LeagueGame["buys"] = [["branches", -80], ["tango", -80]];
+    const row = buildCoach(
+      [...many(15, { buys }), ...many(5, { buys: [...buys, ["ring", -80]] })],
+      { ...items, ring: item(175) },
+      () => true
+    ).builds["1-1"];
+    expect(row.start).toEqual(["branches", "ring", "tango"]);
+  });
+
+  it("starts Quelling Blade on the offlane only when most pros do", () => {
+    const quelling = { ...items, quelling_blade: item(100) };
+    const start = (role: number, taken: number) =>
+      buildCoach(
+        [
+          ...many(taken, { role, buys: [["quelling_blade", -80]] }),
+          ...many(20 - taken, { role, buys: [["branches", -80]] }),
+        ],
+        quelling,
+        () => true
+      ).builds[`1-${role}`].start;
+    expect(start(3, 9)).not.toContain("quelling_blade");
+    expect(start(3, 12)).toContain("quelling_blade");
+    expect(start(1, 9)).toContain("quelling_blade");
+  });
+
+  it("never lists a part as a goal, and counts wins on this patch only", () => {
+    const coach = build([...many(12), ...many(8, { won: false }), ...many(5, { current: false })]);
+    expect(coach.records["1-1"]).toEqual({ games: 20, wins: 12 });
+    expect(build(many(20, { buys: [["yasha", 900], ["mkb", 1300]] })).builds["1-1"].core.map((c) => c.key)).toEqual(["mkb"]);
   });
 
   it("falls back to older games and says so", () => {

@@ -15,7 +15,7 @@ const USUAL_BUY = 0.5;
 // ranked games. This is the cost when that is certain, so with nobody shown yet it
 // comes out near the measured number.
 const GAP_POINTS = -2.5;
-// Neither one is not an offlaner, whoever is on the team.
+// Neither one, and pros do not play it there either.
 export const NO_FIT = -15;
 
 export function brings(hero: Hero, buys: ItemShares = {}): Record<Need, boolean> {
@@ -27,6 +27,11 @@ export function brings(hero: Hero, buys: ItemShares = {}): Record<Need, boolean>
       (tank && STARTS_FIGHTS.some((item) => (buys[hero.id]?.[item] ?? 0) >= USUAL_BUY)),
   };
 }
+
+// Pros playing a hero there this often on this patch makes it an offlaner, however
+// rare it is at your rank. With neither trait it pays for both gaps, like Windranger
+// or Death Prophet.
+export const PRO_OFFLANE_GAMES = 5;
 
 export interface Team {
   allies: Hero[];
@@ -58,14 +63,16 @@ export function roleFit(
   hero: Hero,
   role: number,
   buys: ItemShares,
-  team: Team
-): { points: number; needs: Need | null } {
-  const fits = { points: 0, needs: null };
-  if (role !== OFFLANE) return fits;
+  team: Team,
+  proGames = 0
+): { points: number; needs: Need[] } {
+  if (role !== OFFLANE) return { points: 0, needs: [] };
   const own = brings(hero, buys);
-  if (own.tank && own.initiator) return fits;
-  if (!own.tank && !own.initiator) return { points: NO_FIT, needs: null };
-  const needs: Need = own.tank ? "initiator" : "tank";
-  if (team.allies.some((ally) => brings(ally, buys)[needs])) return fits;
-  return { points: GAP_POINTS * team.uncovered, needs };
+  if (!own.tank && !own.initiator && proGames < PRO_OFFLANE_GAMES) {
+    return { points: NO_FIT, needs: [] };
+  }
+  const needs = (["tank", "initiator"] as const).filter(
+    (need) => !own[need] && !team.allies.some((ally) => brings(ally, buys)[need])
+  );
+  return { points: needs.length > 0 ? GAP_POINTS * needs.length * team.uncovered : 0, needs };
 }

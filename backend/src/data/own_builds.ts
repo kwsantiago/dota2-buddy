@@ -8,8 +8,10 @@ const REINCARNATION = 5089;
 const WRAITH_KING = {
   games: 0,
   source: "yours" as const,
-  // The guide lists a second Iron Branch, which is 40 gold more than you start with.
-  start: ["branches", "gauntlets", "magic_stick", "quelling_blade", "tango"],
+  early: [
+    { key: "bracer", minute: 2, copies: 1 },
+    { key: "magic_wand", minute: 4, copies: 1 },
+  ],
   skills: [
     WRAITHFIRE_BLAST,
     BONE_GUARD,
@@ -34,8 +36,18 @@ const wraithKingCore = (radiance: number) => [
 
 // Written guides beat league games, which rarely have this hero.
 export const OWN_BUILDS: Record<string, HeroBuild> = {
-  "42-1": { ...WRAITH_KING, core: wraithKingCore(16) },
-  "42-3": { ...WRAITH_KING, core: wraithKingCore(17) },
+  // The guide lists a second Iron Branch, 40 gold more than you start with.
+  "42-1": {
+    ...WRAITH_KING,
+    start: ["branches", "gauntlets", "magic_stick", "quelling_blade", "tango"],
+    core: wraithKingCore(16),
+  },
+  // No Quelling Blade on the offlane, which leaves room for both branches.
+  "42-3": {
+    ...WRAITH_KING,
+    start: ["branches", "branches", "gauntlets", "magic_stick", "tango"],
+    core: wraithKingCore(17),
+  },
 };
 
 // The situational items in the same guide: item -> enemies it is for.

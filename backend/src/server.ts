@@ -181,6 +181,21 @@ app.post("/api/opponents", (req, res) => {
   );
 });
 
+// How the hero does in this role: at your rank, higher up, and in league games.
+function recordFor(heroId: number, role: number) {
+  const key = `${heroId}-${role}`;
+  const games = roleGames()[role] ?? {};
+  const total = Object.values(games).reduce((sum, n) => sum + n, 0);
+  const high = getLanes()?.highBuilds?.[key];
+  const own = roleWinRate(heroId, role);
+  return {
+    share: total > 0 ? (games[heroId] ?? 0) / total : 0,
+    rank: own ? { games: own.games, rate: own.rate } : null,
+    high: high?.wins != null ? { games: high.games, rate: high.wins / high.games } : null,
+    pro: getCoach()?.records?.[key] ?? { games: 0, wins: 0 },
+  };
+}
+
 // Starting items, timings, skills, and answers to the enemies shown so far.
 app.post("/api/coach", (req, res) => {
   const parsed = parseItemRequest(req.body);
@@ -190,8 +205,12 @@ app.post("/api/coach", (req, res) => {
   }
   const { heroId, role, enemyHeroIds } = parsed.value;
   const coach = getCoach();
-  const ranked = getLanes()?.builds ?? {};
-  const build = chooseBuild(heroId, role, OWN_BUILDS, coach?.builds ?? {}, ranked);
+  const build = chooseBuild(heroId, role, {
+    own: OWN_BUILDS,
+    league: coach?.builds ?? {},
+    high: getLanes()?.highBuilds ?? {},
+    ranked: getLanes()?.builds ?? {},
+  });
   const item = (key: string) => ({ key, label: ITEMS[key]?.label ?? key });
   const answers = (rows: Answer[]) => rows.map((row) => ({ ...item(row.key), against: row.against }));
   const laners = laneOpponents(
@@ -206,7 +225,10 @@ app.post("/api/coach", (req, res) => {
     source: build?.source ?? null,
     fromRole: build?.fromRole ?? null,
     start: build?.start.map(item) ?? [],
-    startAtRank: build?.startAtRank ?? false,
+    afterRunes: build?.afterRunes?.map(item) ?? [],
+    startSource: build?.startSource ?? null,
+    record: recordFor(heroId, role),
+    early: build?.early?.map((row) => ({ ...item(row.key), minute: row.minute, copies: row.copies })) ?? [],
     core: build?.core.map((row) => ({ ...item(row.key), share: row.share, minute: row.minute })) ?? [],
     skills: build?.skills.map(skillInfo) ?? [],
     swaps: coach ? answers(laneSwaps(coach, role, [...new Set(laners.map((row) => row.heroId))])) : [],
@@ -277,6 +299,7 @@ function buildRecommendations(draft: DraftState) {
       rolePrior: roleGames(),
       lanes: getLanes()?.table,
       buys: getCoach()?.coreBuys,
+      proRecords: getCoach()?.records,
       draft,
     },
     0

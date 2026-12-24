@@ -1,9 +1,12 @@
 import type { ItemInfo } from "../engine/coach.js";
 import type { LaneRow } from "../engine/lanes.js";
+import { OFFLANE } from "../engine/opponents.js";
 import type { RankedCounts } from "../engine/ranked_build.js";
 
 const STRATZ = "https://api.stratz.com/graphql";
 const BRACKET = "CRUSADER_ARCHON";
+// Better players to copy builds from, where they play the hero enough.
+const HIGH_BRACKET = "DIVINE_IMMORTAL";
 const ROLES = [1, 2, 3, 4, 5];
 const ATTEMPTS = 4;
 const RETRY_MS = 5_000;
@@ -11,7 +14,7 @@ const RETRY_MS = 5_000;
 const RATE_LIMIT_MS = 61_000;
 // Stays under 150 requests a minute.
 const GAP_MS = 500;
-const HEROES_PER_REQUEST = 4;
+const HEROES_PER_REQUEST = 2;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -104,27 +107,79 @@ function skillRows(value: unknown): RankedCounts["first"] {
 // Hero-role key -> starting items, most bought first, one row per copy.
 export type StartCounts = Record<string, Array<{ itemId: number; copy: number; games: number }>>;
 
+export interface BuildCounts {
+  starts: StartCounts;
+  builds: Record<string, RankedCounts>;
+}
+
+function buildFields(prefix: string, args: string): string {
+  return `
+    ${prefix}s: itemStartingPurchase(${args}) { itemId instance matchCount }
+    ${prefix}i: itemFullPurchase(${args}, matchLimit: 0) { itemId instance time matchCount }
+    ${prefix}b: itemBootPurchase(${args}) { itemId instance timeAverage matchCount }
+    ${prefix}f: abilityMinLevel(${args}) { abilityId level matchCount winCount }
+    ${prefix}m: abilityMaxLevel(${args}) { abilityId level matchCount }`;
+}
+
+function readBuild(
+  stats: Record<string, unknown>,
+  prefix: string
+): { counts: RankedCounts; start: StartCounts[string] } {
+  const rows = <T>(name: string) => (stats[`${prefix}${name}`] ?? []) as T[];
+  const first = skillRows(stats[`${prefix}f`]);
+  // The same copy comes back twice when an ally sometimes hands it over.
+  const copies = new Map<string, StartCounts[string][number]>();
+  for (const row of rows<StartRow>("s")) {
+    const key = `${row.itemId}-${row.instance}`;
+    const seen = copies.get(key);
+    if (seen) seen.games += row.matchCount;
+    else copies.set(key, { itemId: row.itemId, copy: row.instance, games: row.matchCount });
+  }
+  return {
+    counts: {
+      // Everyone takes a skill at level 1, so those games are all of them.
+      games: first.filter((row) => row.level === 1).reduce((sum, row) => sum + row.games, 0),
+      wins: rows<{ level: number; winCount: number }>("f")
+        .filter((row) => row.level === 1)
+        .reduce((sum, row) => sum + row.winCount, 0),
+      items: rows<ItemRow>("i").map((row) => ({
+        itemId: row.itemId,
+        copy: row.instance,
+        minute: row.time,
+        games: row.matchCount,
+      })),
+      boots: rows<BootRow>("b")
+        .filter((row) => row.instance === 0)
+        .map((row) => ({
+          itemId: row.itemId,
+          minute: Math.round(row.timeAverage / 60),
+          games: row.matchCount,
+        })),
+      first,
+      maxed: skillRows(stats[`${prefix}m`]),
+    },
+    start: [...copies.values()].sort((a, b) => b.games - a.games),
+  };
+}
+
 export async function fetchLanes(
   heroIds: number[]
-): Promise<{ lanes: LaneRow[]; starts: StartCounts; builds: Record<string, RankedCounts> }> {
+): Promise<{ lanes: LaneRow[]; own: BuildCounts; high: BuildCounts }> {
   const lanes: LaneRow[] = [];
-  const starts: StartCounts = {};
-  const builds: Record<string, RankedCounts> = {};
+  const own: BuildCounts = { starts: {}, builds: {} };
+  const high: BuildCounts = { starts: {}, builds: {} };
   for (let i = 0; i < heroIds.length; i += HEROES_PER_REQUEST) {
     const batch = heroIds.slice(i, i + HEROES_PER_REQUEST);
-    const args = (hero: number, role: number) =>
-      `heroId: ${hero}, bracketBasicIds: [${BRACKET}], positionIds: [POSITION_${role}]`;
+    const args = (hero: number, role: number, bracket: string) =>
+      `heroId: ${hero}, bracketBasicIds: [${bracket}], positionIds: [POSITION_${role}]`;
     const stats = await stratzStats(
       batch
         .flatMap((hero) =>
           ROLES.map(
             (role) => `
-            l${hero}_${role}: laneOutcome(${args(hero, role)}, isWith: false) { heroId2 matchCount winCount lossCount stompWinCount stompLossCount }
-            s${hero}_${role}: itemStartingPurchase(${args(hero, role)}) { itemId instance matchCount }
-            i${hero}_${role}: itemFullPurchase(${args(hero, role)}, matchLimit: 0) { itemId instance time matchCount }
-            b${hero}_${role}: itemBootPurchase(${args(hero, role)}) { itemId instance timeAverage matchCount }
-            f${hero}_${role}: abilityMinLevel(${args(hero, role)}) { abilityId level matchCount }
-            m${hero}_${role}: abilityMaxLevel(${args(hero, role)}) { abilityId level matchCount }`
+            l${hero}_${role}: laneOutcome(${args(hero, role, BRACKET)}, isWith: false) { heroId2 matchCount winCount lossCount stompWinCount stompLossCount }
+            ${buildFields(`o${hero}_${role}`, args(hero, role, BRACKET))}
+            ${buildFields(`h${hero}_${role}`, args(hero, role, HIGH_BRACKET))}`
           )
         )
         .join("\n")
@@ -141,39 +196,16 @@ export async function fetchLanes(
             losses: row.lossCount + row.stompLossCount,
           });
         }
-        const first = skillRows(stats[`f${hero}_${role}`]);
-        builds[`${hero}-${role}`] = {
-          // Everyone takes a skill at level 1, so those games are all of them.
-          games: first.filter((row) => row.level === 1).reduce((sum, row) => sum + row.games, 0),
-          items: ((stats[`i${hero}_${role}`] ?? []) as ItemRow[])
-            .filter((row) => row.instance === 0)
-            .map((row) => ({ itemId: row.itemId, minute: row.time, games: row.matchCount })),
-          boots: ((stats[`b${hero}_${role}`] ?? []) as BootRow[])
-            .filter((row) => row.instance === 0)
-            .map((row) => ({
-              itemId: row.itemId,
-              minute: Math.round(row.timeAverage / 60),
-              games: row.matchCount,
-            })),
-          first,
-          maxed: skillRows(stats[`m${hero}_${role}`]),
-        };
-        // The same copy comes back twice when an ally sometimes hands it over.
-        const copies = new Map<string, { itemId: number; copy: number; games: number }>();
-        for (const row of (stats[`s${hero}_${role}`] ?? []) as StartRow[]) {
-          const key = `${row.itemId}-${row.instance}`;
-          const seen = copies.get(key);
-          if (seen) seen.games += row.matchCount;
-          else copies.set(key, { itemId: row.itemId, copy: row.instance, games: row.matchCount });
-        }
-        if (copies.size > 0) {
-          starts[`${hero}-${role}`] = [...copies.values()].sort((a, b) => b.games - a.games);
+        for (const [prefix, into] of [["o", own], ["h", high]] as const) {
+          const { counts, start } = readBuild(stats, `${prefix}${hero}_${role}`);
+          into.builds[`${hero}-${role}`] = counts;
+          into.starts[`${hero}-${role}`] = start;
         }
       }
     }
     await sleep(GAP_MS);
   }
-  return { lanes, starts, builds };
+  return { lanes, own, high };
 }
 
 const START_GOLD = 600;
@@ -183,10 +215,15 @@ const MIN_START_GAMES = 200;
 // Handed out for free, so they are not a choice.
 const FREE = /^ward_/;
 
+// Only 1 in 10 pro offlaners starts it, and it does not win more at any rank from
+// Legend up. The gold goes to lane stats instead.
+const OFFLANE_SKIPS = new Set(["quelling_blade"]);
+
 // The usual starting items that fit in the gold you have, by how often they are bought.
 export function startingItems(
   rows: StartCounts[string],
   games: number,
+  role: number,
   itemById: Map<number, { key: string; info: ItemInfo }>
 ): string[] {
   if (games < MIN_START_GAMES) return [];
@@ -194,6 +231,7 @@ export function startingItems(
   let gold = START_GOLD;
   for (const row of rows) {
     const item = itemById.get(row.itemId);
+    if (item && role === OFFLANE && OFFLANE_SKIPS.has(item.key)) continue;
     if (!item || FREE.test(item.key) || item.info.cost <= 0 || row.games / games < START_SHARE) continue;
     if (item.info.cost > gold) continue;
     out.push(item.key);

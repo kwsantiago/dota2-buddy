@@ -15,9 +15,14 @@ const RATE_LIMIT_MS = 61_000;
 // About two weeks. Six slices keep each query a few seconds long.
 const SLICES = 6;
 const SLICE_IDS = 5_500_000;
-// Rank tier 30 to 49 is Crusader and Archon.
-const MIN_TIER = 30;
-const MAX_TIER = 50;
+// Crusader and Archon, Legend and Ancient, Divine and Immortal. What a matchup adds
+// is the same at every rank, and all of them together predicted held-out Archon games
+// better than Archon and Crusader did alone. Split so each query stays short.
+const TIERS = [
+  [30, 50],
+  [50, 70],
+  [70, 90],
+];
 const MIN_DURATION = 900;
 const LEAGUE_DAYS = 90;
 
@@ -117,12 +122,13 @@ export async function fetchDraftTables(): Promise<DraftTables> {
 
   const versus: PairCount[] = [];
   const together: PairCount[] = [];
-  for (let slice = 0; slice < SLICES; slice++) {
-    const to = top - slice * SLICE_IDS;
+  for (let part = 0; part < SLICES * TIERS.length; part++) {
+    const to = top - Math.floor(part / TIERS.length) * SLICE_IDS;
+    const [minTier, maxTier] = TIERS[part % TIERS.length];
     const games = `SELECT radiant_win, radiant_team, dire_team FROM public_matches
       WHERE match_id > ${to - SLICE_IDS} AND match_id <= ${to} AND start_time >= ${patchStart()}
       AND lobby_type = 7 AND game_mode = 22 AND duration > ${MIN_DURATION}
-      AND avg_rank_tier >= ${MIN_TIER} AND avg_rank_tier < ${MAX_TIER}`;
+      AND avg_rank_tier >= ${minTier} AND avg_rank_tier < ${maxTier}`;
     const [across] = await explore<{ rows: PairCount[] | null }>(
       `SELECT json_agg(json_build_array(a, b, g, w)) AS rows FROM (
         SELECT a, b, count(*)::int g, sum(radiant_win::int)::int w FROM (${games}) m
@@ -139,7 +145,7 @@ export async function fetchDraftTables(): Promise<DraftTables> {
     );
     versus.push(...(across?.rows ?? []));
     together.push(...(same?.rows ?? []));
-    console.log(`     slice ${slice + 1}/${SLICES}`);
+    console.log(`     part ${part + 1}/${SLICES * TIERS.length}`);
   }
   return draftTables(versus, together);
 }
@@ -152,6 +158,7 @@ export async function fetchLeagueGames(): Promise<LeagueGame[]> {
   const rows = await explore<{ game: LeagueGame }>(
     `WITH laners AS (
       SELECT a.match_id, a.player_slot, a.hero_id, a.lane_role, a.purchase_log, a.ability_upgrades_arr,
+        (a.player_slot < 128) = m.radiant_win AS won,
         m.start_time >= ${patch} AS current,
         row_number() OVER (
           PARTITION BY a.match_id, (a.player_slot < 128), a.lane_role ORDER BY a.gold_per_min DESC
@@ -159,7 +166,7 @@ export async function fetchLeagueGames(): Promise<LeagueGame[]> {
       FROM player_matches a JOIN matches m ON m.match_id = a.match_id
       WHERE m.start_time >= ${since} AND a.lane_role IN (1, 2, 3) AND a.purchase_log IS NOT NULL)
     SELECT json_build_object(
-      'hero', c.hero_id, 'current', c.current,
+      'hero', c.hero_id, 'current', c.current, 'won', c.won,
       'role', CASE WHEN c.farm = 1 THEN c.lane_role WHEN c.lane_role = 1 THEN 5 ELSE 4 END,
       'buys', (SELECT json_agg(json_build_array(e->>'key', (e->>'time')::int)) FROM unnest(c.purchase_log) e),
       'skills', array_to_json(c.ability_upgrades_arr[1:12]),

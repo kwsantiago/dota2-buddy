@@ -32,6 +32,14 @@ export interface DraftState {
   factors?: ScoreFactors;
 }
 
+// How this pick stands against the core still hidden, by the chance of each hero.
+export interface Outlook {
+  role: number;
+  good: number;
+  bad: number;
+  worst: PairPoints[];
+}
+
 export interface RecommendationBreakdown {
   laneScore: number | null;
   scaleScore: number | null;
@@ -43,7 +51,8 @@ export interface ScorePoints {
   counter: number;
   team: number;
   lane: number;
-  shape: number;
+  scale: number;
+  impact: number;
   // Position 3 only: what the team would lack as a tank or initiator.
   fit: number;
   offRole: number;
@@ -61,7 +70,7 @@ export interface RoleScore {
   // Net lanes won in 100 against this lane, compared with the usual for the role.
   laneNet: number | null;
   // What the team would still lack with this hero on the offlane.
-  needs: "tank" | "initiator" | null;
+  needs: Array<"tank" | "initiator">;
   points: ScorePoints;
   breakdown: RecommendationBreakdown;
 }
@@ -73,12 +82,12 @@ export interface Recommendation {
   // Net lanes won in 100 against this lane, compared with the usual for the role.
   laneNet: number | null;
   // What the team would still lack with this hero on the offlane.
-  needs: "tank" | "initiator" | null;
+  needs: Array<"tank" | "initiator">;
   points: ScorePoints;
   breakdown: RecommendationBreakdown;
   suggestedPosition: number;
   matchups: PairPoints[];
-  hiddenCarry: number;
+  outlook: Outlook | null;
   risks: PairPoints[];
   roleScores?: RoleScore[];
   reasoning?: string;
@@ -146,11 +155,19 @@ export interface CoachAnswer extends NamedKey {
 export interface CoachAdvice {
   ready: boolean;
   games: number;
-  source: "patch" | "older" | "yours" | "ranked" | null;
+  source: "patch" | "older" | "yours" | "ranked" | "high" | null;
   // The role this build is from, when the hero is hardly played in the one asked for.
   fromRole: number | null;
   start: NamedKey[];
-  startAtRank: boolean;
+  afterRunes: NamedKey[];
+  startSource: CoachAdvice["source"];
+  record: {
+    share: number;
+    rank: { games: number; rate: number } | null;
+    high: { games: number; rate: number } | null;
+    pro: { games: number; wins: number };
+  };
+  early: Array<NamedKey & { minute: number; copies: number }>;
   core: Array<NamedKey & { share: number; minute: number }>;
   skills: NamedKey[];
   swaps: CoachAnswer[];

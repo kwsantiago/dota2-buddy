@@ -43,12 +43,22 @@ describe("starting items at your rank", () => {
       { itemId: id("boots"), copy: 0, games: 400 },
       { itemId: id("clarity"), copy: 0, games: 50 },
     ];
-    const start = startingItems(rows, 1000, ITEM_BY_ID);
+    const start = startingItems(rows, 1000, 1, ITEM_BY_ID);
     expect(start).toEqual(["tango", "quelling_blade", "branches", "branches"]);
     expect(start.reduce((sum, key) => sum + ITEMS[key].cost, 0)).toBeLessThanOrEqual(600);
   });
 
+  it("leaves Quelling Blade out on the offlane and spends the gold on stats", () => {
+    const rows = ["quelling_blade", "tango", "gauntlets", "circlet"].map((key, i) => ({
+      itemId: id(key),
+      copy: 0,
+      games: 900 - i,
+    }));
+    expect(startingItems(rows, 1000, 3, ITEM_BY_ID)).toEqual(["tango", "gauntlets", "circlet"]);
+    expect(startingItems(rows, 1000, 1, ITEM_BY_ID)).toContain("quelling_blade");
+  });
+
   it("says nothing from a handful of games", () => {
-    expect(startingItems([{ itemId: id("tango"), copy: 0, games: 20 }], 20, ITEM_BY_ID)).toEqual([]);
+    expect(startingItems([{ itemId: id("tango"), copy: 0, games: 20 }], 20, 1, ITEM_BY_ID)).toEqual([]);
   });
 });

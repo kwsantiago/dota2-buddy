@@ -38,8 +38,13 @@ export function suggestBans(inputs: Inputs, limit = 4): BanSuggestion[] {
       if ((roleWinRate(hero.id, at)?.rate ?? 0) >= GOOD_PICK) good.add(hero.id);
     }
   }
-  const teams = Object.values(meta).reduce((sum, row) => sum + row.pickRate, 0) / 5;
-  if (good.size === 0 || teams === 0) return [];
+  if (good.size === 0) return [];
+  // One hero per position, so the shares add up to the chance a team has the hero.
+  const chance = (heroId: number) =>
+    ROLES.reduce((sum, at) => {
+      const total = Object.values(rolePrior[at] ?? {}).reduce((all, n) => all + n, 0);
+      return total > 0 ? sum + (rolePrior[at]?.[heroId] ?? 0) / total : sum;
+    }, 0);
 
   return heroes
     .filter((hero) => role === 0 || !good.has(hero.id))
@@ -49,7 +54,7 @@ export function suggestBans(inputs: Inputs, limit = 4): BanSuggestion[] {
         .map((id) => ({ heroId: id, points: matchupEdge(matchups, meta, id, hero.id) }));
       return {
         heroId: hero.id,
-        chance: (meta[hero.id]?.pickRate ?? 0) / teams,
+        chance: chance(hero.id),
         harm: -pairs.reduce((sum, pair) => sum + pair.points, 0) / Math.max(1, pairs.length),
         hurts: pairs
           .filter((pair) => pair.points <= -1)

@@ -28,7 +28,6 @@ const wins = (a: number, b: number) => ({
   [OFF_A]: { rate: a, games: 5000 },
   [OFF_B]: { rate: b, games: 5000 },
 });
-const strengthOn = { ...DEFAULT_FACTORS, winRate: true };
 const base = { heroes, matchups: {}, meta: flatMeta, profile: null, shape: evenShape };
 const find = (recs: ReturnType<typeof recommend>, id: number) => recs.find((r) => r.heroId === id)!;
 
@@ -65,6 +64,21 @@ describe("role filtering", () => {
 });
 
 describe("offlane fit", () => {
+  it("counts a hero pros play there, however rare it is at your rank", () => {
+    const run = (games: number) =>
+      find(
+        recommend({
+          ...base,
+          rolePrior: { 3: { [OFF_B]: 100000, [OFF_A]: 5 } },
+          proRecords: { [`${OFF_A}-3`]: { games } },
+          draft: draft({ yourRole: 3 }),
+        }),
+        OFF_A
+      ).points.offRole;
+    expect(run(2)).toBeLessThan(0);
+    expect(run(8)).toBe(0);
+  });
+
   it("keeps a great matchup without tank or initiation under a real offlaner", () => {
     const run = (yourRole: number) =>
       recommend({
@@ -84,7 +98,7 @@ describe("hero strength and counters", () => {
       ...base,
       roleWins: wins(0.5, 0.53),
       matchups: matchup({ [OFF_A]: { [ENEMY]: [20000, 0.56] }, [OFF_B]: { [ENEMY]: [20000, 0.5] } }),
-      draft: draft({ yourRole: 3, enemyPicks: [ENEMY], factors: strengthOn }),
+      draft: draft({ yourRole: 3, enemyPicks: [ENEMY] }),
     });
     expect(recs[0].heroId).toBe(OFF_A);
   });
@@ -94,7 +108,7 @@ describe("hero strength and counters", () => {
       ...base,
       roleWins: wins(0.47, 0.55),
       matchups: matchup({ [OFF_A]: { [ENEMY]: [20000, 0.51] }, [OFF_B]: { [ENEMY]: [20000, 0.5] } }),
-      draft: draft({ yourRole: 3, enemyPicks: [ENEMY], factors: strengthOn }),
+      draft: draft({ yourRole: 3, enemyPicks: [ENEMY] }),
     });
     expect(recs[0].heroId).toBe(OFF_B);
   });
@@ -135,16 +149,24 @@ describe("hero strength and counters", () => {
     expect(row.points.counter).toBeCloseTo(row.matchups[0].points + row.matchups[1].points, 0);
   });
 
-  it("leaves hero strength out unless its button is on", () => {
-    const run = (winRate: boolean) =>
-      recommend({
-        ...base,
-        roleWins: wins(0.45, 0.55),
-        draft: draft({ yourRole: 3, factors: { ...DEFAULT_FACTORS, winRate } }),
-      });
-    expect(DEFAULT_FACTORS.winRate).toBe(false);
-    expect(find(run(false), OFF_A).totalScore).toBe(find(run(false), OFF_B).totalScore);
-    expect(run(true)[0].heroId).toBe(OFF_B);
+  it("never lets win rate outrank a real counter, however big the gap", () => {
+    const recs = recommend({
+      ...base,
+      roleWins: wins(0.44, 0.62),
+      matchups: matchup({ [OFF_A]: { [ENEMY]: [50000, 0.54] }, [OFF_B]: { [ENEMY]: [50000, 0.5] } }),
+      draft: draft({ yourRole: 3, enemyPicks: [ENEMY] }),
+    });
+    expect(recs[0].heroId).toBe(OFF_A);
+    expect(find(recs, OFF_B).points.hero).toBeLessThanOrEqual(1.5);
+  });
+
+  it("drops win rate when its button is off", () => {
+    const recs = recommend({
+      ...base,
+      roleWins: wins(0.45, 0.55),
+      draft: draft({ yourRole: 3, factors: { ...DEFAULT_FACTORS, winRate: false } }),
+    });
+    expect(find(recs, OFF_A).totalScore).toBe(find(recs, OFF_B).totalScore);
   });
 });
 
@@ -165,14 +187,19 @@ describe("your profile", () => {
 });
 
 describe("lane, scaling, and impact", () => {
-  it("charges a weakness and pays nothing for a strength", () => {
-    const shape = {
-      [OFF_A]: { ...even, lane: 20 },
-      [OFF_B]: { lane: 95, scale: 95, impact: 95 },
-    };
-    const recs = recommend({ ...base, shape, draft: draft({ yourRole: 3 }) });
-    expect(find(recs, OFF_A).points.shape).toBeLessThan(-1);
-    expect(find(recs, OFF_B).points.shape).toBe(0);
+  it("rewards a strength and charges the same weakness", () => {
+    for (const key of ["lane", "scale", "impact"] as const) {
+      const shape = { [OFF_A]: { ...even, [key]: 90 }, [OFF_B]: { ...even, [key]: 10 } };
+      const recs = recommend({ ...base, shape, draft: draft({ yourRole: 3 }) });
+      expect(find(recs, OFF_A).points[key]).toBeGreaterThan(0.8);
+      expect(find(recs, OFF_B).points[key]).toBeCloseTo(-find(recs, OFF_A).points[key], 1);
+    }
+  });
+
+  it("puts an all-round strong hero over a slightly better win rate", () => {
+    const shape = { ...evenShape, [OFF_A]: { lane: 85, scale: 85, impact: 85 } };
+    const recs = recommend({ ...base, shape, roleWins: wins(0.5, 0.55), draft: draft({ yourRole: 3 }) });
+    expect(recs[0].heroId).toBe(OFF_A);
   });
 });
 
@@ -193,22 +220,22 @@ describe("real lane results", () => {
   it("rewards the lane against this enemy, shown or likely", () => {
     for (const enemies of [[ENEMY], []]) {
       const recs = run(lanes(0, 0, 25), enemies);
-      expect(find(recs, OFF_A).points.lane).toBeCloseTo(1, 1);
+      expect(find(recs, OFF_A).points.lane).toBeGreaterThan(1);
       expect(find(recs, OFF_A).laneNet).toBeGreaterThan(20);
       expect(find(recs, OFF_B).points.lane).toBe(0);
     }
   });
 
-  it("gives no fixed bonus for good lanes, but charges for bad ones", () => {
-    const recs = run(lanes(30, -30, 30));
-    expect(find(recs, OFF_A).points.lane).toBe(0);
-    expect(find(recs, OFF_B).points.lane).toBeLessThan(-1);
+  it("rewards good laners and charges bad ones, up to a cap", () => {
+    const recs = run(lanes(30, -80, 30));
+    expect(find(recs, OFF_A).points.lane).toBeCloseTo(1.5, 1);
+    expect(find(recs, OFF_B).points.lane).toBe(-2);
   });
 
   it("replaces the net worth stand-in instead of adding to it", () => {
     const shape = { ...evenShape, [OFF_A]: { ...even, lane: 10 } };
     const recs = recommend({ ...base, shape, rolePrior, lanes: lanes(0, 0, 0), draft: draft({ yourRole: 3 }) });
-    expect(find(recs, OFF_A).points.shape).toBe(0);
+    expect(find(recs, OFF_A).points.lane).toBe(0);
   });
 });
 
@@ -241,18 +268,42 @@ describe("hidden enemies", () => {
     );
 
   it("weights each likely carry by its chance", () => {
-    expect(run(500, 500).hiddenCarry).toBeCloseTo(0, 1);
-    expect(run(100, 900).hiddenCarry).toBeGreaterThan(2);
-    expect(run(900, 100).hiddenCarry).toBeLessThan(-2);
+    expect(run(500, 500).points.counter).toBeCloseTo(0, 1);
+    expect(run(100, 900).points.counter).toBeGreaterThan(2);
+    expect(run(900, 100).points.counter).toBeLessThan(-2);
   });
 
   it("follows the bans, and stops guessing once the carry is shown", () => {
-    expect(run(500, 500, { bans: [CARRY_A] }).hiddenCarry).toBeGreaterThan(3);
-    expect(Math.abs(run(900, 100, { enemyPicks: [ENEMY, CARRY_B] }).hiddenCarry)).toBeLessThan(0.2);
+    expect(run(500, 500, { bans: [CARRY_A] }).points.counter).toBeGreaterThan(3);
+    // Shown, it counts as itself and no longer as one of the likely ones.
+    expect(run(900, 100, { enemyPicks: [ENEMY, CARRY_B] }).points.counter).toBeGreaterThan(4);
+    expect(run(900, 100, { enemyPicks: [ENEMY, CARRY_B] }).outlook).toBeNull();
   });
 
-  it("does not count the usual carries twice beside hero strength", () => {
-    expect(run(100, 900, { factors: strengthOn }).hiddenCarry).toBeCloseTo(0, 1);
+  it("says how much of the likely carries is good or bad for the pick", () => {
+    const { outlook } = run(300, 700);
+    expect(outlook?.role).toBe(1);
+    expect(outlook?.good).toBeCloseTo(0.7, 1);
+    expect(outlook?.bad).toBeCloseTo(0.3, 1);
+    expect(outlook?.worst.map((row) => row.heroId)).toEqual([CARRY_A]);
+    expect(run(300, 700, { enemyPicks: [ENEMY, CARRY_B] }).outlook).toBeNull();
+  });
+
+  it("expects a carry that gets picked into your hero more often", () => {
+    const table = meta(Object.fromEntries(heroes.map((h) => [h.id, 0.5])));
+    for (const row of Object.values(table)) row.pickRate = 20000;
+    const at = (games: number) =>
+      find(
+        recommend({
+          ...base,
+          meta: table,
+          matchups: matchup({ [OFF_A]: { [CARRY_A]: [games, 0.45], [CARRY_B]: [14000, 0.55] } }),
+          rolePrior,
+          draft: draft({ yourRole: 3, enemyPicks: [ENEMY] }),
+        }),
+        OFF_A
+      ).outlook!.bad;
+    expect(at(28000)).toBeGreaterThan(at(14000) + 0.1);
   });
 
   it("warns about a counter still in the pool, and stops once it is banned", () => {

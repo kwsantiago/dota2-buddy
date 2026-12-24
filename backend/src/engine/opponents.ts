@@ -96,6 +96,26 @@ export interface PickTables {
 // Even games added to a pair, so a rare pairing does not swing the odds.
 const PAIR_PRIOR_GAMES = 200;
 
+export function teamCount(meta: HeroMetaTable): number {
+  return Object.values(meta).reduce((sum, row) => sum + row.pickRate, 0) / 5;
+}
+
+// How much more often two heroes meet than their popularity alone would give.
+export function pairLift(
+  table: MatchupTable,
+  meta: HeroMetaTable,
+  teams: number,
+  shown: number,
+  hidden: number
+): number {
+  const usual =
+    teams > 0 ? ((meta[shown]?.pickRate ?? 0) * (meta[hidden]?.pickRate ?? 0)) / teams : 0;
+  if (usual === 0) return 1;
+  // No row can also mean the table was never fetched, which says nothing.
+  const seen = table[shown]?.[hidden]?.gamesPlayed ?? usual;
+  return (seen + PAIR_PRIOR_GAMES) / (usual + PAIR_PRIOR_GAMES);
+}
+
 // How much likelier a hidden hero is given the picks shown: people pick with their
 // team and against ours. On held-out drafts this beats popularity alone.
 export function pickLift(
@@ -104,19 +124,10 @@ export function pickLift(
   ours: Hero[]
 ): (heroId: number) => number {
   const { matchups, allies, meta } = tables;
-  const teams = Object.values(meta).reduce((sum, row) => sum + row.pickRate, 0) / 5;
-  const lift = (table: MatchupTable, shown: number, hidden: number) => {
-    const usual = teams > 0
-      ? ((meta[shown]?.pickRate ?? 0) * (meta[hidden]?.pickRate ?? 0)) / teams
-      : 0;
-    if (usual === 0) return 1;
-    // No row can also mean the table was never fetched, which says nothing.
-    const seen = table[shown]?.[hidden]?.gamesPlayed ?? usual;
-    return (seen + PAIR_PRIOR_GAMES) / (usual + PAIR_PRIOR_GAMES);
-  };
+  const teams = teamCount(meta);
   return (heroId) =>
-    enemies.reduce((sum, hero) => sum * lift(allies, hero.id, heroId), 1) *
-    ours.reduce((sum, hero) => sum * lift(matchups, hero.id, heroId), 1);
+    enemies.reduce((sum, hero) => sum * pairLift(allies, meta, teams, hero.id, heroId), 1) *
+    ours.reduce((sum, hero) => sum * pairLift(matchups, meta, teams, hero.id, heroId), 1);
 }
 
 // Chance of each hero still in the pool, for a position nobody has shown.

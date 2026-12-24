@@ -18,21 +18,21 @@ const fit = (name: string, allies: string[] = [], role = 3) =>
 describe("offlane fit", () => {
   it("asks nothing of a tank who starts fights", () => {
     for (const name of ["Axe", "Wraith King", "Tidehunter", "Mars", "Legion Commander"]) {
-      expect(fit(name), name).toEqual({ points: 0, needs: null });
+      expect(fit(name), name).toEqual({ points: 0, needs: [] });
     }
   });
 
   it("counts Blink or Harpoon as a way to start fights", () => {
     const omni = by("Omniknight");
     const team = teamFor([], heroes, prior);
-    expect(roleFit(omni, 3, {}, team).needs).toBe("initiator");
+    expect(roleFit(omni, 3, {}, team).needs).toEqual(["initiator"]);
     expect(roleFit(omni, 3, { [omni.id]: { harpoon: 0.88 } }, team).points).toBe(0);
     expect(roleFit(omni, 3, { [omni.id]: { blink: 0.1 } }, team).points).toBeLessThan(0);
   });
 
   it("lets Vengeful Spirit and Phoenix play it once an ally is the tank", () => {
     for (const name of ["Vengeful Spirit", "Phoenix"]) {
-      expect(fit(name).needs, name).toBe("tank");
+      expect(fit(name).needs, name).toEqual(["tank"]);
       expect(fit(name, ["Dragon Knight"]).points, name).toBe(0);
     }
   });
@@ -51,6 +51,16 @@ describe("offlane fit", () => {
     const rubick = by("Rubick");
     const team = teamFor([], heroes, prior);
     expect(roleFit(rubick, 3, { [rubick.id]: { blink: 0.9 } }, team).points).toBe(NO_FIT);
+  });
+
+  it("takes a hero pros play there, and charges for both gaps", () => {
+    const dp = by("Death Prophet");
+    const at = (allies: string[], games: number) =>
+      roleFit(dp, 3, {}, teamFor(allies.map(by), heroes, prior), games);
+    expect(at([], 4).points).toBe(NO_FIT);
+    expect(at([], 14).needs).toEqual(["tank", "initiator"]);
+    expect(at([], 14).points).toBeLessThan(fit("Phoenix").points);
+    expect(at(["Dragon Knight"], 14).points).toBe(0);
   });
 
   it("keeps out heroes who bring neither, and only on the offlane", () => {

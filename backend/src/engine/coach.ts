@@ -1,3 +1,5 @@
+import { OFFLANE } from "./opponents.js";
+
 // Starting items, item timings, and skill order from league games on this patch,
 // and the items people buy more often when a given enemy is in the game.
 
@@ -5,6 +7,7 @@
 export interface LeagueGame {
   // Played on the current patch.
   current: boolean;
+  won: boolean;
   hero: number;
   role: number;
   buys: Array<[key: string, time: number]> | null;
@@ -22,10 +25,20 @@ export interface ItemInfo {
   parts: string[];
 }
 
+export interface Tally {
+  games: number;
+  wins: number;
+}
+
 export interface HeroBuild {
   games: number;
-  source: "patch" | "older" | "yours" | "ranked";
+  wins?: number;
+  source: "patch" | "older" | "yours" | "ranked" | "high";
   start: string[];
+  // Bought with the gold from the first runes, when it is not part of the start.
+  afterRunes?: string[];
+  // Small items for the lane, from ranked games. `copies` is 2 when two are common.
+  early?: Array<{ key: string; minute: number; copies: number }>;
   core: Array<{ key: string; share: number; minute: number }>;
   skills: number[];
 }
@@ -40,6 +53,8 @@ export interface Lift {
 export interface CoachData {
   games: number;
   builds: Record<string, HeroBuild>;
+  // Hero-role key -> league games and wins on this patch.
+  records: Record<string, Tally>;
   // Hero id -> item -> share of its games. Keeps odd items off a hero.
   buys: Record<number, Record<string, number>>;
   // The same from core games only, for heroes with enough of them.
@@ -50,6 +65,14 @@ export interface CoachData {
 
 const START_GOLD = 600;
 const START_SHARE = 0.35;
+// Spends what is left on the next most common items.
+const FILL_SHARE = 0.15;
+const START_TANGO_SHARE = 0.5;
+const RUNE_SECONDS = 60;
+// An offlaner skips it unless most pros on the hero start it.
+const OFFLANE_QUELLING_SHARE = 0.5;
+// Only ever on the way to something else, so never a goal.
+const PARTS_ONLY = new Set(["sange", "yasha", "kaya", "lesser_crit", "soul_booster"]);
 const MIN_BUILD_GAMES = 8;
 const MIN_CORE_GAMES = 10;
 const CORE_SHARE = 0.3;
@@ -86,6 +109,15 @@ function finishedBuys(game: LeagueGame, items: Record<string, ItemInfo>): Map<st
   return first;
 }
 
+// Many pros open with stats and buy the Tango with rune gold in the first minute.
+function afterRunes(games: LeagueGame[], start: string[]): string[] {
+  if (start.includes("tango")) return [];
+  const byFirstMinute = games.filter((game) =>
+    (game.buys ?? []).some(([key, time]) => key === "tango" && time <= RUNE_SECONDS)
+  );
+  return byFirstMinute.length / games.length >= START_TANGO_SHARE ? ["tango"] : [];
+}
+
 function commonStart(games: LeagueGame[], items: Record<string, ItemInfo>): string[] {
   // The second Iron Branch is its own entry, so copies are kept only when usual.
   const counts = new Map<string, number>();
@@ -98,12 +130,23 @@ function commonStart(games: LeagueGame[], items: Record<string, ItemInfo>): stri
   }
   const out: string[] = [];
   let gold = START_GOLD;
-  for (const [entry, count] of [...counts].sort((a, b) => b[1] - a[1])) {
-    const key = entry.split("#")[0];
-    const cost = items[key]?.cost;
-    if (cost == null || count / games.length < START_SHARE || cost > gold) continue;
-    out.push(key);
-    gold -= cost;
+  const offlane = games[0]?.role === OFFLANE;
+  const ranked = [...counts]
+    .map(([entry, count]) => ({ entry, key: entry.split("#")[0], share: count / games.length }))
+    // Starting with stats and buying it at the runes is its own choice, shown apart.
+    .filter((row) => !(row.key === "tango" && row.share < START_TANGO_SHARE))
+    .filter(
+      (row) => !(offlane && row.key === "quelling_blade" && row.share < OFFLANE_QUELLING_SHARE)
+    )
+    .sort((a, b) => b.share - a.share);
+  for (const least of [START_SHARE, FILL_SHARE]) {
+    for (const row of ranked) {
+      const cost = items[row.key]?.cost;
+      const pass = least === START_SHARE ? row.share >= least : row.share >= least && row.share < START_SHARE;
+      if (!pass || cost == null || cost > gold) continue;
+      out.push(row.key);
+      gold -= cost;
+    }
   }
   return out.sort();
 }
@@ -183,7 +226,7 @@ export function coreItems(
   minShare: number
 ): HeroBuild["core"] {
   return rows
-    .filter((row) => row.share >= minShare)
+    .filter((row) => row.share >= minShare && !PARTS_ONLY.has(row.key))
     .filter(
       (row, _, kept) =>
         !kept.some(
@@ -221,10 +264,12 @@ export function buildCoach(
     for (const game of rows) {
       for (const [item, time] of finishedBuys(game, items)) pushTo(times, item, time);
     }
+    const start = commonStart(rows, items);
     builds[key] = {
       games: rows.length,
       source: onPatch ? "patch" : "older",
-      start: commonStart(rows, items),
+      start,
+      afterRunes: afterRunes(rows, start),
       core: coreItems(
         [...times].map(([item, at]) => ({
           key: item,
@@ -236,6 +281,13 @@ export function buildCoach(
       ),
       skills: commonSkills(rows, isSkill),
     };
+  }
+
+  const records: Record<string, Tally> = {};
+  for (const [key, all] of byBuild) {
+    const current = all.filter((game) => game.current);
+    if (current.length === 0) continue;
+    records[key] = { games: current.length, wins: current.filter((game) => game.won).length };
   }
 
   const finished = (game: LeagueGame) => finishedBuys(game, items).keys();
@@ -265,6 +317,7 @@ export function buildCoach(
   return {
     games: games.length,
     builds,
+    records,
     buys,
     coreBuys,
     versus: lifts(

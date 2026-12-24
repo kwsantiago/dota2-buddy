@@ -89,6 +89,7 @@ interface LaneFile {
   generatedAt: string;
   table: LaneTable;
   builds?: RankedBuilds;
+  highBuilds?: RankedBuilds;
 }
 
 let matchupTable: MatchupTable = {};
