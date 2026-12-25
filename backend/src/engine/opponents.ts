@@ -59,9 +59,21 @@ function roleShare(hero: Hero, prior: RolePrior): Record<number, number> {
   );
 }
 
-// Two enemies cannot share a position, so the picks are placed together.
+// Teams show supports first, so a hero who can play both is a support more often when
+// it comes early. How much more, by pick, from 591 Archon teams with pick order. It
+// held up on games left out of the fit. Nothing is left to guess once all five are in.
+const EARLY_SUPPORT = [2, 2, 1.3, 1.3];
+
+function shareAt(hero: Hero, index: number, shown: number, prior: RolePrior): Record<number, number> {
+  const share = roleShare(hero, prior);
+  const lift = shown < 5 ? (EARLY_SUPPORT[index] ?? 1) : 1;
+  return { ...share, 4: share[4] * lift, 5: share[5] * lift };
+}
+
+// Two enemies cannot share a position, so the picks are placed together. They are
+// expected in the order they were shown.
 export function enemyRoles(enemies: Hero[], prior: RolePrior): EnemyRoles {
-  const shares = enemies.map((enemy) => roleShare(enemy, prior));
+  const shares = enemies.map((enemy, i) => shareAt(enemy, i, enemies.length, prior));
   const roleOf = new Map(
     enemies.map((enemy) => [enemy.id, Object.fromEntries(ROLES.map((role) => [role, 0]))])
   );

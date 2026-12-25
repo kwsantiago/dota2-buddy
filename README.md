@@ -6,7 +6,7 @@ A local draft assistant for Dota 2 Ranked All Pick. Node backend + React fronten
 
 - **Draft board** — click heroes to mark picks (left-click ally, right-click enemy, ctrl-click ban). Radiant/Dire side toggle. Round auto-advances from pick counts.
 - **Recommendations** for your role (pos 1-5), ranked by the draft: matchups against the enemies shown and the likely ones still hidden, then laning, scaling, impact, and team fit. Win rate has a small say. Each card also shows how often the hero is played and wins in the role, at your rank, at Divine and Immortal, and in pro games.
-- **Likely enemies** shows the odds for each of their five positions, your lane first, from the enemies shown so far, the bans, and what people usually play.
+- **Likely enemies** shows the odds for each of their five positions, your lane first, from the enemies shown so far, the bans, and what people usually play. Add enemies in the order they appear: teams show supports first, so an early Lion is read as a support more than a late one.
 - **Watch for** lists common heroes still in the pool who would hurt the pick.
 - **Items into this draft**, on top: what pros buy more into the enemies shown, with both rates, or that nothing changes and how many games say so. Each of the top picks also says which of them it builds, and when its lane calls for another Bracer.
 - **Builds** behind a button, for a hero you have no guide for, with starting items, core items with timings and skill order. Items that answer the draft are outlined. Every hero has a build in every role: your own guide first, then league games on this patch, then Divine and Immortal, then your rank, then the hero's main role. Your own guide for a hero goes in `backend/src/data/own_builds.ts`.

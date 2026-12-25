@@ -23,6 +23,28 @@ describe("enemy roles", () => {
   });
 });
 
+describe("pick order", () => {
+  const LION = hero({ id: 7, positions: [5, 4, 2] });
+  const flexible = { ...prior, 2: { 6: 900, 7: 100 }, 4: { 7: 350 }, 5: { 4: 1000, 7: 550 } };
+  const mid = (shown: typeof LION[]) => enemyRoles(shown, flexible).roleOf.get(7)![2];
+
+  it("reads an early flexible hero as a support more than a late one", () => {
+    const early = mid([LION, PA, AM]);
+    const late = mid([PA, AM, LION]);
+    expect(early).toBeLessThan(late);
+    expect(mid([LION])).toBeLessThan(0.07);
+  });
+
+  it("does not turn a real core into a support", () => {
+    expect(enemyRoles([PA], prior).roleOf.get(1)![1]).toBeGreaterThan(0.95);
+  });
+
+  it("ignores the order once all five are shown", () => {
+    const five = [LION, PA, FLEX, CM, hero({ id: 6, positions: [2] })];
+    expect(mid(five)).toBeCloseTo(mid([...five].reverse()), 6);
+  });
+});
+
 describe("who plays a role", () => {
   const prior = {
     3: { 1: 99000, 2: 250, 3: 250, 4: 100 },
