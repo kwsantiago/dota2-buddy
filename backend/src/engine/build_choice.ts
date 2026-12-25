@@ -1,5 +1,5 @@
 import type { CoachData, HeroBuild } from "./coach.js";
-import { OFFLANE } from "./opponents.js";
+import { OFFLANE, OFFLANE_SKIPS } from "./opponents.js";
 
 export type RankedBuilds = Record<string, HeroBuild>;
 
@@ -19,7 +19,7 @@ export interface ChosenBuild extends HeroBuild {
 
 // A start made for another role was never checked for the offlane.
 function offlaneStart(start: string[]): string[] {
-  return start.filter((key) => key !== "quelling_blade");
+  return start.filter((key) => !OFFLANE_SKIPS.has(key));
 }
 
 function whole(build: HeroBuild | undefined): boolean {

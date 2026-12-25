@@ -1,3 +1,5 @@
+import { OFFLANE, OFFLANE_SKIPS } from "./opponents.js";
+
 // What people buy differently when a given enemy is in the game, from a year of league
 // lanes. Every enemy gets a verdict: the items that change, or that nothing does.
 
@@ -32,6 +34,11 @@ export interface AnswerData {
   // `${enemy}-${your role}`, for the starting items.
   lane: Record<string, EnemyVerdict>;
 }
+
+export const STARTERS = [
+  "magic_stick", "ring_of_protection", "orb_of_venom", "blight_stone", "boots", "gauntlets",
+  "circlet", "slippers", "mantle", "quelling_blade", "faerie_fire", "enchanted_mango",
+];
 
 // A hero needs this many games in a patch before it has habits to compare with.
 const MIN_HABIT_GAMES = 20;
@@ -132,6 +139,12 @@ export function buildAnswers(
     ),
     lane,
   };
+}
+
+// Starting items worth suggesting in a role. The year of games behind these covers
+// older patches, so the offlane rule has to be applied here as well.
+export function startersFor(role: number): ReadonlySet<string> {
+  return new Set(STARTERS.filter((key) => role !== OFFLANE || !OFFLANE_SKIPS.has(key)));
 }
 
 const MAX_ANSWERS = 5;

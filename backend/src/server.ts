@@ -20,8 +20,8 @@ import { OWN_ANSWERS, OWN_BUILDS } from "./data/own_builds.js";
 import { roleGames, roleWinRate } from "./data/hero_shape.js";
 import { recommend } from "./engine/recommendation.js";
 import { chooseBuild } from "./engine/build_choice.js";
-import { answersFor, type Answer } from "./engine/answers.js";
-import { laneOpponents, pickLift } from "./engine/opponents.js";
+import { answersFor, startersFor, type Answer } from "./engine/answers.js";
+import { LANE_OPPONENTS, ROLES, likelyEnemies, pickLift } from "./engine/opponents.js";
 import { explainPick } from "./engine/reasoning.js";
 import { suggestBans } from "./engine/bans.js";
 import { getProfile, saveProfile, mergeImport } from "./profile/manager.js";
@@ -172,9 +172,11 @@ app.post("/api/opponents", (req, res) => {
   const { yourRole, enemyPicks, allyPicks, bans } = parsed.value;
   const enemies = enemyPicks.flatMap((id) => getHero(id) ?? []);
   const ours = allyPicks.flatMap((id) => getHero(id) ?? []);
+  // The ones you lane against come first.
+  const lane = LANE_OPPONENTS[yourRole] ?? [];
   res.json(
-    laneOpponents(
-      yourRole,
+    likelyEnemies(
+      [...lane, ...ROLES.filter((role) => !lane.includes(role))],
       enemies,
       new Set([...enemyPicks, ...allyPicks, ...bans]),
       roleGames(),
@@ -229,8 +231,8 @@ app.post("/api/answers", (req, res) => {
   const verdicts = getAnswers();
   const any = new Set(Object.keys(ITEMS));
   const { answers, quiet } = answersFor((enemy) => verdicts?.versus[enemy], enemyPicks, any);
-  const laners = laneOpponents(
-    yourRole,
+  const laners = likelyEnemies(
+    LANE_OPPONENTS[yourRole] ?? [],
     enemyPicks.flatMap((id) => getHero(id) ?? []),
     new Set([...enemyPicks, ...allyPicks, ...bans]),
     roleGames()
@@ -238,7 +240,7 @@ app.post("/api/answers", (req, res) => {
   const start = answersFor(
     (enemy) => verdicts?.lane[`${enemy}-${yourRole}`],
     [...new Set(laners.map((row) => row.heroId))],
-    any
+    startersFor(yourRole)
   );
   res.json({ ready: verdicts != null, answers: named(answers), start: named(start.answers), quiet });
 });

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import type { HeroMetaTable, MatchupTable } from "../types.js";
-import type { LaneGame } from "../engine/answers.js";
+import { STARTERS, type LaneGame } from "../engine/answers.js";
 import type { LeagueGame } from "../engine/coach.js";
 
 const EXPLORER = "https://api.opendota.com/api/explorer?sql=";
@@ -187,11 +187,6 @@ export async function fetchLeagueGames(): Promise<LeagueGame[]> {
 
 const YEAR_CHUNKS = 24;
 const CHUNK_SECONDS = Math.floor((365 * 86_400) / YEAR_CHUNKS);
-const STARTERS = [
-  "magic_stick", "ring_of_protection", "orb_of_venom", "blight_stone", "boots", "gauntlets",
-  "circlet", "slippers", "mantle", "quelling_blade", "faerie_fire", "enchanted_mango",
-];
-
 type YearRow = [
   hero: number,
   role: number,

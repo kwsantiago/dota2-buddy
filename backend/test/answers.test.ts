@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answersFor, buildAnswers, type EnemyVerdict, type LaneGame } from "../src/engine/answers.js";
+import { answersFor, buildAnswers, startersFor, type EnemyVerdict, type LaneGame } from "../src/engine/answers.js";
 import { getAnswers, getHeroes } from "../src/data/loader.js";
 import { ITEMS } from "../src/data/coach.js";
 
@@ -92,6 +92,16 @@ describe("advice for a hero", () => {
     expect(ask([7], [], { mkb: [7] }).answers[0].against).toEqual([
       { heroId: 7, rate: 0.4, usual: 0.1 },
     ]);
+  });
+});
+
+describe("starting items worth suggesting", () => {
+  it("never offers Quelling Blade on the offlane, and does elsewhere", () => {
+    const verdict = { games: 900, changes: [{ key: "quelling_blade", rate: 0.4, usual: 0.29 }] };
+    const at = (role: number) => answersFor(() => verdict, [26], startersFor(role)).answers;
+    expect(at(3)).toEqual([]);
+    expect(at(1).map((row) => row.key)).toEqual(["quelling_blade"]);
+    expect(startersFor(3).has("magic_stick")).toBe(true);
   });
 });
 

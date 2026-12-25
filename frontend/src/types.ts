@@ -136,7 +136,7 @@ export interface ScreenshotImportResult {
   rawText?: string;
 }
 
-export interface LaneOpponent {
+export interface LikelyEnemy {
   heroId: number;
   role: number;
   chance: number;

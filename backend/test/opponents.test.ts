@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { enemyRoles, hiddenChances, laneOpponents, pickLift, playedIn } from "../src/engine/opponents.js";
+import { enemyRoles, hiddenChances, likelyEnemies, pickLift, playedIn } from "../src/engine/opponents.js";
 import { hero, matchup, meta } from "./fixtures.js";
 
 const PA = hero({ id: 1, positions: [1] });
@@ -38,17 +38,24 @@ describe("who plays a role", () => {
   });
 });
 
-describe("lane opponents", () => {
+describe("likely enemies", () => {
   it("lists the usual carries in order while the carry is hidden", () => {
-    const rows = laneOpponents(3, [CM], new Set([4]), prior).filter((r) => r.role === 1);
+    const rows = likelyEnemies([1, 5], [CM], new Set([4]), prior).filter((r) => r.role === 1);
     expect(rows.map((r) => r.heroId)).toEqual([1, 2, 3]);
     expect(rows.every((r) => !r.shown)).toBe(true);
   });
 
+  it("covers every position asked for, in that order", () => {
+    const MID = 6;
+    const rows = likelyEnemies([1, 5, 2], [CM], new Set([4]), { ...prior, 2: { [MID]: 100 } });
+    expect([...new Set(rows.map((r) => r.role))]).toEqual([1, 5, 2]);
+    expect(rows.find((r) => r.role === 2)).toMatchObject({ heroId: MID, shown: false });
+  });
+
   it("leaves out banned heroes and settles on a shown carry", () => {
-    const banned = laneOpponents(3, [CM], new Set([4, 1]), prior);
+    const banned = likelyEnemies([1, 5], [CM], new Set([4, 1]), prior);
     expect(banned.some((r) => r.heroId === 1)).toBe(false);
-    const shown = laneOpponents(3, [PA], new Set([1]), prior).find((r) => r.role === 1)!;
+    const shown = likelyEnemies([1, 5], [PA], new Set([1]), prior).find((r) => r.role === 1)!;
     expect(shown).toMatchObject({ heroId: 1, shown: true });
     expect(shown.chance).toBeGreaterThan(0.9);
   });

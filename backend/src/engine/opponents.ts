@@ -5,6 +5,9 @@ export type RolePrior = Record<number, Record<number, number>>;
 
 export const ROLES = [1, 2, 3, 4, 5];
 export const OFFLANE = 3;
+// Only 1 in 10 pro offlaners starts these on the current patch, so nothing suggests
+// them there. The gold goes to lane stats instead.
+export const OFFLANE_SKIPS: ReadonlySet<string> = new Set(["quelling_blade"]);
 
 // Who you stand against for the first ten minutes.
 export const LANE_OPPONENTS: Record<number, number[]> = {
@@ -144,27 +147,27 @@ export function hiddenChances(
   return total > 0 ? rows.map((row) => ({ ...row, chance: row.chance / total })) : [];
 }
 
-export interface LaneOpponent {
+export interface LikelyEnemy {
   heroId: number;
   role: number;
   chance: number;
   shown: boolean;
 }
 
-// Shown enemies who probably lane against you, then the usual heroes for a
-// position nobody has shown yet.
-export function laneOpponents(
-  yourRole: number,
+// For each position asked for: shown enemies who probably play it, then the usual
+// heroes when nobody shown does.
+export function likelyEnemies(
+  roles: number[],
   enemies: Hero[],
   used: Set<number>,
   prior: RolePrior,
   lift?: (heroId: number) => number,
   limit = 6
-): LaneOpponent[] {
+): LikelyEnemy[] {
   const { roleOf, open } = enemyRoles(enemies, prior);
-  const out: LaneOpponent[] = [];
-  for (const role of LANE_OPPONENTS[yourRole] ?? []) {
-    const rows: LaneOpponent[] = enemies.map((enemy) => ({
+  const out: LikelyEnemy[] = [];
+  for (const role of roles) {
+    const rows: LikelyEnemy[] = enemies.map((enemy) => ({
       heroId: enemy.id,
       role,
       chance: roleOf.get(enemy.id)![role],
