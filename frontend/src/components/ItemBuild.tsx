@@ -1,16 +1,20 @@
 import { useEffect, useState } from "react";
-import type { CoachAdvice, Hero, NamedKey } from "../types";
+import type { CoachAdvice, CoachAnswer, Hero, NamedKey } from "../types";
 
 const CDN = "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react";
 
 const saved = new Map<string, CoachAdvice>();
 
-export function Icon({ entry, kind }: { entry: NamedKey; kind: "items" | "abilities" }) {
+export function Icon({ entry, kind, title }: {
+  entry: NamedKey;
+  kind: "items" | "abilities";
+  title?: string;
+}) {
   return (
     <img
       src={`${CDN}/${kind}/${entry.key}.png`}
       alt={entry.label}
-      title={entry.label}
+      title={title ?? entry.label}
       className="h-6 rounded-sm"
     />
   );
@@ -108,6 +112,24 @@ function useAdvice(
   return advice;
 }
 
+function enemyNames(against: CoachAnswer["against"], heroById: Map<number, Hero>): string {
+  return against.map((a) => heroById.get(a.heroId)?.localizedName ?? "them").join(", ");
+}
+
+function ratesLine(
+  { label, against }: { label: string; against: CoachAdvice["core"][number]["against"] },
+  heroById: Map<number, Hero>
+): string {
+  return against
+    .map((a) => {
+      const name = enemyNames([a], heroById);
+      return a.rate !== undefined && a.usual !== undefined
+        ? `${a.via ?? label} into ${name}: bought in ${pct(a.rate)} of pro games, usually ${pct(a.usual)}`
+        : `${a.via ?? label} into ${name}: from your guide`;
+    })
+    .join("\n");
+}
+
 // The part your in-game guide cannot know: what this draft changes for this hero.
 export function DraftNotes({
   heroId,
@@ -134,8 +156,7 @@ export function DraftNotes({
       {advice.answers.map((row) => (
         <span key={row.key} className="flex items-center gap-1.5">
           <Icon entry={row} kind="items" />
-          {row.label} into{" "}
-          {row.against.map((a) => heroById.get(a.heroId)?.localizedName ?? "them").join(", ")}
+          {row.label} into {enemyNames(row.against, heroById)}
         </span>
       ))}
       {bracer && <span>{bracer}</span>}
@@ -143,15 +164,15 @@ export function DraftNotes({
   );
 }
 
-export function HeroBuildCard({ heroId, role, enemies, dataVersion }: {
+export function HeroBuildCard({ heroId, role, enemies, dataVersion, heroById }: {
   heroId: number;
   role: number;
   enemies: number[];
   dataVersion: string;
+  heroById: Map<number, Hero>;
 }) {
   const advice = useAdvice(heroId, role, enemies, dataVersion);
   if (!advice) return null;
-  const answers = new Set(advice.answers.map((row) => row.key));
 
   return (
     <div className="mt-2 ml-9 space-y-2 text-[11px] text-slate-300">
@@ -190,13 +211,28 @@ export function HeroBuildCard({ heroId, role, enemies, dataVersion }: {
           {advice.core.map((item) => (
             <span
               key={item.key}
-              title={answers.has(item.key) ? "Answers this draft" : undefined}
+              title={item.against.length > 0 ? ratesLine(item, heroById) : undefined}
               className={`flex items-center gap-1 ${
-                answers.has(item.key) ? "rounded ring-2 ring-accent px-0.5" : ""
+                item.against.length > 0 ? "rounded ring-2 ring-accent px-0.5" : ""
               }`}
             >
-              <Icon entry={item} kind="items" />
-              <span className="text-muted">{item.minute}m</span>
+              <Icon
+                entry={item}
+                kind="items"
+                title={item.against.length > 0 ? ratesLine(item, heroById) : undefined}
+              />
+              {item.minute !== null && <span className="text-muted">{item.minute}m</span>}
+              {item.against.length > 0 && <span>{enemyNames(item.against, heroById)}</span>}
+            </span>
+          ))}
+        </Row>
+      )}
+      {advice.consider.length > 0 && (
+        <Row label="Consider">
+          {advice.consider.map((item) => (
+            <span key={item.key} title={ratesLine(item, heroById)} className="flex items-center gap-1">
+              <Icon entry={item} kind="items" title={ratesLine(item, heroById)} />
+              {enemyNames(item.against, heroById)}
             </span>
           ))}
         </Row>

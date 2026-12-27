@@ -9,7 +9,7 @@ A local draft assistant for Dota 2 Ranked All Pick. Node backend + React fronten
 - **Likely enemies** shows the odds for each of their five positions, your lane first, from the enemies shown so far, the bans, and what people usually play. Add enemies in the order they appear: teams show supports first, so an early Lion is read as a support more than a late one.
 - **Watch for** lists common heroes still in the pool who would hurt the pick.
 - **Items into this draft**, on top: what pros buy more into the enemies shown, with both rates, or that nothing changes and how many games say so. Each of the top picks also says which of them it builds, and when its lane calls for another Bracer.
-- **Builds** behind a button, for a hero you have no guide for, with starting items, core items with timings and skill order. Items that answer the draft are outlined. Every hero has a build in every role: your own guide first, then league games on this patch, then Divine and Immortal, then your rank, then the hero's main role. Your own guide for a hero goes in `backend/src/data/own_builds.ts`.
+- **Builds** behind a button, for a hero you have no guide for, with starting items, core items with timings and skill order. The core follows the draft: items your own guide has for an enemy get a slot, items already in the build are outlined, and both name the enemy. Everything else is listed under Consider: items that only league games point to, and items from your guide in a role it has no build for. Hover an item for the rates. Times are left off after an added item. Every hero has a build in every role: your own guide first, then league games on this patch, then Divine and Immortal, then your rank, then the hero's main role. Your own guide for a hero goes in `backend/src/data/own_builds.ts`.
 - **"Why?" button** — click on any recommendation to get a short Claude-generated explanation of why that hero fits (or doesn't) in this specific draft situation.
 - **Pre-queue ban suggestions** for your role: heroes who show up often and hurt the most good picks.
 - **Player profile** — hero comfort ratings (1–5 stars, manually or via screenshot import). Claude vision reads your in-game Hero Stats page and extracts heroes + stats. You review and confirm before anything is saved. Stars only decide who shows up when the **pool** button is on. Your own record never changes the ranking.
@@ -43,7 +43,7 @@ whatever is in `backend/data/`, so run both fetch commands first to get full cov
 
 ## Data sources
 
-Win rates, lane results, and how often heroes are played are from Crusader and Archon games, whatever `PLAYER_RANK` says. To use another bracket, change `CRUSADER_ARCHON` in `backend/src/data/stratz.ts` and `backend/src/scripts/fetch-shape.ts`.
+The odds of each enemy hero and how often heroes are played come from Archon ranked All Pick. Win rates and lane results are from Crusader and Archon games, whatever `PLAYER_RANK` says. To use another bracket, change `ARCHON` in `backend/src/data/stratz.ts` and `CRUSADER_ARCHON` in `backend/src/data/stratz.ts` and `backend/src/scripts/fetch-shape.ts`.
 
 `npm run fetch-data` needs no key. It takes up to 10 minutes when it also redoes the year of league lanes, and less otherwise, because OpenDota limits requests per minute. It reads OpenDota's public database for:
 
@@ -53,7 +53,7 @@ Win rates, lane results, and how often heroes are played are from Crusader and A
 
 `npm run fetch-data -- --builds` refreshes only the builds.
 
-`npm run fetch-shape` refreshes win rates by role, real lane results by opponent, scaling, impact, and starting items, item timings, and skill order, both at your rank and at Divine and Immortal. Stratz only says when each skill is first taken and maxed, so the order is worked out from that. It takes about a minute and needs `STRATZ_API_KEY` in `backend/.env` ([get one free](https://stratz.com/api)).
+`npm run fetch-shape` reads the last full week, or the week so far right after a patch, which can still hold some games from before it. It refreshes win rates by role, real lane results by opponent, scaling, impact, and starting items, item timings, and skill order, both at your rank and at Divine and Immortal. Stratz only says when each skill is first taken and maxed, so the order is worked out from that. It takes about a minute and needs `STRATZ_API_KEY` in `backend/.env` ([get one free](https://stratz.com/api)).
 
 Run both about once a week. An open app picks up the new data by itself, and warns you when either one is a week old.
 
@@ -83,7 +83,7 @@ Checked on Archon drafts the matchup tables had not seen, with only both teams' 
 
 - **Hidden enemies** count by chance: how often each hero is played in the open position, adjusted for bans and for who gets picked with and against the heroes shown. Your own pick counts too, since enemies pick into it. Each card says how much of the likely cores is good or bad for the hero.
 - **Lane results** are real ones, against the enemies you will probably face.
-- **Position 3** brings a tank and an initiator, from the kit or with Blink or Harpoon. A hero with only one of them, like Vengeful Spirit or Phoenix, loses nothing when an ally covers the other. Before that it loses up to 2.5 points, less while a later teammate might still cover it. Teams with nobody who is both won about 1.3 points less in 157,000 ranked games. A hero with neither goes to the bottom, unless pros played it there at least 5 times this patch. Offlane starts leave out Quelling Blade, which 1 in 10 pro offlaners buys.
+- **Position 3** brings a tank and an initiator, from the kit or with Blink or Harpoon. A hero with only one of them, like Vengeful Spirit or Phoenix, loses nothing when an ally covers the other. Before that it loses up to 2.5 points, less while a later teammate might still cover it. Teams with nobody who is both won about 1.3 points less in 157,000 ranked games. A hero with neither goes to the bottom, unless pros played it there at least 5 times this patch. Offlane starts leave out Quelling Blade, which 1 in 10 pro offlaners buys, unless most pros on that hero start it.
 - **Items into an enemy** are compared with what the same hero buys in the same role and patch otherwise, so an enemy gets no credit for its usual opponents or for a patch. Changes found this way in half the games showed up again in the other half 99.7% of the time. It says what pros do, not that the item caused a win.
 - **Rare roles** go under everyone else. A hero counts in a role when it is common there. The offlane also takes less common heroes when it is a real part of how they are played, or when they are both a tank and an initiator.
 
@@ -129,6 +129,7 @@ backend/
       calibration.ts           Fits the counter baseline and shrinkage from the cached data
       ranked_build.ts          Items and skill order from ranked games
       build_choice.ts          Which build a card shows
+      draft_build.ts           Fits that build to the enemies shown
       role_shape.ts            Turns role stats into scores, with lane.ts, scale.ts, rank.ts
       reasoning.ts             Per-hero "Why?" explanation via Claude, given the measured numbers
       bans.ts                  Pre-queue ban suggestions for your role

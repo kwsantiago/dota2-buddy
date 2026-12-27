@@ -16,10 +16,11 @@ import {
   reloadDynamicData,
 } from "./data/loader.js";
 import { ITEMS, skillInfo } from "./data/coach.js";
-import { OWN_ANSWERS, OWN_BUILDS } from "./data/own_builds.js";
+import { OWN_ANSWERS, OWN_BUILDS, OWN_SLOTS } from "./data/own_builds.js";
 import { roleGames, roleWinRate } from "./data/hero_shape.js";
 import { recommend } from "./engine/recommendation.js";
 import { chooseBuild } from "./engine/build_choice.js";
+import { fitToDraft } from "./engine/draft_build.js";
 import { answersFor, startersFor, type Answer } from "./engine/answers.js";
 import { LANE_OPPONENTS, ROLES, likelyEnemies, pickLift } from "./engine/opponents.js";
 import { explainPick } from "./engine/reasoning.js";
@@ -261,11 +262,17 @@ app.post("/api/coach", (req, res) => {
     ranked: getLanes()?.builds ?? {},
   });
   const verdicts = getAnswers();
-  const advice = answersFor(
-    (enemy) => verdicts?.versus[enemy],
+  const habit = habitOf(heroId);
+  const answers = (limit?: number) =>
+    answersFor((enemy) => verdicts?.versus[enemy], enemyHeroIds, habit, OWN_ANSWERS[heroId], limit).answers;
+  const fitted = fitToDraft(
+    build?.core ?? [],
+    answers(Infinity),
     enemyHeroIds,
-    habitOf(heroId),
-    OWN_ANSWERS[heroId]
+    ITEMS,
+    build?.source === "yours"
+      ? { answers: OWN_ANSWERS[heroId] ?? {}, slots: OWN_SLOTS[heroId] ?? {} }
+      : null
   );
   res.json({
     ready: build != null,
@@ -278,9 +285,10 @@ app.post("/api/coach", (req, res) => {
     startRole: build?.startRole ?? null,
     record: recordFor(heroId, role),
     early: build?.early?.map((row) => ({ ...item(row.key), minute: row.minute, copies: row.copies })) ?? [],
-    core: build?.core.map((row) => ({ ...item(row.key), share: row.share, minute: row.minute })) ?? [],
+    core: fitted.core.map((row) => ({ ...row, ...item(row.key) })),
+    consider: named(fitted.consider),
     skills: build?.skills.map(skillInfo) ?? [],
-    answers: named(advice.answers),
+    answers: named(answers()),
   });
 });
 

@@ -166,7 +166,10 @@ describe.skipIf(!league || !ranked || !high)("every card", () => {
       const gold = build.start.reduce((sum, key) => sum + ITEMS[key].cost, 0);
       const say = (what: string) => wrong.push(`${hero.localizedName}: ${what}`);
       if (![...build.start, ...(build.afterRunes ?? [])].includes("tango")) say("no Tango");
-      if (build.start.includes("quelling_blade")) say("Quelling Blade");
+      // Pros on this hero, in this role, are the only ones who can put it there.
+      const pros = league![`${hero.id}-3`];
+      const byPros = pros?.source === "patch" && pros.start.join() === build.start.join();
+      if (build.start.includes("quelling_blade") && !byPros) say("Quelling Blade");
       if (gold < 450) say(`only spends ${gold}`);
       if ((build.early ?? []).length === 0) say("no lane items");
       if (build.fromRole) say(`build is from position ${build.fromRole}`);

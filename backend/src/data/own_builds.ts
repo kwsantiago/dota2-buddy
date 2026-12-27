@@ -1,4 +1,5 @@
 import type { HeroBuild } from "../engine/coach.js";
+import type { Slot } from "../engine/draft_build.js";
 
 const WRAITHFIRE_BLAST = 5086;
 const BONE_GUARD = 5087;
@@ -57,5 +58,13 @@ const WRAITH_KING_ANSWERS: Record<string, number[]> = {
   black_king_bar: [38, 26, 27, 85, 37, 70, 95, 28], // Beastmaster, Lion, Shadow Shaman, Undying, Warlock, Ursa, Troll Warlord, Slardar
   blink: [6, 35, 25], // Drow Ranger, Sniper, Lina
 };
+
+// Where the ones outside the core go.
+const WRAITH_KING_SLOTS: Record<string, Slot> = {
+  mjollnir: { side: "before", of: "blink" },
+  monkey_king_bar: { side: "after", of: "blink" },
+};
+
+export const OWN_SLOTS: Record<number, Record<string, Slot>> = { 42: WRAITH_KING_SLOTS };
 
 export const OWN_ANSWERS: Record<number, Record<string, number[]>> = { 42: WRAITH_KING_ANSWERS };

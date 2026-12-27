@@ -410,6 +410,7 @@ function RecRow({
           role={lane}
           enemies={draftEnemies}
           dataVersion={dataVersion}
+          heroById={heroById}
         />
       )}
     </div>

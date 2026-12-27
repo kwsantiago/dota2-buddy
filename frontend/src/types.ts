@@ -169,7 +169,16 @@ export interface CoachAdvice {
     pro: { games: number; wins: number } | null;
   };
   early: Array<NamedKey & { minute: number; copies: number }>;
-  core: Array<NamedKey & { share: number; minute: number }>;
+  // `minute` is null once the draft adds an item ahead of it.
+  core: Array<
+    NamedKey & {
+      minute: number | null;
+      added: boolean;
+      // `via` names the part these enemies call for, when the item is built from it.
+      against: Array<CoachAnswer["against"][number] & { via?: string }>;
+    }
+  >;
+  consider: CoachAnswer[];
   skills: NamedKey[];
   answers: CoachAnswer[];
 }

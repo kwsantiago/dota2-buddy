@@ -167,7 +167,8 @@ export function answersFor(
   enemies: number[],
   // Items this hero really buys, so nobody is told to build something odd.
   habit: ReadonlySet<string>,
-  own: Record<string, number[]> = {}
+  own: Record<string, number[]> = {},
+  limit = MAX_ANSWERS
 ): Advice {
   const found = new Map<string, Answer["against"]>();
   const add = (key: string, row: Answer["against"][number]) =>
@@ -192,10 +193,17 @@ export function answersFor(
   const gap = (row: Answer["against"][number]) =>
     row.rate !== undefined && row.usual !== undefined ? row.rate - row.usual : 0.1;
   const weight = (rows: Answer["against"]) => rows.reduce((sum, row) => sum + gap(row), 0);
+  const ranked = [...found].sort((a, b) => weight(b[1]) - weight(a[1]));
+  // The guide's items are never the ones cut.
+  const inGuide = (key: string) => own[key]?.some((id) => enemies.includes(id)) ?? false;
+  const kept = new Set(
+    [...ranked.filter(([key]) => inGuide(key)), ...ranked.filter(([key]) => !inGuide(key))]
+      .slice(0, limit)
+      .map(([key]) => key)
+  );
   return {
-    answers: [...found]
-      .sort((a, b) => weight(b[1]) - weight(a[1]))
-      .slice(0, MAX_ANSWERS)
+    answers: ranked
+      .filter(([key]) => kept.has(key))
       .map(([key, against]) => ({ key, against: against.sort((a, b) => gap(b) - gap(a)) })),
     quiet,
   };
