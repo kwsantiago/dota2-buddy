@@ -12,7 +12,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { ITEM_BY_ID, ITEMS, isSkill } from "../data/coach.js";
-import { fetchLanes, startingItems, stratzStats, type BuildCounts } from "../data/stratz.js";
+import { patchStart } from "../data/opendota.js";
+import { fetchLanes, fetchRoleGames, statsWeek, startingItems, stratzStats, type BuildCounts } from "../data/stratz.js";
 import { reloadRunningApp } from "./reload.js";
 import { rankedBuild } from "../engine/ranked_build.js";
 import { laneTable } from "../engine/lanes.js";
@@ -66,14 +67,18 @@ const idList = ids.join(",");
 const select =
   "heroId position matchCount winCount networth towerDamage heroDamage disableDuration stunDuration";
 
+const week = statsWeek(Math.floor(Date.now() / 1000), patchStart());
+const from = week === null ? "" : `week: ${week}, `;
+console.log(week === null ? "The last full week is from before the patch, so this uses the week so far. It can still hold games from before the patch." : `Using the week from ${new Date(week * 1000).toISOString().slice(0, 10)}.`);
+
 const laneRows = await query(
-  `rows: stats(heroIds: [${idList}], bracketBasicIds: [CRUSADER_ARCHON], minTime: 10, maxTime: 10, groupByPosition: true) { ${select} }`
+  `rows: stats(${from}heroIds: [${idList}], bracketBasicIds: [CRUSADER_ARCHON], minTime: 10, maxTime: 10, groupByPosition: true) { ${select} }`
 );
 const openedRows = await query(
-  `rows: stats(heroIds: [${idList}], bracketBasicIds: [CRUSADER_ARCHON], minTime: 15, maxTime: 15, groupByPosition: true) { ${select} }`
+  `rows: stats(${from}heroIds: [${idList}], bracketBasicIds: [CRUSADER_ARCHON], minTime: 15, maxTime: 15, groupByPosition: true) { ${select} }`
 );
 const lateRows = await query(
-  `rows: stats(heroIds: [${idList}], bracketBasicIds: [CRUSADER_ARCHON], minTime: 35, groupByPosition: true) { ${select} }`
+  `rows: stats(${from}heroIds: [${idList}], bracketBasicIds: [CRUSADER_ARCHON], minTime: 35, groupByPosition: true) { ${select} }`
 );
 
 interface Measured {
@@ -198,6 +203,7 @@ for (const heroId of ids) {
     });
   }
 }
+const roleGames = await fetchRoleGames(week);
 const roles = shapesByRole(roleSamples);
 const roleWins: Record<string, Record<string, { wins: number; games: number }>> = {};
 for (const [role, heroes] of Object.entries(roles)) {
@@ -229,10 +235,12 @@ save(
         source: "stratz",
         bracket: "CRUSADER_ARCHON",
         generatedAt: new Date().toISOString(),
+        week: week === null ? null : new Date(week * 1000).toISOString(),
       },
       heroes: heroesOut,
       roles,
       roleWins,
+      roleGames,
   },
   2
 );
@@ -243,7 +251,7 @@ if (skipped.length > 0) console.log(`skipped: ${skipped.join(",")}`);
 await reloadRunningApp();
 
 console.log("Fetching lane results and builds…");
-const { lanes, own, high } = await fetchLanes(ids);
+const { lanes, own, high } = await fetchLanes(ids, week);
 const table = laneTable(lanes);
 const covered = Object.keys(table[3]?.heroes ?? {}).length;
 if (covered < ids.length / 2) throw new Error(`Only ${covered} offlaners came back. Lanes not written.`);

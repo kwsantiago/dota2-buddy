@@ -58,11 +58,13 @@ export const MATCHUP_SAMPLE_FLOOR = 100;
 let measuredCache: Record<number, HeroShape> | null = null;
 let roleCache: Record<number, Record<number, HeroShape>> | null = null;
 let roleWinCache: Record<number, Record<number, RoleWin>> | null = null;
+let roleGamesCache: Record<number, Record<number, number>> | null = null;
 
 export function forgetShapes(): void {
   measuredCache = null;
   roleCache = null;
   roleWinCache = null;
+  roleGamesCache = null;
 }
 
 function validShape(shape: HeroShape | undefined): shape is HeroShape {
@@ -147,8 +149,34 @@ export function roleWinRate(
   return { rate: row.wins / row.games, games: row.games };
 }
 
-// Role -> hero -> games, for guessing who plays where.
+// Role -> hero -> games, for guessing who plays where. Archon ranked All Pick, or the
+// win rate games when the file is from before those were kept.
 export function roleGames(): Record<number, Record<number, number>> {
+  roleGamesCache ??= loadRoleGames() ?? gamesFromWins();
+  return roleGamesCache;
+}
+
+function loadRoleGames(): Record<number, Record<number, number>> | null {
+  try {
+    const path = join(dirname(fileURLToPath(import.meta.url)), "../../data/hero_shape.json");
+    const { roleGames } = JSON.parse(readFileSync(path, "utf-8")) as {
+      roleGames?: Record<string, Record<string, number>>;
+    };
+    if (!roleGames) return null;
+    return Object.fromEntries(
+      Object.entries(roleGames).map(([role, heroes]) => [
+        Number(role),
+        Object.fromEntries(
+          Object.entries(heroes).filter(([, games]) => Number.isInteger(games) && games > 0)
+        ),
+      ])
+    );
+  } catch {
+    return null;
+  }
+}
+
+function gamesFromWins(): Record<number, Record<number, number>> {
   return Object.fromEntries(
     Object.entries(loadRoleWins()).map(([role, heroes]) => [
       role,

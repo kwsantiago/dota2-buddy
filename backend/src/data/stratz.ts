@@ -5,6 +5,8 @@ import type { RankedCounts } from "../engine/ranked_build.js";
 
 const STRATZ = "https://api.stratz.com/graphql";
 const BRACKET = "CRUSADER_ARCHON";
+// Who gets picked differs between the two, and here Stratz can tell them apart.
+const PICK_BRACKET = "ARCHON";
 // Better players to copy builds from, where they play the hero enough.
 const HIGH_BRACKET = "DIVINE_IMMORTAL";
 const ROLES = [1, 2, 3, 4, 5];
@@ -15,6 +17,15 @@ const RATE_LIMIT_MS = 61_000;
 // Stays under 150 requests a minute.
 const GAP_MS = 500;
 const HEROES_PER_REQUEST = 2;
+
+const WEEK_SECONDS = 7 * 86_400;
+
+// Stratz answers with the week so far unless told otherwise, which on a Thursday is a
+// few hours. The last full week is used, unless it is from before the patch.
+export function statsWeek(now: number, patch: number): number | null {
+  const week = (Math.floor(now / WEEK_SECONDS) - 1) * WEEK_SECONDS;
+  return week >= patch ? week : null;
+}
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -162,8 +173,42 @@ function readBuild(
   };
 }
 
+// Fewer games in a position than this is a week that has barely started.
+const MIN_ROLE_GAMES = 10_000;
+
+export function readRoleGames(
+  stats: Record<string, unknown>,
+  week: number | null
+): Record<string, Record<string, number>> {
+  return Object.fromEntries(
+    ROLES.map((role) => {
+      const rows = (stats[`p${role}`] ?? []) as Array<{ week: number; heroId: number; matchCount: number }>;
+      const wanted = week ?? Math.max(...rows.map((row) => row.week));
+      const games = rows.filter((row) => row.week === wanted && row.matchCount > 0);
+      const total = games.reduce((sum, row) => sum + row.matchCount, 0);
+      if (total < MIN_ROLE_GAMES) {
+        throw new Error(`Stratz has only ${total} position ${role} games for that week. Nothing written.`);
+      }
+      return [role, Object.fromEntries(games.map((row) => [row.heroId, row.matchCount]))];
+    })
+  );
+}
+
+// Role -> hero -> games, from ranked All Pick at Archon only.
+export async function fetchRoleGames(
+  week: number | null
+): Promise<Record<string, Record<string, number>>> {
+  const stats = await stratzStats(
+    ROLES.map(
+      (role) => `p${role}: winWeek(take: 2, bracketIds: [${PICK_BRACKET}], positionIds: [POSITION_${role}], gameModeIds: [ALL_PICK_RANKED]) { week heroId matchCount }`
+    ).join("\n")
+  );
+  return readRoleGames(stats, week);
+}
+
 export async function fetchLanes(
-  heroIds: number[]
+  heroIds: number[],
+  week: number | null
 ): Promise<{ lanes: LaneRow[]; own: BuildCounts; high: BuildCounts }> {
   const lanes: LaneRow[] = [];
   const own: BuildCounts = { starts: {}, builds: {} };
@@ -171,7 +216,7 @@ export async function fetchLanes(
   for (let i = 0; i < heroIds.length; i += HEROES_PER_REQUEST) {
     const batch = heroIds.slice(i, i + HEROES_PER_REQUEST);
     const args = (hero: number, role: number, bracket: string) =>
-      `heroId: ${hero}, bracketBasicIds: [${bracket}], positionIds: [POSITION_${role}]`;
+      `heroId: ${hero}, ${week === null ? "" : `week: ${week}, `}bracketBasicIds: [${bracket}], positionIds: [POSITION_${role}]`;
     const stats = await stratzStats(
       batch
         .flatMap((hero) =>

@@ -2,12 +2,13 @@
   "_meta": {
     "source": "stratz",
     "bracket": "CRUSADER_ARCHON",
-    "generatedAt": "2026-12-24T19:12:57.859Z"
+    "generatedAt": "2026-12-27T16:39:19.044Z",
+    "week": "2026-12-17T00:00:00.000Z"
   },
   "heroes": {
     "1": {
       "lane": 87,
-      "scale": 85,
+      "scale": 87,
       "impact": 86
     },
     "2": {
@@ -17,7 +18,7 @@
     },
     "3": {
       "lane": 51,
-      "scale": 91,
+      "scale": 92,
       "impact": 64
     },
     "4": {
@@ -32,7 +33,7 @@
     },
     "6": {
       "lane": 89,
-      "scale": 31,
+      "scale": 34,
       "impact": 70
     },
     "7": {
@@ -42,7 +43,7 @@
     },
     "8": {
       "lane": 95,
-      "scale": 61,
+      "scale": 60,
       "impact": 86
     },
     "9": {
@@ -51,18 +52,18 @@
       "impact": 83
     },
     "10": {
-      "lane": 66,
+      "lane": 62,
       "scale": 77,
       "impact": 82
     },
     "11": {
       "lane": 84,
-      "scale": 89,
+      "scale": 90,
       "impact": 60
     },
     "12": {
-      "lane": 72,
-      "scale": 92,
+      "lane": 70,
+      "scale": 91,
       "impact": 74
     },
     "13": {
@@ -72,12 +73,12 @@
     },
     "14": {
       "lane": 82,
-      "scale": 49,
+      "scale": 46,
       "impact": 56
     },
     "15": {
       "lane": 89,
-      "scale": 35,
+      "scale": 40,
       "impact": 92
     },
     "16": {
@@ -91,23 +92,23 @@
       "impact": 67
     },
     "18": {
-      "lane": 76,
+      "lane": 78,
       "scale": 54,
       "impact": 90
     },
     "19": {
       "lane": 37,
-      "scale": 82,
+      "scale": 85,
       "impact": 92
     },
     "20": {
-      "lane": 87,
+      "lane": 82,
       "scale": 58,
       "impact": 83
     },
     "21": {
       "lane": 78,
-      "scale": 30,
+      "scale": 31,
       "impact": 90
     },
     "22": {
@@ -116,18 +117,18 @@
       "impact": 94
     },
     "23": {
-      "lane": 90,
-      "scale": 21,
+      "lane": 94,
+      "scale": 23,
       "impact": 88
     },
     "25": {
       "lane": 76,
-      "scale": 81,
+      "scale": 80,
       "impact": 83
     },
     "26": {
       "lane": 66,
-      "scale": 93,
+      "scale": 94,
       "impact": 93
     },
     "27": {
@@ -157,12 +158,12 @@
     },
     "32": {
       "lane": 53,
-      "scale": 56,
+      "scale": 55,
       "impact": 94
     },
     "33": {
       "lane": 84,
-      "scale": 92,
+      "scale": 93,
       "impact": 98
     },
     "34": {
@@ -171,18 +172,18 @@
       "impact": 56
     },
     "35": {
-      "lane": 86,
-      "scale": 4,
+      "lane": 88,
+      "scale": 5,
       "impact": 90
     },
     "36": {
       "lane": 92,
-      "scale": 68,
+      "scale": 69,
       "impact": 87
     },
     "37": {
       "lane": 94,
-      "scale": 7,
+      "scale": 6,
       "impact": 98
     },
     "38": {
@@ -192,12 +193,12 @@
     },
     "39": {
       "lane": 53,
-      "scale": 83,
+      "scale": 84,
       "impact": 75
     },
     "40": {
       "lane": 95,
-      "scale": 24,
+      "scale": 26,
       "impact": 90
     },
     "41": {
@@ -207,12 +208,12 @@
     },
     "42": {
       "lane": 83,
-      "scale": 66,
+      "scale": 67,
       "impact": 95
     },
     "43": {
       "lane": 90,
-      "scale": 14,
+      "scale": 18,
       "impact": 94
     },
     "44": {
@@ -222,27 +223,27 @@
     },
     "45": {
       "lane": 69,
-      "scale": 8,
+      "scale": 9,
       "impact": 98
     },
     "46": {
       "lane": 74,
-      "scale": 23,
+      "scale": 25,
       "impact": 74
     },
     "47": {
-      "lane": 70,
-      "scale": 12,
+      "lane": 69,
+      "scale": 15,
       "impact": 67
     },
     "48": {
       "lane": 58,
-      "scale": 33,
+      "scale": 36,
       "impact": 90
     },
     "49": {
       "lane": 78,
-      "scale": 67,
+      "scale": 69,
       "impact": 85
     },
     "50": {
@@ -252,52 +253,52 @@
     },
     "51": {
       "lane": 99,
-      "scale": 28,
-      "impact": 79
+      "scale": 27,
+      "impact": 75
     },
     "52": {
       "lane": 72,
-      "scale": 86,
+      "scale": 81,
       "impact": 79
     },
     "53": {
       "lane": 92,
-      "scale": 69,
+      "scale": 72,
       "impact": 94
     },
     "54": {
-      "lane": 64,
-      "scale": 84,
+      "lane": 66,
+      "scale": 85,
       "impact": 50
     },
     "55": {
-      "lane": 92,
-      "scale": 83,
-      "impact": 65
+      "lane": 90,
+      "scale": 81,
+      "impact": 68
     },
     "56": {
       "lane": 82,
-      "scale": 65,
+      "scale": 64,
       "impact": 98
     },
     "57": {
-      "lane": 94,
+      "lane": 92,
       "scale": 52,
       "impact": 78
     },
     "58": {
       "lane": 59,
-      "scale": 41,
+      "scale": 49,
       "impact": 83
     },
     "59": {
-      "lane": 88,
+      "lane": 86,
       "scale": 39,
       "impact": 79
     },
     "60": {
       "lane": 96,
-      "scale": 74,
+      "scale": 73,
       "impact": 95
     },
     "61": {
@@ -307,36 +308,36 @@
     },
     "62": {
       "lane": 76,
-      "scale": 81,
+      "scale": 83,
       "impact": 60
     },
     "63": {
       "lane": 80,
-      "scale": 20,
+      "scale": 22,
       "impact": 86
     },
     "64": {
-      "lane": 85,
-      "scale": 47,
+      "lane": 87,
+      "scale": 62,
       "impact": 83
     },
     "65": {
       "lane": 57,
-      "scale": 87,
+      "scale": 89,
       "impact": 75
     },
     "66": {
       "lane": 99,
-      "scale": 57,
+      "scale": 56,
       "impact": 98
     },
     "67": {
-      "lane": 62,
+      "lane": 64,
       "scale": 95,
       "impact": 98
     },
     "68": {
-      "lane": 56,
+      "lane": 54,
       "scale": 76,
       "impact": 69
     },
@@ -347,17 +348,17 @@
     },
     "70": {
       "lane": 91,
-      "scale": 45,
+      "scale": 47,
       "impact": 90
     },
     "71": {
       "lane": 90,
-      "scale": 72,
+      "scale": 74,
       "impact": 33
     },
     "72": {
-      "lane": 63,
-      "scale": 16,
+      "lane": 61,
+      "scale": 20,
       "impact": 87
     },
     "73": {
@@ -367,7 +368,7 @@
     },
     "74": {
       "lane": 51,
-      "scale": 70,
+      "scale": 71,
       "impact": 83
     },
     "75": {
@@ -387,22 +388,22 @@
     },
     "78": {
       "lane": 55,
-      "scale": 79,
+      "scale": 77,
       "impact": 78
     },
     "79": {
       "lane": 73,
-      "scale": 93,
+      "scale": 94,
       "impact": 69
     },
     "80": {
       "lane": 95,
-      "scale": 6,
+      "scale": 8,
       "impact": 90
     },
     "81": {
       "lane": 65,
-      "scale": 37,
+      "scale": 44,
       "impact": 82
     },
     "82": {
@@ -412,7 +413,7 @@
     },
     "83": {
       "lane": 70,
-      "scale": 38,
+      "scale": 63,
       "impact": 69
     },
     "84": {
@@ -422,37 +423,37 @@
     },
     "85": {
       "lane": 97,
-      "scale": 19,
+      "scale": 16,
       "impact": 48
     },
     "86": {
       "lane": 67,
-      "scale": 46,
+      "scale": 43,
       "impact": 90
     },
     "87": {
       "lane": 63,
-      "scale": 71,
+      "scale": 70,
       "impact": 79
     },
     "88": {
       "lane": 57,
-      "scale": 62,
+      "scale": 63,
       "impact": 94
     },
     "89": {
       "lane": 60,
-      "scale": 74,
+      "scale": 78,
       "impact": 90
     },
     "90": {
       "lane": 97,
-      "scale": 15,
+      "scale": 13,
       "impact": 56
     },
     "91": {
       "lane": 75,
-      "scale": 25,
+      "scale": 29,
       "impact": 79
     },
     "92": {
@@ -462,7 +463,7 @@
     },
     "93": {
       "lane": 25,
-      "scale": 69,
+      "scale": 71,
       "impact": 62
     },
     "94": {
@@ -472,7 +473,7 @@
     },
     "95": {
       "lane": 83,
-      "scale": 54,
+      "scale": 53,
       "impact": 98
     },
     "96": {
@@ -482,37 +483,37 @@
     },
     "97": {
       "lane": 87,
-      "scale": 42,
+      "scale": 41,
       "impact": 38
     },
     "98": {
       "lane": 53,
-      "scale": 94,
+      "scale": 92,
       "impact": 62
     },
     "99": {
       "lane": 80,
-      "scale": 67,
+      "scale": 68,
       "impact": 98
     },
     "100": {
-      "lane": 61,
+      "lane": 63,
       "scale": 79,
-      "impact": 75
+      "impact": 79
     },
     "101": {
       "lane": 70,
-      "scale": 26,
+      "scale": 30,
       "impact": 94
     },
     "102": {
       "lane": 69,
-      "scale": 53,
-      "impact": 65
+      "scale": 54,
+      "impact": 62
     },
     "103": {
       "lane": 58,
-      "scale": 71,
+      "scale": 67,
       "impact": 82
     },
     "104": {
@@ -526,58 +527,58 @@
       "impact": 98
     },
     "106": {
-      "lane": 69,
-      "scale": 68,
+      "lane": 70,
+      "scale": 70,
       "impact": 90
     },
     "107": {
       "lane": 55,
-      "scale": 77,
+      "scale": 82,
       "impact": 90
     },
     "108": {
       "lane": 82,
-      "scale": 11,
+      "scale": 12,
       "impact": 98
     },
     "109": {
-      "lane": 70,
-      "scale": 29,
+      "lane": 72,
+      "scale": 33,
       "impact": 94
     },
     "110": {
       "lane": 88,
-      "scale": 43,
+      "scale": 66,
       "impact": 83
     },
     "111": {
       "lane": 80,
-      "scale": 73,
+      "scale": 75,
       "impact": 83
     },
     "112": {
-      "lane": 54,
-      "scale": 34,
+      "lane": 56,
+      "scale": 37,
       "impact": 74
     },
     "113": {
       "lane": 80,
-      "scale": 94,
+      "scale": 95,
       "impact": 71
     },
     "114": {
       "lane": 97,
-      "scale": 88,
+      "scale": 89,
       "impact": 86
     },
     "119": {
-      "lane": 82,
+      "lane": 85,
       "scale": 75,
       "impact": 98
     },
     "120": {
       "lane": 61,
-      "scale": 89,
+      "scale": 88,
       "impact": 71
     },
     "121": {
@@ -587,27 +588,27 @@
     },
     "123": {
       "lane": 53,
-      "scale": 63,
+      "scale": 65,
       "impact": 83
     },
     "126": {
       "lane": 59,
-      "scale": 66,
+      "scale": 68,
       "impact": 67
     },
     "128": {
       "lane": 65,
-      "scale": 72,
+      "scale": 74,
       "impact": 71
     },
     "129": {
       "lane": 62,
-      "scale": 80,
+      "scale": 83,
       "impact": 88
     },
     "131": {
       "lane": 59,
-      "scale": 78,
+      "scale": 80,
       "impact": 83
     },
     "135": {
@@ -626,18 +627,18 @@
       "impact": 65
     },
     "138": {
-      "lane": 78,
-      "scale": 64,
-      "impact": 74
+      "lane": 76,
+      "scale": 66,
+      "impact": 70
     },
     "145": {
       "lane": 93,
-      "scale": 18,
+      "scale": 19,
       "impact": 82
     },
     "150": {
       "lane": 94,
-      "scale": 63,
+      "scale": 61,
       "impact": 71
     },
     "155": {
@@ -649,104 +650,114 @@
   "roles": {
     "1": {
       "1": {
-        "lane": 76,
+        "lane": 77,
         "scale": 85,
         "impact": 75
       },
       "4": {
-        "lane": 74,
+        "lane": 75,
         "scale": 56,
         "impact": 98
       },
       "6": {
-        "lane": 78,
+        "lane": 77,
         "scale": 43,
-        "impact": 60
+        "impact": 61
+      },
+      "7": {
+        "lane": 31,
+        "scale": 29,
+        "impact": 96
       },
       "8": {
         "lane": 85,
         "scale": 70,
-        "impact": 80
+        "impact": 81
       },
       "9": {
-        "lane": 51,
-        "scale": 95,
+        "lane": 52,
+        "scale": 93,
         "impact": 73
       },
       "10": {
-        "lane": 63,
-        "scale": 82,
+        "lane": 61,
+        "scale": 80,
         "impact": 76
       },
       "11": {
         "lane": 90,
+        "scale": 17,
+        "impact": 82
+      },
+      "12": {
+        "lane": 67,
+        "scale": 90,
+        "impact": 56
+      },
+      "14": {
+        "lane": 66,
         "scale": 18,
         "impact": 81
       },
-      "12": {
-        "lane": 68,
-        "scale": 90,
-        "impact": 58
-      },
-      "14": {
-        "lane": 65,
-        "scale": 26,
-        "impact": 81
-      },
       "15": {
-        "lane": 95,
-        "scale": 35,
+        "lane": 96,
+        "scale": 32,
         "impact": 93
       },
       "18": {
-        "lane": 70,
-        "scale": 65,
-        "impact": 83
+        "lane": 71,
+        "scale": 66,
+        "impact": 82
       },
       "19": {
-        "lane": 73,
-        "scale": 14,
-        "impact": 96
+        "lane": 74,
+        "scale": 12,
+        "impact": 95
       },
       "20": {
-        "lane": 75,
-        "scale": 68,
+        "lane": 76,
+        "scale": 69,
         "impact": 84
       },
       "21": {
         "lane": 82,
-        "scale": 13,
-        "impact": 88
+        "scale": 11,
+        "impact": 87
       },
       "25": {
         "lane": 56,
-        "scale": 20,
+        "scale": 21,
         "impact": 78
       },
       "26": {
-        "lane": 6,
-        "scale": 92,
+        "lane": 3,
+        "scale": 95,
         "impact": 98
       },
       "32": {
         "lane": 52,
         "scale": 67,
-        "impact": 94
+        "impact": 95
       },
       "35": {
-        "lane": 91,
-        "scale": 4,
+        "lane": 89,
+        "scale": 3,
         "impact": 84
       },
       "36": {
         "lane": 99,
-        "scale": 6,
+        "scale": 5,
         "impact": 96
       },
+      "40": {
+        "lane": 10,
+        "scale": 40,
+        "impact": 85
+      },
       "41": {
-        "lane": 52,
+        "lane": 51,
         "scale": 98,
-        "impact": 94
+        "impact": 93
       },
       "42": {
         "lane": 84,
@@ -756,27 +767,27 @@
       "44": {
         "lane": 54,
         "scale": 96,
-        "impact": 52
+        "impact": 53
       },
       "46": {
-        "lane": 69,
-        "scale": 38,
+        "lane": 70,
+        "scale": 35,
         "impact": 75
       },
       "47": {
-        "lane": 88,
-        "scale": 8,
-        "impact": 83
+        "lane": 87,
+        "scale": 6,
+        "impact": 82
       },
       "48": {
-        "lane": 59,
-        "scale": 45,
-        "impact": 83
+        "lane": 58,
+        "scale": 44,
+        "impact": 84
       },
       "49": {
         "lane": 89,
-        "scale": 71,
-        "impact": 91
+        "scale": 47,
+        "impact": 90
       },
       "52": {
         "lane": 98,
@@ -786,21 +797,21 @@
       "53": {
         "lane": 80,
         "scale": 9,
-        "impact": 94
+        "impact": 95
       },
       "54": {
-        "lane": 62,
-        "scale": 84,
-        "impact": 48
+        "lane": 63,
+        "scale": 83,
+        "impact": 52
       },
       "56": {
         "lane": 94,
-        "scale": 57,
-        "impact": 91
+        "scale": 58,
+        "impact": 92
       },
       "57": {
-        "lane": 93,
-        "scale": 11,
+        "lane": 91,
+        "scale": 8,
         "impact": 81
       },
       "61": {
@@ -810,58 +821,58 @@
       },
       "63": {
         "lane": 72,
-        "scale": 33,
-        "impact": 78
+        "scale": 34,
+        "impact": 79
       },
       "65": {
         "lane": 59,
-        "scale": 47,
-        "impact": 86
+        "scale": 46,
+        "impact": 85
       },
       "67": {
-        "lane": 61,
-        "scale": 93,
-        "impact": 89
+        "lane": 62,
+        "scale": 91,
+        "impact": 90
       },
       "70": {
-        "lane": 79,
-        "scale": 48,
-        "impact": 68
+        "lane": 78,
+        "scale": 49,
+        "impact": 67
       },
       "72": {
         "lane": 57,
-        "scale": 76,
-        "impact": 80
+        "scale": 77,
+        "impact": 79
       },
       "73": {
         "lane": 100,
-        "scale": 23,
-        "impact": 86
+        "scale": 24,
+        "impact": 85
       },
       "75": {
         "lane": 53,
-        "scale": 29,
+        "scale": 25,
         "impact": 99
       },
       "76": {
         "lane": 58,
-        "scale": 74,
+        "scale": 75,
         "impact": 96
       },
       "77": {
         "lane": 95,
-        "scale": 1,
+        "scale": 0,
         "impact": 96
       },
       "80": {
         "lane": 96,
-        "scale": 36,
-        "impact": 89
+        "scale": 38,
+        "impact": 88
       },
       "81": {
-        "lane": 67,
-        "scale": 28,
-        "impact": 93
+        "lane": 68,
+        "scale": 23,
+        "impact": 92
       },
       "82": {
         "lane": 97,
@@ -869,161 +880,171 @@
         "impact": 93
       },
       "84": {
-        "lane": 31,
-        "scale": 40,
-        "impact": 89
+        "lane": 25,
+        "scale": 37,
+        "impact": 88
+      },
+      "85": {
+        "lane": 18,
+        "scale": 28,
+        "impact": 68
       },
       "89": {
         "lane": 60,
-        "scale": 81,
-        "impact": 91
+        "scale": 82,
+        "impact": 92
       },
       "93": {
-        "lane": 19,
-        "scale": 78,
-        "impact": 43
+        "lane": 39,
+        "scale": 74,
+        "impact": 47
       },
       "94": {
         "lane": 64,
         "scale": 99,
-        "impact": 63
+        "impact": 64
       },
       "95": {
         "lane": 73,
-        "scale": 62,
-        "impact": 94
+        "scale": 61,
+        "impact": 95
       },
       "97": {
-        "lane": 92,
-        "scale": 16,
-        "impact": 37
+        "lane": 93,
+        "scale": 14,
+        "impact": 39
       },
       "99": {
-        "lane": 86,
-        "scale": 60,
+        "lane": 92,
+        "scale": 64,
         "impact": 98
       },
       "102": {
-        "lane": 81,
+        "lane": 79,
         "scale": 54,
-        "impact": 80
+        "impact": 79
       },
       "104": {
         "lane": 55,
-        "scale": 25,
-        "impact": 88
+        "scale": 26,
+        "impact": 87
+      },
+      "106": {
+        "lane": 64,
+        "scale": 15,
+        "impact": 90
       },
       "109": {
-        "lane": 66,
+        "lane": 69,
         "scale": 41,
         "impact": 88
       },
       "113": {
-        "lane": 77,
-        "scale": 89,
+        "lane": 81,
+        "scale": 88,
         "impact": 81
       },
       "114": {
-        "lane": 87,
+        "lane": 86,
         "scale": 87,
-        "impact": 71
+        "impact": 72
       },
       "126": {
-        "lane": 81,
-        "scale": 64,
+        "lane": 83,
+        "scale": 62,
         "impact": 76
       },
       "136": {
-        "lane": 66,
-        "scale": 21,
-        "impact": 76
+        "lane": 65,
+        "scale": 20,
+        "impact": 75
       },
       "138": {
         "lane": 71,
-        "scale": 73,
-        "impact": 66
+        "scale": 72,
+        "impact": 68
       },
       "145": {
         "lane": 83,
         "scale": 31,
-        "impact": 63
+        "impact": 61
       },
       "150": {
-        "lane": 43,
-        "scale": 79,
-        "impact": 86
+        "lane": 46,
+        "scale": 78,
+        "impact": 87
       }
     },
     "2": {
       "1": {
-        "lane": 82,
-        "scale": 85,
+        "lane": 83,
+        "scale": 87,
         "impact": 68
       },
       "2": {
         "lane": 80,
-        "scale": 62,
+        "scale": 48,
         "impact": 87
       },
       "4": {
         "lane": 69,
-        "scale": 59,
+        "scale": 60,
         "impact": 99
       },
       "5": {
         "lane": 51,
-        "scale": 86,
+        "scale": 90,
         "impact": 95
       },
       "6": {
-        "lane": 54,
-        "scale": 89,
-        "impact": 72
+        "lane": 57,
+        "scale": 88,
+        "impact": 70
       },
       "7": {
         "lane": 73,
-        "scale": 56,
-        "impact": 95
+        "scale": 57,
+        "impact": 94
       },
       "8": {
-        "lane": 73,
+        "lane": 72,
         "scale": 98,
         "impact": 79
       },
       "9": {
-        "lane": 63,
-        "scale": 96,
+        "lane": 62,
+        "scale": 97,
         "impact": 68
       },
       "10": {
-        "lane": 62,
-        "scale": 89,
+        "lane": 64,
+        "scale": 87,
         "impact": 85
       },
       "11": {
         "lane": 92,
-        "scale": 84,
-        "impact": 77
+        "scale": 83,
+        "impact": 76
       },
       "12": {
-        "lane": 52,
+        "lane": 53,
         "scale": 95,
         "impact": 66
       },
       "13": {
-        "lane": 64,
-        "scale": 85,
-        "impact": 90
+        "lane": 63,
+        "scale": 84,
+        "impact": 89
       },
       "14": {
-        "lane": 81,
+        "lane": 82,
         "scale": 64,
-        "impact": 77
+        "impact": 76
       },
       "15": {
         "lane": 75,
-        "scale": 61,
-        "impact": 88
+        "scale": 63,
+        "impact": 89
       },
       "16": {
         "lane": 72,
@@ -1031,84 +1052,89 @@
         "impact": 83
       },
       "17": {
-        "lane": 77,
+        "lane": 76,
         "scale": 92,
         "impact": 63
       },
       "18": {
-        "lane": 74,
-        "scale": 91,
-        "impact": 79
+        "lane": 77,
+        "scale": 94,
+        "impact": 78
       },
       "19": {
         "lane": 60,
-        "scale": 62,
-        "impact": 93
+        "scale": 63,
+        "impact": 92
       },
       "20": {
-        "lane": 68,
-        "scale": 74,
-        "impact": 80
+        "lane": 66,
+        "scale": 73,
+        "impact": 79
       },
       "21": {
-        "lane": 83,
+        "lane": 84,
         "scale": 34,
-        "impact": 78
+        "impact": 77
       },
       "22": {
         "lane": 78,
-        "scale": 87,
-        "impact": 99
+        "scale": 86,
+        "impact": 98
       },
       "23": {
-        "lane": 98,
-        "scale": 29,
+        "lane": 97,
+        "scale": 55,
         "impact": 86
       },
       "25": {
         "lane": 88,
-        "scale": 75,
+        "scale": 74,
         "impact": 69
       },
       "26": {
         "lane": 53,
-        "scale": 91,
+        "scale": 93,
         "impact": 98
+      },
+      "27": {
+        "lane": 79,
+        "scale": 17,
+        "impact": 97
       },
       "28": {
         "lane": 59,
-        "scale": 68,
+        "scale": 71,
         "impact": 100
       },
       "29": {
-        "lane": 66,
-        "scale": 96,
-        "impact": 76
+        "lane": 68,
+        "scale": 95,
+        "impact": 75
       },
       "30": {
-        "lane": 46,
-        "scale": 79,
-        "impact": 82
+        "lane": 41,
+        "scale": 82,
+        "impact": 81
       },
       "32": {
-        "lane": 41,
-        "scale": 69,
+        "lane": 46,
+        "scale": 68,
         "impact": 93
       },
       "34": {
         "lane": 88,
-        "scale": 92,
+        "scale": 91,
         "impact": 68
       },
       "35": {
         "lane": 93,
-        "scale": 10,
+        "scale": 8,
         "impact": 83
       },
       "36": {
         "lane": 95,
-        "scale": 66,
-        "impact": 83
+        "scale": 65,
+        "impact": 84
       },
       "38": {
         "lane": 96,
@@ -1117,18 +1143,18 @@
       },
       "39": {
         "lane": 63,
-        "scale": 75,
-        "impact": 82
+        "scale": 76,
+        "impact": 81
       },
       "40": {
         "lane": 74,
-        "scale": 48,
+        "scale": 41,
         "impact": 94
       },
       "41": {
         "lane": 19,
-        "scale": 95,
-        "impact": 92
+        "scale": 96,
+        "impact": 91
       },
       "42": {
         "lane": 83,
@@ -1137,7 +1163,7 @@
       },
       "43": {
         "lane": 94,
-        "scale": 25,
+        "scale": 28,
         "impact": 88
       },
       "44": {
@@ -1147,21 +1173,21 @@
       },
       "45": {
         "lane": 62,
-        "scale": 36,
+        "scale": 32,
         "impact": 94
       },
       "46": {
-        "lane": 70,
-        "scale": 72,
-        "impact": 83
+        "lane": 69,
+        "scale": 74,
+        "impact": 82
       },
       "47": {
         "lane": 79,
-        "scale": 22,
-        "impact": 77
+        "scale": 25,
+        "impact": 76
       },
       "48": {
-        "lane": 57,
+        "lane": 55,
         "scale": 78,
         "impact": 87
       },
@@ -1171,23 +1197,23 @@
         "impact": 84
       },
       "50": {
-        "lane": 86,
-        "scale": 6,
-        "impact": 47
+        "lane": 84,
+        "scale": 5,
+        "impact": 49
       },
       "52": {
-        "lane": 84,
-        "scale": 77,
-        "impact": 86
+        "lane": 86,
+        "scale": 75,
+        "impact": 88
       },
       "53": {
         "lane": 90,
-        "scale": 20,
+        "scale": 24,
         "impact": 93
       },
       "56": {
         "lane": 91,
-        "scale": 63,
+        "scale": 62,
         "impact": 92
       },
       "57": {
@@ -1197,17 +1223,17 @@
       },
       "58": {
         "lane": 51,
-        "scale": 52,
-        "impact": 67
+        "scale": 53,
+        "impact": 65
       },
       "59": {
         "lane": 93,
-        "scale": 41,
+        "scale": 39,
         "impact": 82
       },
       "60": {
-        "lane": 87,
-        "scale": 54,
+        "lane": 86,
+        "scale": 55,
         "impact": 96
       },
       "61": {
@@ -1217,23 +1243,23 @@
       },
       "62": {
         "lane": 60,
-        "scale": 97,
-        "impact": 65
+        "scale": 96,
+        "impact": 64
       },
       "63": {
         "lane": 52,
-        "scale": 86,
-        "impact": 80
+        "scale": 85,
+        "impact": 78
       },
       "64": {
         "lane": 56,
-        "scale": 13,
+        "scale": 15,
         "impact": 89
       },
       "65": {
         "lane": 70,
-        "scale": 78,
-        "impact": 83
+        "scale": 80,
+        "impact": 82
       },
       "67": {
         "lane": 55,
@@ -1242,47 +1268,47 @@
       },
       "68": {
         "lane": 8,
-        "scale": 76,
+        "scale": 77,
         "impact": 69
       },
       "69": {
-        "lane": 86,
+        "lane": 87,
         "scale": 100,
         "impact": 73
       },
       "70": {
         "lane": 82,
-        "scale": 67,
-        "impact": 89
+        "scale": 71,
+        "impact": 88
       },
       "71": {
         "lane": 30,
-        "scale": 90,
+        "scale": 89,
         "impact": 40
       },
       "72": {
         "lane": 25,
-        "scale": 93,
-        "impact": 89
+        "scale": 91,
+        "impact": 88
       },
       "73": {
         "lane": 100,
         "scale": 70,
-        "impact": 74
+        "impact": 75
       },
       "74": {
         "lane": 61,
-        "scale": 66,
+        "scale": 67,
         "impact": 86
       },
       "75": {
         "lane": 35,
-        "scale": 82,
+        "scale": 81,
         "impact": 100
       },
       "76": {
-        "lane": 78,
-        "scale": 80,
+        "lane": 77,
+        "scale": 79,
         "impact": 98
       },
       "77": {
@@ -1292,12 +1318,12 @@
       },
       "80": {
         "lane": 98,
-        "scale": 15,
+        "scale": 12,
         "impact": 95
       },
       "81": {
-        "lane": 68,
-        "scale": 39,
+        "lane": 67,
+        "scale": 37,
         "impact": 87
       },
       "82": {
@@ -1312,27 +1338,27 @@
       },
       "85": {
         "lane": 81,
-        "scale": 18,
-        "impact": 37
+        "scale": 19,
+        "impact": 38
       },
       "86": {
-        "lane": 80,
-        "scale": 43,
-        "impact": 94
+        "lane": 81,
+        "scale": 46,
+        "impact": 93
       },
       "88": {
         "lane": 56,
-        "scale": 76,
-        "impact": 96
+        "scale": 72,
+        "impact": 95
       },
       "90": {
         "lane": 99,
-        "scale": 27,
+        "scale": 21,
         "impact": 71
       },
       "91": {
-        "lane": 75,
-        "scale": 79,
+        "lane": 74,
+        "scale": 80,
         "impact": 55
       },
       "92": {
@@ -1348,11 +1374,11 @@
       "94": {
         "lane": 66,
         "scale": 99,
-        "impact": 58
+        "impact": 60
       },
       "95": {
         "lane": 58,
-        "scale": 73,
+        "scale": 77,
         "impact": 90
       },
       "97": {
@@ -1361,29 +1387,29 @@
         "impact": 39
       },
       "98": {
-        "lane": 77,
-        "scale": 83,
-        "impact": 59
+        "lane": 75,
+        "scale": 84,
+        "impact": 63
       },
       "99": {
-        "lane": 76,
-        "scale": 72,
-        "impact": 96
+        "lane": 78,
+        "scale": 76,
+        "impact": 97
       },
       "100": {
-        "lane": 65,
-        "scale": 71,
-        "impact": 91
+        "lane": 64,
+        "scale": 70,
+        "impact": 90
       },
       "101": {
         "lane": 58,
-        "scale": 46,
+        "scale": 44,
         "impact": 95
       },
       "102": {
         "lane": 59,
-        "scale": 57,
-        "impact": 52
+        "scale": 62,
+        "impact": 50
       },
       "104": {
         "lane": 61,
@@ -1391,84 +1417,89 @@
         "impact": 83
       },
       "105": {
-        "lane": 53,
-        "scale": 31,
+        "lane": 52,
+        "scale": 30,
         "impact": 100
       },
       "106": {
-        "lane": 79,
-        "scale": 65,
-        "impact": 89
+        "lane": 80,
+        "scale": 66,
+        "impact": 88
       },
       "107": {
-        "lane": 64,
+        "lane": 65,
         "scale": 81,
-        "impact": 92
+        "impact": 91
       },
       "110": {
         "lane": 87,
-        "scale": 8,
-        "impact": 98
+        "scale": 10,
+        "impact": 99
+      },
+      "111": {
+        "lane": 70,
+        "scale": 59,
+        "impact": 92
       },
       "112": {
         "lane": 3,
-        "scale": 71,
+        "scale": 69,
         "impact": 88
       },
       "113": {
         "lane": 89,
         "scale": 88,
-        "impact": 82
+        "impact": 81
       },
       "114": {
         "lane": 85,
-        "scale": 82,
+        "scale": 83,
         "impact": 71
       },
       "119": {
         "lane": 54,
-        "scale": 68,
+        "scale": 67,
         "impact": 97
       },
       "120": {
-        "lane": 72,
-        "scale": 81,
+        "lane": 73,
+        "scale": 78,
         "impact": 61
       },
       "123": {
-        "lane": 55,
-        "scale": 93,
-        "impact": 83
+        "lane": 54,
+        "scale": 92,
+        "impact": 82
       },
       "126": {
         "lane": 71,
-        "scale": 65,
-        "impact": 81
+        "scale": 64,
+        "impact": 80
       },
       "128": {
         "lane": 91,
-        "scale": 83,
+        "scale": 85,
         "impact": 59
       },
       "129": {
         "lane": 76,
-        "scale": 61,
+        "scale": 66,
         "impact": 88
       },
       "135": {
         "lane": 85,
-        "scale": 55,
-        "impact": 56
+        "scale": 54,
+        "impact": 57
       },
       "136": {
         "lane": 89,
-        "scale": 53,
-        "impact": 72
+        "scale": 52,
+        "impact": 73
       },
       "137": {
-        "lane": 69,
-        "scale": 88,
-        "impact": 81
+        "lane": 68,
+        "scale": 89,
+        "impact": 80
       },
       "138": {
         "lane": 67,
@@ -1477,24 +1508,24 @@
       },
       "145": {
         "lane": 90,
-        "scale": 63,
-        "impact": 86
+        "scale": 61,
+        "impact": 87
       },
       "150": {
-        "lane": 97,
-        "scale": 55,
+        "lane": 98,
+        "scale": 56,
         "impact": 93
       }
     },
     "3": {
       "1": {
         "lane": 80,
-        "scale": 84,
-        "impact": 76
+        "scale": 85,
+        "impact": 77
       },
       "2": {
         "lane": 91,
-        "scale": 65,
+        "scale": 66,
         "impact": 92
       },
       "4": {
@@ -1502,159 +1533,164 @@
         "scale": 55,
         "impact": 98
       },
+      "6": {
+        "lane": 69,
+        "scale": 99,
+        "impact": 73
+      },
       "7": {
-        "lane": 70,
-        "scale": 37,
+        "lane": 72,
+        "scale": 31,
         "impact": 94
       },
       "8": {
-        "lane": 82,
-        "scale": 91,
-        "impact": 84
+        "lane": 83,
+        "scale": 89,
+        "impact": 83
       },
       "9": {
-        "lane": 21,
-        "scale": 98,
+        "lane": 25,
+        "scale": 95,
         "impact": 72
       },
       "11": {
-        "lane": 77,
-        "scale": 87,
-        "impact": 74
+        "lane": 78,
+        "scale": 85,
+        "impact": 73
       },
       "12": {
-        "lane": 63,
-        "scale": 93,
+        "lane": 64,
+        "scale": 92,
         "impact": 66
       },
       "14": {
         "lane": 81,
-        "scale": 30,
-        "impact": 71
+        "scale": 29,
+        "impact": 72
       },
       "15": {
         "lane": 94,
-        "scale": 41,
+        "scale": 39,
         "impact": 94
       },
       "16": {
-        "lane": 72,
-        "scale": 75,
+        "lane": 73,
+        "scale": 74,
         "impact": 81
       },
       "18": {
-        "lane": 66,
-        "scale": 88,
-        "impact": 76
+        "lane": 67,
+        "scale": 87,
+        "impact": 77
       },
       "19": {
-        "lane": 58,
-        "scale": 73,
+        "lane": 59,
+        "scale": 77,
         "impact": 92
       },
       "20": {
-        "lane": 71,
-        "scale": 84,
-        "impact": 78
+        "lane": 72,
+        "scale": 83,
+        "impact": 79
       },
       "21": {
-        "lane": 83,
-        "scale": 10,
-        "impact": 86
+        "lane": 84,
+        "scale": 15,
+        "impact": 87
       },
       "22": {
-        "lane": 28,
-        "scale": 100,
+        "lane": 34,
+        "scale": 99,
         "impact": 98
       },
       "23": {
-        "lane": 95,
-        "scale": 19,
+        "lane": 96,
+        "scale": 22,
         "impact": 91
       },
       "25": {
-        "lane": 45,
-        "scale": 82,
-        "impact": 73
+        "lane": 51,
+        "scale": 86,
+        "impact": 74
       },
       "26": {
-        "lane": 4,
-        "scale": 86,
+        "lane": 5,
+        "scale": 83,
         "impact": 96
       },
       "28": {
-        "lane": 54,
-        "scale": 90,
+        "lane": 55,
+        "scale": 91,
         "impact": 99
       },
       "29": {
-        "lane": 62,
-        "scale": 82,
-        "impact": 75
+        "lane": 63,
+        "scale": 80,
+        "impact": 76
       },
       "32": {
-        "lane": 59,
-        "scale": 76,
+        "lane": 58,
+        "scale": 82,
         "impact": 95
       },
       "33": {
         "lane": 82,
-        "scale": 63,
+        "scale": 62,
         "impact": 97
       },
       "35": {
-        "lane": 77,
-        "scale": 28,
+        "lane": 78,
+        "scale": 25,
         "impact": 82
       },
       "36": {
         "lane": 97,
         "scale": 46,
-        "impact": 89
+        "impact": 90
       },
       "38": {
         "lane": 98,
-        "scale": 3,
+        "scale": 1,
         "impact": 96
       },
       "39": {
-        "lane": 55,
+        "lane": 57,
         "scale": 81,
         "impact": 83
       },
       "40": {
         "lane": 52,
-        "scale": 12,
+        "scale": 10,
         "impact": 95
       },
       "41": {
-        "lane": 57,
-        "scale": 99,
+        "lane": 58,
+        "scale": 100,
         "impact": 91
       },
       "42": {
         "lane": 90,
-        "scale": 59,
+        "scale": 57,
         "impact": 98
       },
       "43": {
         "lane": 89,
-        "scale": 21,
+        "scale": 18,
         "impact": 91
       },
       "44": {
         "lane": 57,
-        "scale": 95,
-        "impact": 43
+        "scale": 96,
+        "impact": 42
       },
       "47": {
-        "lane": 90,
-        "scale": 17,
-        "impact": 86
+        "lane": 91,
+        "scale": 20,
+        "impact": 87
       },
       "48": {
-        "lane": 52,
-        "scale": 78,
+        "lane": 53,
+        "scale": 74,
         "impact": 85
       },
       "49": {
@@ -1664,122 +1700,122 @@
       },
       "51": {
         "lane": 62,
-        "scale": 34,
+        "scale": 41,
         "impact": 84
       },
       "53": {
         "lane": 70,
-        "scale": 32,
+        "scale": 36,
         "impact": 96
       },
       "54": {
-        "lane": 61,
+        "lane": 64,
         "scale": 97,
-        "impact": 59
+        "impact": 60
       },
       "55": {
         "lane": 95,
-        "scale": 74,
-        "impact": 63
+        "scale": 71,
+        "impact": 65
       },
       "56": {
-        "lane": 78,
-        "scale": 79,
-        "impact": 89
+        "lane": 80,
+        "scale": 68,
+        "impact": 90
       },
       "57": {
-        "lane": 96,
+        "lane": 95,
         "scale": 51,
-        "impact": 72
+        "impact": 75
       },
       "58": {
-        "lane": 54,
+        "lane": 55,
         "scale": 53,
-        "impact": 78
+        "impact": 79
       },
       "59": {
-        "lane": 89,
-        "scale": 76,
-        "impact": 74
+        "lane": 90,
+        "scale": 71,
+        "impact": 76
       },
       "60": {
-        "lane": 96,
-        "scale": 65,
+        "lane": 97,
+        "scale": 67,
         "impact": 96
       },
       "61": {
-        "lane": 92,
-        "scale": 1,
+        "lane": 93,
+        "scale": 3,
         "impact": 99
       },
       "63": {
-        "lane": 73,
-        "scale": 67,
-        "impact": 87
+        "lane": 77,
+        "scale": 70,
+        "impact": 88
       },
       "65": {
         "lane": 61,
-        "scale": 93,
+        "scale": 92,
         "impact": 83
       },
       "67": {
-        "lane": 71,
-        "scale": 95,
+        "lane": 73,
+        "scale": 94,
         "impact": 93
       },
       "69": {
-        "lane": 86,
+        "lane": 87,
         "scale": 96,
         "impact": 69
       },
       "70": {
-        "lane": 79,
-        "scale": 83,
-        "impact": 69
+        "lane": 82,
+        "scale": 72,
+        "impact": 73
       },
       "71": {
-        "lane": 51,
-        "scale": 68,
-        "impact": 36
+        "lane": 52,
+        "scale": 69,
+        "impact": 35
       },
       "72": {
         "lane": 51,
-        "scale": 79,
-        "impact": 88
+        "scale": 78,
+        "impact": 89
       },
       "73": {
         "lane": 99,
-        "scale": 92,
-        "impact": 69
+        "scale": 90,
+        "impact": 70
       },
       "74": {
-        "lane": 37,
-        "scale": 77,
-        "impact": 89
+        "lane": 44,
+        "scale": 76,
+        "impact": 90
       },
       "75": {
-        "lane": 55,
-        "scale": 70,
+        "lane": 54,
+        "scale": 78,
         "impact": 99
       },
       "77": {
         "lane": 98,
-        "scale": 5,
+        "scale": 6,
         "impact": 97
       },
       "78": {
         "lane": 65,
         "scale": 69,
-        "impact": 82
+        "impact": 80
       },
       "80": {
         "lane": 99,
-        "scale": 57,
+        "scale": 65,
         "impact": 93
       },
       "81": {
         "lane": 76,
-        "scale": 44,
+        "scale": 48,
         "impact": 85
       },
       "82": {
@@ -1788,69 +1824,79 @@
         "impact": 94
       },
       "83": {
-        "lane": 58,
-        "scale": 94,
-        "impact": 88
+        "lane": 60,
+        "scale": 93,
+        "impact": 89
       },
       "84": {
-        "lane": 73,
-        "scale": 39,
+        "lane": 74,
+        "scale": 34,
         "impact": 82
       },
       "85": {
-        "lane": 93,
-        "scale": 24,
-        "impact": 46
+        "lane": 94,
+        "scale": 27,
+        "impact": 49
       },
       "86": {
-        "lane": 12,
-        "scale": 68,
+        "lane": 15,
+        "scale": 67,
         "impact": 93
       },
       "88": {
         "lane": 53,
-        "scale": 59,
+        "scale": 64,
         "impact": 95
       },
+      "90": {
+        "lane": 56,
+        "scale": 62,
+        "impact": 82
+      },
       "92": {
-        "lane": 75,
+        "lane": 76,
         "scale": 51,
         "impact": 98
       },
       "93": {
         "lane": 56,
-        "scale": 62,
+        "scale": 63,
+        "impact": 54
+      },
+      "94": {
+        "lane": 61,
+        "scale": 94,
         "impact": 54
       },
       "95": {
-        "lane": 68,
-        "scale": 70,
+        "lane": 70,
+        "scale": 75,
         "impact": 92
       },
       "96": {
-        "lane": 76,
+        "lane": 77,
         "scale": 89,
         "impact": 83
       },
       "97": {
-        "lane": 92,
-        "scale": 48,
+        "lane": 93,
+        "scale": 43,
         "impact": 38
       },
       "98": {
-        "lane": 64,
+        "lane": 65,
         "scale": 87,
-        "impact": 58
+        "impact": 59
       },
       "99": {
-        "lane": 87,
-        "scale": 61,
+        "lane": 88,
+        "scale": 60,
         "impact": 99
       },
       "100": {
-        "lane": 60,
-        "scale": 80,
-        "impact": 87
+        "lane": 62,
+        "scale": 76,
+        "impact": 88
       },
       "102": {
         "lane": 79,
@@ -1858,78 +1904,78 @@
         "impact": 58
       },
       "103": {
-        "lane": 69,
-        "scale": 64,
+        "lane": 71,
+        "scale": 59,
         "impact": 85
       },
       "104": {
         "lane": 86,
-        "scale": 54,
-        "impact": 86
+        "scale": 55,
+        "impact": 87
       },
       "107": {
-        "lane": 59,
-        "scale": 72,
+        "lane": 60,
+        "scale": 64,
         "impact": 93
       },
       "108": {
-        "lane": 88,
+        "lane": 89,
         "scale": 8,
         "impact": 97
       },
       "110": {
-        "lane": 64,
-        "scale": 15,
+        "lane": 66,
+        "scale": 13,
         "impact": 97
       },
       "114": {
-        "lane": 84,
-        "scale": 90,
-        "impact": 67
+        "lane": 85,
+        "scale": 88,
+        "impact": 68
       },
       "120": {
-        "lane": 67,
-        "scale": 85,
-        "impact": 61
+        "lane": 68,
+        "scale": 84,
+        "impact": 62
       },
       "126": {
-        "lane": 84,
-        "scale": 25,
+        "lane": 85,
+        "scale": 53,
         "impact": 78
       },
       "128": {
-        "lane": 68,
-        "scale": 73,
-        "impact": 57
+        "lane": 69,
+        "scale": 79,
+        "impact": 58
       },
       "129": {
-        "lane": 74,
-        "scale": 71,
-        "impact": 89
+        "lane": 75,
+        "scale": 73,
+        "impact": 90
       },
       "135": {
-        "lane": 85,
+        "lane": 86,
         "scale": 54,
-        "impact": 61
+        "impact": 62
       },
       "136": {
-        "lane": 67,
-        "scale": 62,
-        "impact": 71
+        "lane": 68,
+        "scale": 58,
+        "impact": 70
       },
       "137": {
-        "lane": 65,
+        "lane": 66,
         "scale": 98,
-        "impact": 72
+        "impact": 73
       },
       "145": {
-        "lane": 93,
-        "scale": 66,
-        "impact": 77
+        "lane": 92,
+        "scale": 80,
+        "impact": 75
       },
       "150": {
-        "lane": 80,
-        "scale": 57,
+        "lane": 81,
+        "scale": 61,
         "impact": 92
       },
       "155": {
@@ -1940,83 +1986,88 @@
     },
     "4": {
       "2": {
-        "lane": 97,
-        "scale": 90,
-        "impact": 84
+        "lane": 96,
+        "scale": 86,
+        "impact": 82
       },
       "3": {
         "lane": 53,
-        "scale": 78,
-        "impact": 82
+        "scale": 79,
+        "impact": 80
+      },
+      "4": {
+        "lane": 91,
+        "scale": 75,
+        "impact": 98
       },
       "5": {
         "lane": 55,
         "scale": 62,
-        "impact": 94
+        "impact": 92
       },
       "7": {
-        "lane": 68,
+        "lane": 67,
         "scale": 54,
         "impact": 93
       },
       "9": {
-        "lane": 80,
-        "scale": 84,
-        "impact": 74
-      },
-      "11": {
-        "lane": 81,
-        "scale": 97,
+        "lane": 78,
+        "scale": 83,
         "impact": 73
       },
+      "11": {
+        "lane": 80,
+        "scale": 93,
+        "impact": 71
+      },
       "14": {
-        "lane": 78,
+        "lane": 77,
         "scale": 45,
-        "impact": 69
+        "impact": 68
       },
       "15": {
-        "lane": 98,
-        "scale": 76,
+        "lane": 97,
+        "scale": 67,
         "impact": 95
       },
       "16": {
-        "lane": 72,
-        "scale": 88,
-        "impact": 78
+        "lane": 71,
+        "scale": 90,
+        "impact": 77
       },
       "19": {
-        "lane": 66,
+        "lane": 67,
         "scale": 86,
         "impact": 91
       },
       "20": {
-        "lane": 64,
+        "lane": 63,
         "scale": 56,
-        "impact": 84
+        "impact": 83
       },
       "21": {
-        "lane": 76,
+        "lane": 74,
         "scale": 27,
         "impact": 87
       },
       "22": {
-        "lane": 74,
-        "scale": 78,
+        "lane": 72,
+        "scale": 76,
         "impact": 98
       },
       "23": {
         "lane": 84,
-        "scale": 72,
-        "impact": 89
+        "scale": 74,
+        "impact": 88
       },
       "25": {
-        "lane": 79,
-        "scale": 64,
-        "impact": 82
+        "lane": 78,
+        "scale": 65,
+        "impact": 81
       },
       "26": {
         "lane": 54,
-        "scale": 83,
+        "scale": 82,
         "impact": 95
       },
       "27": {
@@ -2025,631 +2076,661 @@
         "impact": 94
       },
       "28": {
-        "lane": 91,
-        "scale": 94,
+        "lane": 89,
+        "scale": 92,
         "impact": 99
       },
       "29": {
-        "lane": 83,
+        "lane": 82,
         "scale": 92,
-        "impact": 73
+        "impact": 72
       },
       "30": {
-        "lane": 71,
-        "scale": 57,
-        "impact": 75
+        "lane": 69,
+        "scale": 56,
+        "impact": 74
       },
       "31": {
         "lane": 56,
-        "scale": 62,
-        "impact": 78
+        "scale": 63,
+        "impact": 77
       },
       "32": {
-        "lane": 73,
+        "lane": 74,
         "scale": 87,
-        "impact": 95
+        "impact": 94
       },
       "33": {
-        "lane": 79,
-        "scale": 85,
+        "lane": 77,
+        "scale": 87,
         "impact": 96
       },
       "34": {
-        "lane": 84,
-        "scale": 93,
-        "impact": 74
+        "lane": 81,
+        "scale": 91,
+        "impact": 75
       },
       "35": {
-        "lane": 93,
+        "lane": 91,
         "scale": 64,
-        "impact": 86
+        "impact": 85
       },
       "36": {
-        "lane": 94,
-        "scale": 97,
-        "impact": 76
+        "lane": 92,
+        "scale": 94,
+        "impact": 77
       },
       "37": {
-        "lane": 73,
+        "lane": 71,
         "scale": 1,
         "impact": 90
       },
       "38": {
-        "lane": 95,
+        "lane": 94,
         "scale": 6,
-        "impact": 93
+        "impact": 94
       },
       "39": {
-        "lane": 66,
-        "scale": 80,
+        "lane": 65,
+        "scale": 81,
         "impact": 83
       },
       "40": {
-        "lane": 91,
+        "lane": 89,
         "scale": 14,
         "impact": 97
       },
       "42": {
         "lane": 99,
-        "scale": 95,
+        "scale": 97,
         "impact": 98
       },
       "43": {
-        "lane": 83,
-        "scale": 17,
+        "lane": 81,
+        "scale": 30,
         "impact": 91
       },
       "45": {
-        "lane": 69,
+        "lane": 68,
         "scale": 4,
         "impact": 99
       },
       "47": {
-        "lane": 87,
-        "scale": 32,
-        "impact": 85
+        "lane": 86,
+        "scale": 35,
+        "impact": 86
       },
       "48": {
-        "lane": 93,
+        "lane": 94,
         "scale": 82,
-        "impact": 88
+        "impact": 89
       },
       "50": {
         "lane": 65,
         "scale": 51,
-        "impact": 39
+        "impact": 37
       },
       "51": {
         "lane": 99,
-        "scale": 25,
-        "impact": 83
+        "scale": 22,
+        "impact": 81
       },
       "52": {
-        "lane": 92,
-        "scale": 76,
+        "lane": 98,
+        "scale": 67,
         "impact": 96
       },
       "53": {
-        "lane": 86,
+        "lane": 84,
         "scale": 66,
         "impact": 98
       },
       "55": {
-        "lane": 92,
-        "scale": 93,
-        "impact": 57
+        "lane": 90,
+        "scale": 96,
+        "impact": 58
       },
       "56": {
-        "lane": 90,
-        "scale": 81,
+        "lane": 88,
+        "scale": 79,
         "impact": 95
       },
       "57": {
-        "lane": 69,
+        "lane": 68,
         "scale": 55,
-        "impact": 50
+        "impact": 47
       },
       "58": {
         "lane": 60,
-        "scale": 37,
+        "scale": 48,
         "impact": 79
       },
       "59": {
-        "lane": 96,
-        "scale": 91,
+        "lane": 95,
+        "scale": 89,
         "impact": 81
       },
+      "60": {
+        "lane": 97,
+        "scale": 88,
+        "impact": 93
+      },
       "62": {
-        "lane": 74,
+        "lane": 72,
         "scale": 77,
-        "impact": 62
+        "impact": 61
       },
       "63": {
-        "lane": 88,
-        "scale": 60,
+        "lane": 86,
+        "scale": 61,
         "impact": 84
       },
       "64": {
         "lane": 61,
-        "scale": 35,
-        "impact": 89
+        "scale": 40,
+        "impact": 88
       },
       "65": {
-        "lane": 75,
+        "lane": 73,
         "scale": 89,
-        "impact": 77
+        "impact": 76
       },
       "66": {
-        "lane": 85,
-        "scale": 53,
+        "lane": 83,
+        "scale": 17,
         "impact": 94
       },
       "68": {
         "lane": 52,
-        "scale": 69,
-        "impact": 67
+        "scale": 71,
+        "impact": 66
       },
       "69": {
-        "lane": 96,
-        "scale": 98,
+        "lane": 95,
+        "scale": 99,
         "impact": 58
       },
       "71": {
-        "lane": 82,
-        "scale": 70,
+        "lane": 80,
+        "scale": 68,
         "impact": 46
       },
       "72": {
-        "lane": 64,
-        "scale": 9,
-        "impact": 94
+        "lane": 63,
+        "scale": 12,
+        "impact": 93
       },
       "73": {
         "lane": 100,
-        "scale": 100,
-        "impact": 66
+        "scale": 98,
+        "impact": 65
       },
       "74": {
-        "lane": 72,
-        "scale": 83,
-        "impact": 85
+        "lane": 70,
+        "scale": 81,
+        "impact": 83
       },
       "75": {
-        "lane": 71,
-        "scale": 74,
+        "lane": 70,
+        "scale": 72,
         "impact": 99
       },
       "79": {
         "lane": 57,
-        "scale": 82,
+        "scale": 80,
+        "impact": 84
+      },
+      "81": {
+        "lane": 92,
+        "scale": 94,
         "impact": 86
       },
       "83": {
         "lane": 62,
-        "scale": 65,
-        "impact": 83
+        "scale": 58,
+        "impact": 81
       },
       "84": {
         "lane": 54,
         "scale": 52,
-        "impact": 76
+        "impact": 75
       },
       "85": {
-        "lane": 94,
-        "scale": 12,
-        "impact": 46
+        "lane": 93,
+        "scale": 9,
+        "impact": 42
       },
       "86": {
-        "lane": 67,
+        "lane": 66,
         "scale": 43,
         "impact": 90
       },
       "87": {
         "lane": 51,
-        "scale": 59,
-        "impact": 88
+        "scale": 62,
+        "impact": 86
       },
       "88": {
         "lane": 59,
-        "scale": 58,
+        "scale": 57,
         "impact": 92
       },
       "90": {
-        "lane": 89,
-        "scale": 30,
-        "impact": 76
+        "lane": 88,
+        "scale": 32,
+        "impact": 75
       },
       "91": {
         "lane": 56,
-        "scale": 61,
-        "impact": 54
+        "scale": 59,
+        "impact": 51
       },
       "92": {
-        "lane": 76,
-        "scale": 68,
+        "lane": 75,
+        "scale": 72,
         "impact": 97
       },
       "93": {
-        "lane": 85,
+        "lane": 82,
         "scale": 85,
-        "impact": 69
+        "impact": 67
+      },
+      "96": {
+        "lane": 90,
+        "scale": 100,
+        "impact": 79
       },
       "97": {
-        "lane": 75,
-        "scale": 48,
-        "impact": 41
+        "lane": 73,
+        "scale": 37,
+        "impact": 39
       },
       "99": {
         "lane": 98,
-        "scale": 95,
+        "scale": 96,
         "impact": 96
       },
       "100": {
-        "lane": 63,
-        "scale": 75,
+        "lane": 64,
+        "scale": 73,
         "impact": 82
       },
       "101": {
-        "lane": 70,
-        "scale": 22,
-        "impact": 93
-      },
-      "102": {
-        "lane": 61,
-        "scale": 53,
-        "impact": 52
-      },
-      "103": {
-        "lane": 62,
-        "scale": 91,
+        "lane": 69,
+        "scale": 25,
         "impact": 91
       },
+      "102": {
+        "lane": 59,
+        "scale": 52,
+        "impact": 49
+      },
+      "103": {
+        "lane": 61,
+        "scale": 84,
+        "impact": 89
+      },
       "104": {
-        "lane": 95,
+        "lane": 93,
         "scale": 99,
-        "impact": 81
+        "impact": 79
       },
       "105": {
-        "lane": 78,
-        "scale": 55,
+        "lane": 76,
+        "scale": 53,
         "impact": 99
       },
       "107": {
         "lane": 58,
-        "scale": 74,
-        "impact": 90
+        "scale": 77,
+        "impact": 88
       },
       "108": {
-        "lane": 86,
-        "scale": 57,
-        "impact": 98
+        "lane": 83,
+        "scale": 54,
+        "impact": 97
       },
       "110": {
-        "lane": 81,
-        "scale": 40,
+        "lane": 79,
+        "scale": 60,
         "impact": 92
       },
       "111": {
-        "lane": 59,
-        "scale": 73,
-        "impact": 92
+        "lane": 60,
+        "scale": 74,
+        "impact": 90
       },
       "112": {
         "lane": 52,
         "scale": 19,
-        "impact": 87
+        "impact": 85
       },
       "113": {
-        "lane": 97,
-        "scale": 87,
+        "lane": 96,
+        "scale": 91,
         "impact": 82
       },
       "114": {
-        "lane": 77,
-        "scale": 96,
-        "impact": 72
+        "lane": 75,
+        "scale": 95,
+        "impact": 71
       },
       "119": {
-        "lane": 63,
-        "scale": 67,
+        "lane": 62,
+        "scale": 71,
         "impact": 97
       },
       "121": {
-        "lane": 65,
-        "scale": 71,
-        "impact": 96
+        "lane": 64,
+        "scale": 66,
+        "impact": 95
       },
       "123": {
         "lane": 57,
-        "scale": 60,
+        "scale": 59,
         "impact": 87
       },
       "126": {
-        "lane": 68,
-        "scale": 79,
+        "lane": 79,
+        "scale": 78,
         "impact": 72
       },
       "128": {
-        "lane": 67,
-        "scale": 70,
-        "impact": 63
+        "lane": 66,
+        "scale": 69,
+        "impact": 61
       },
       "129": {
-        "lane": 82,
-        "scale": 66,
-        "impact": 86
+        "lane": 85,
+        "scale": 69,
+        "impact": 85
       },
       "131": {
         "lane": 51,
-        "scale": 72,
-        "impact": 68
+        "scale": 70,
+        "impact": 67
       },
       "135": {
-        "lane": 87,
-        "scale": 63,
-        "impact": 59
+        "lane": 85,
+        "scale": 61,
+        "impact": 60
       },
       "136": {
         "lane": 55,
-        "scale": 68,
+        "scale": 64,
         "impact": 76
       },
       "137": {
-        "lane": 89,
-        "scale": 99,
-        "impact": 71
+        "lane": 87,
+        "scale": 97,
+        "impact": 70
       },
       "138": {
-        "lane": 77,
-        "scale": 89,
-        "impact": 75
+        "lane": 76,
+        "scale": 84,
+        "impact": 77
       },
       "150": {
-        "lane": 88,
-        "scale": 58,
+        "lane": 87,
+        "scale": 57,
         "impact": 88
       },
       "155": {
         "lane": 58,
-        "scale": 80,
+        "scale": 76,
         "impact": 51
       }
     },
     "5": {
       "1": {
-        "lane": 98,
-        "scale": 87,
-        "impact": 86
+        "lane": 96,
+        "scale": 82,
+        "impact": 83
       },
       "2": {
-        "lane": 89,
-        "scale": 95,
-        "impact": 82
+        "lane": 88,
+        "scale": 96,
+        "impact": 83
       },
       "3": {
         "lane": 51,
-        "scale": 86,
-        "impact": 81
+        "scale": 88,
+        "impact": 82
       },
       "5": {
         "lane": 55,
         "scale": 57,
-        "impact": 93
+        "impact": 94
+      },
+      "6": {
+        "lane": 98,
+        "scale": 88,
+        "impact": 89
       },
       "7": {
-        "lane": 72,
-        "scale": 55,
+        "lane": 70,
+        "scale": 56,
+        "impact": 95
+      },
+      "8": {
+        "lane": 98,
+        "scale": 93,
         "impact": 94
       },
       "9": {
-        "lane": 83,
-        "scale": 93,
-        "impact": 73
+        "lane": 82,
+        "scale": 90,
+        "impact": 75
       },
       "11": {
-        "lane": 86,
-        "scale": 80,
-        "impact": 82
+        "lane": 85,
+        "scale": 84,
+        "impact": 79
       },
       "14": {
         "lane": 81,
-        "scale": 59,
-        "impact": 69
+        "scale": 61,
+        "impact": 70
+      },
+      "15": {
+        "lane": 97,
+        "scale": 17,
+        "impact": 95
       },
       "16": {
         "lane": 71,
-        "scale": 94,
-        "impact": 78
+        "scale": 95,
+        "impact": 79
       },
       "19": {
-        "lane": 65,
-        "scale": 83,
+        "lane": 63,
+        "scale": 85,
         "impact": 92
       },
       "20": {
-        "lane": 67,
+        "lane": 64,
         "scale": 54,
         "impact": 85
       },
       "21": {
         "lane": 79,
-        "scale": 27,
-        "impact": 87
+        "scale": 38,
+        "impact": 84
       },
       "22": {
-        "lane": 78,
+        "lane": 77,
         "scale": 85,
         "impact": 98
       },
       "25": {
-        "lane": 82,
+        "lane": 81,
         "scale": 64,
-        "impact": 81
+        "impact": 78
       },
       "26": {
         "lane": 54,
-        "scale": 88,
+        "scale": 89,
         "impact": 97
       },
       "27": {
         "lane": 53,
-        "scale": 52,
+        "scale": 53,
         "impact": 96
       },
       "29": {
-        "lane": 73,
-        "scale": 97,
-        "impact": 72
+        "lane": 72,
+        "scale": 96,
+        "impact": 74
       },
       "30": {
-        "lane": 75,
+        "lane": 74,
         "scale": 58,
-        "impact": 75
+        "impact": 76
       },
       "31": {
         "lane": 61,
         "scale": 72,
-        "impact": 77
+        "impact": 78
       },
       "32": {
-        "lane": 87,
-        "scale": 91,
-        "impact": 94
+        "lane": 86,
+        "scale": 94,
+        "impact": 95
       },
       "33": {
-        "lane": 76,
-        "scale": 92,
+        "lane": 75,
+        "scale": 91,
         "impact": 99
       },
       "35": {
-        "lane": 93,
-        "scale": 45,
-        "impact": 83
+        "lane": 91,
+        "scale": 65,
+        "impact": 84
       },
       "36": {
-        "lane": 94,
-        "scale": 70,
+        "lane": 91,
+        "scale": 75,
         "impact": 78
       },
       "37": {
-        "lane": 75,
-        "scale": 6,
-        "impact": 92
+        "lane": 73,
+        "scale": 4,
+        "impact": 90
       },
       "38": {
-        "lane": 94,
-        "scale": 1,
+        "lane": 92,
+        "scale": 51,
         "impact": 96
       },
       "39": {
-        "lane": 72,
-        "scale": 71,
+        "lane": 71,
+        "scale": 74,
         "impact": 81
       },
       "40": {
-        "lane": 91,
+        "lane": 89,
         "scale": 14,
         "impact": 97
       },
       "41": {
-        "lane": 97,
-        "scale": 96,
+        "lane": 95,
+        "scale": 98,
         "impact": 86
       },
       "43": {
-        "lane": 85,
-        "scale": 22,
-        "impact": 93
+        "lane": 84,
+        "scale": 23,
+        "impact": 91
       },
       "44": {
         "lane": 99,
         "scale": 99,
-        "impact": 71
+        "impact": 68
       },
       "45": {
-        "lane": 70,
-        "scale": 12,
+        "lane": 69,
+        "scale": 11,
         "impact": 99
       },
       "47": {
-        "lane": 89,
-        "scale": 4,
-        "impact": 86
+        "lane": 88,
+        "scale": 1,
+        "impact": 85
       },
       "50": {
-        "lane": 70,
+        "lane": 69,
         "scale": 51,
-        "impact": 46
+        "impact": 43
       },
       "51": {
         "lane": 99,
-        "scale": 9,
-        "impact": 87
+        "scale": 8,
+        "impact": 88
       },
       "53": {
-        "lane": 91,
-        "scale": 68,
+        "lane": 89,
+        "scale": 69,
         "impact": 98
       },
       "55": {
-        "lane": 88,
-        "scale": 85,
+        "lane": 87,
+        "scale": 86,
         "impact": 59
       },
       "56": {
-        "lane": 97,
+        "lane": 96,
         "scale": 100,
-        "impact": 97
+        "impact": 96
       },
       "57": {
         "lane": 62,
-        "scale": 56,
-        "impact": 38
+        "scale": 55,
+        "impact": 32
       },
       "58": {
         "lane": 63,
-        "scale": 74,
-        "impact": 80
+        "scale": 73,
+        "impact": 77
       },
       "59": {
-        "lane": 96,
-        "scale": 90,
+        "lane": 94,
+        "scale": 92,
         "impact": 83
       },
       "62": {
-        "lane": 80,
+        "lane": 78,
         "scale": 82,
-        "impact": 60
+        "impact": 62
       },
       "63": {
-        "lane": 93,
-        "scale": 60,
-        "impact": 88
+        "lane": 92,
+        "scale": 59,
+        "impact": 85
       },
       "64": {
-        "lane": 66,
-        "scale": 40,
-        "impact": 91
+        "lane": 65,
+        "scale": 59,
+        "impact": 88
       },
       "65": {
-        "lane": 81,
-        "scale": 89,
-        "impact": 76
+        "lane": 80,
+        "scale": 87,
+        "impact": 77
       },
       "66": {
-        "lane": 86,
-        "scale": 53,
-        "impact": 96
+        "lane": 85,
+        "scale": 54,
+        "impact": 95
       },
       "68": {
-        "lane": 52,
-        "scale": 73,
-        "impact": 66
+        "lane": 51,
+        "scale": 72,
+        "impact": 68
       },
       "71": {
-        "lane": 85,
-        "scale": 80,
-        "impact": 45
+        "lane": 83,
+        "scale": 81,
+        "impact": 44
       },
       "72": {
         "lane": 68,
@@ -2659,1912 +2740,2637 @@
       "73": {
         "lane": 100,
         "scale": 93,
-        "impact": 67
+        "impact": 66
       },
       "74": {
-        "lane": 78,
-        "scale": 79,
-        "impact": 85
+        "lane": 76,
+        "scale": 80,
+        "impact": 84
       },
       "75": {
-        "lane": 76,
+        "lane": 75,
         "scale": 76,
         "impact": 99
       },
       "79": {
-        "lane": 58,
-        "scale": 89,
+        "lane": 57,
+        "scale": 90,
         "impact": 85
       },
       "83": {
         "lane": 56,
-        "scale": 37,
-        "impact": 80
+        "scale": 60,
+        "impact": 81
       },
       "84": {
-        "lane": 57,
-        "scale": 30,
-        "impact": 76
+        "lane": 56,
+        "scale": 41,
+        "impact": 77
       },
       "85": {
-        "lane": 95,
-        "scale": 19,
-        "impact": 45
+        "lane": 93,
+        "scale": 20,
+        "impact": 42
       },
       "86": {
-        "lane": 73,
-        "scale": 64,
+        "lane": 72,
+        "scale": 66,
         "impact": 91
       },
       "87": {
-        "lane": 54,
+        "lane": 53,
         "scale": 67,
         "impact": 88
       },
       "88": {
-        "lane": 64,
-        "scale": 81,
-        "impact": 93
+        "lane": 62,
+        "scale": 78,
+        "impact": 94
       },
       "90": {
         "lane": 90,
-        "scale": 61,
-        "impact": 75
+        "scale": 45,
+        "impact": 76
       },
       "91": {
-        "lane": 60,
-        "scale": 25,
-        "impact": 62
+        "lane": 58,
+        "scale": 29,
+        "impact": 58
+      },
+      "92": {
+        "lane": 78,
+        "scale": 79,
+        "impact": 97
       },
       "93": {
-        "lane": 96,
+        "lane": 93,
         "scale": 98,
-        "impact": 75
+        "impact": 71
       },
       "97": {
-        "lane": 77,
-        "scale": 76,
-        "impact": 38
+        "lane": 76,
+        "scale": 77,
+        "impact": 37
       },
       "100": {
-        "lane": 65,
+        "lane": 66,
         "scale": 68,
-        "impact": 82
+        "impact": 83
       },
       "101": {
-        "lane": 74,
-        "scale": 48,
+        "lane": 73,
+        "scale": 61,
         "impact": 92
       },
       "102": {
         "lane": 55,
-        "scale": 51,
-        "impact": 52
+        "scale": 52,
+        "impact": 50
       },
       "103": {
-        "lane": 57,
-        "scale": 66,
+        "lane": 58,
+        "scale": 67,
         "impact": 90
       },
       "105": {
-        "lane": 80,
-        "scale": 55,
+        "lane": 79,
+        "scale": 56,
         "impact": 99
       },
       "107": {
-        "lane": 67,
-        "scale": 77,
-        "impact": 87
+        "lane": 66,
+        "scale": 80,
+        "impact": 89
       },
       "108": {
-        "lane": 84,
-        "scale": 17,
+        "lane": 83,
+        "scale": 26,
         "impact": 98
       },
       "110": {
-        "lane": 83,
-        "scale": 63,
-        "impact": 93
+        "lane": 82,
+        "scale": 48,
+        "impact": 92
       },
       "111": {
-        "lane": 62,
-        "scale": 69,
+        "lane": 61,
+        "scale": 70,
         "impact": 91
       },
       "112": {
-        "lane": 51,
+        "lane": 52,
         "scale": 35,
         "impact": 86
       },
       "114": {
-        "lane": 92,
+        "lane": 95,
         "scale": 97,
-        "impact": 71
+        "impact": 72
       },
       "119": {
-        "lane": 64,
-        "scale": 72,
+        "lane": 65,
+        "scale": 71,
         "impact": 98
       },
       "121": {
-        "lane": 68,
-        "scale": 78,
+        "lane": 67,
+        "scale": 77,
         "impact": 96
       },
       "123": {
         "lane": 59,
-        "scale": 65,
-        "impact": 88
+        "scale": 69,
+        "impact": 89
       },
       "128": {
-        "lane": 69,
-        "scale": 62,
-        "impact": 65
+        "lane": 68,
+        "scale": 63,
+        "impact": 61
       },
       "131": {
         "lane": 52,
         "scale": 75,
-        "impact": 65
+        "impact": 66
       },
       "136": {
         "lane": 60,
-        "scale": 43,
-        "impact": 72
+        "scale": 62,
+        "impact": 69
       },
       "150": {
-        "lane": 88,
-        "scale": 60,
-        "impact": 87
+        "lane": 86,
+        "scale": 64,
+        "impact": 86
       },
       "155": {
         "lane": 59,
-        "scale": 84,
-        "impact": 52
+        "scale": 83,
+        "impact": 54
       }
     }
   },
   "roleWins": {
     "1": {
       "1": {
-        "wins": 24228,
-        "games": 51523
+        "wins": 27153,
+        "games": 57854
       },
       "4": {
-        "wins": 7016,
-        "games": 13345
+        "wins": 7807,
+        "games": 14902
       },
       "6": {
-        "wins": 19152,
-        "games": 40261
+        "wins": 21463,
+        "games": 45077
+      },
+      "7": {
+        "wins": 297,
+        "games": 662
       },
       "8": {
-        "wins": 25397,
-        "games": 49886
+        "wins": 28696,
+        "games": 56295
       },
       "9": {
-        "wins": 534,
-        "games": 1213
+        "wins": 598,
+        "games": 1349
       },
       "10": {
-        "wins": 8126,
-        "games": 16435
+        "wins": 9041,
+        "games": 18248
       },
       "11": {
-        "wins": 3364,
-        "games": 7427
+        "wins": 3785,
+        "games": 8361
       },
       "12": {
-        "wins": 19813,
-        "games": 38303
+        "wins": 22130,
+        "games": 42864
       },
       "14": {
-        "wins": 878,
-        "games": 1843
+        "wins": 977,
+        "games": 2073
       },
       "15": {
-        "wins": 1372,
-        "games": 2969
+        "wins": 1566,
+        "games": 3357
       },
       "18": {
-        "wins": 18972,
-        "games": 36620
+        "wins": 21298,
+        "games": 41217
       },
       "19": {
-        "wins": 2784,
-        "games": 5950
+        "wins": 3181,
+        "games": 6811
       },
       "20": {
-        "wins": 2159,
-        "games": 3986
+        "wins": 2475,
+        "games": 4532
       },
       "21": {
-        "wins": 3250,
-        "games": 6707
+        "wins": 3690,
+        "games": 7559
       },
       "25": {
-        "wins": 421,
-        "games": 1142
+        "wins": 464,
+        "games": 1277
       },
       "26": {
-        "wins": 197,
-        "games": 519
+        "wins": 229,
+        "games": 599
       },
       "32": {
-        "wins": 11413,
-        "games": 21874
+        "wins": 12827,
+        "games": 24547
       },
       "35": {
-        "wins": 7120,
-        "games": 14843
+        "wins": 8020,
+        "games": 16797
       },
       "36": {
-        "wins": 813,
-        "games": 1662
+        "wins": 906,
+        "games": 1868
+      },
+      "40": {
+        "wins": 272,
+        "games": 657
       },
       "41": {
-        "wins": 18836,
-        "games": 38433
+        "wins": 21205,
+        "games": 43195
       },
       "42": {
-        "wins": 7756,
-        "games": 13843
+        "wins": 8701,
+        "games": 15523
       },
       "44": {
-        "wins": 30345,
-        "games": 59367
+        "wins": 34084,
+        "games": 66725
       },
       "46": {
-        "wins": 5160,
-        "games": 11147
+        "wins": 5753,
+        "games": 12452
       },
       "47": {
-        "wins": 1151,
-        "games": 2618
+        "wins": 1291,
+        "games": 2932
       },
       "48": {
-        "wins": 14948,
-        "games": 31367
+        "wins": 16622,
+        "games": 34874
       },
       "49": {
-        "wins": 1373,
-        "games": 2781
+        "wins": 1533,
+        "games": 3109
       },
       "52": {
-        "wins": 184,
-        "games": 319
+        "wins": 204,
+        "games": 351
       },
       "53": {
-        "wins": 1817,
-        "games": 4448
+        "wins": 2027,
+        "games": 4976
       },
       "54": {
-        "wins": 17149,
-        "games": 33100
+        "wins": 19287,
+        "games": 37133
       },
       "56": {
-        "wins": 5903,
-        "games": 11340
+        "wins": 6610,
+        "games": 12661
       },
       "57": {
-        "wins": 248,
-        "games": 471
+        "wins": 274,
+        "games": 525
       },
       "61": {
-        "wins": 585,
-        "games": 1193
+        "wins": 662,
+        "games": 1348
       },
       "63": {
-        "wins": 7844,
-        "games": 15397
+        "wins": 8805,
+        "games": 17305
       },
       "65": {
-        "wins": 590,
-        "games": 1377
+        "wins": 676,
+        "games": 1569
       },
       "67": {
-        "wins": 19977,
-        "games": 36876
+        "wins": 22472,
+        "games": 41410
       },
       "70": {
-        "wins": 10265,
-        "games": 21341
+        "wins": 11453,
+        "games": 23815
       },
       "72": {
-        "wins": 1245,
-        "games": 3353
+        "wins": 1398,
+        "games": 3766
       },
       "73": {
-        "wins": 2272,
-        "games": 4874
+        "wins": 2530,
+        "games": 5436
       },
       "75": {
-        "wins": 452,
-        "games": 891
+        "wins": 511,
+        "games": 1004
       },
       "76": {
-        "wins": 248,
-        "games": 584
+        "wins": 276,
+        "games": 645
       },
       "77": {
-        "wins": 470,
-        "games": 945
+        "wins": 546,
+        "games": 1067
       },
       "80": {
-        "wins": 516,
-        "games": 1223
+        "wins": 595,
+        "games": 1375
       },
       "81": {
-        "wins": 1332,
-        "games": 2637
+        "wins": 1491,
+        "games": 2947
       },
       "82": {
-        "wins": 501,
-        "games": 946
+        "wins": 561,
+        "games": 1061
       },
       "84": {
-        "wins": 388,
-        "games": 844
+        "wins": 429,
+        "games": 944
+      },
+      "85": {
+        "wins": 296,
+        "games": 641
       },
       "89": {
-        "wins": 2324,
-        "games": 4777
+        "wins": 2588,
+        "games": 5329
       },
       "93": {
-        "wins": 17026,
-        "games": 35520
+        "wins": 19287,
+        "games": 40158
       },
       "94": {
-        "wins": 3963,
-        "games": 7672
+        "wins": 4426,
+        "games": 8610
       },
       "95": {
-        "wins": 7541,
-        "games": 13661
+        "wins": 8461,
+        "games": 15389
       },
       "97": {
-        "wins": 579,
-        "games": 1306
+        "wins": 663,
+        "games": 1479
       },
       "99": {
-        "wins": 365,
-        "games": 696
+        "wins": 408,
+        "games": 791
       },
       "102": {
-        "wins": 1622,
-        "games": 3071
+        "wins": 1810,
+        "games": 3419
       },
       "104": {
-        "wins": 1338,
-        "games": 2791
+        "wins": 1493,
+        "games": 3114
+      },
+      "106": {
+        "wins": 250,
+        "games": 645
       },
       "109": {
-        "wins": 4087,
-        "games": 8984
+        "wins": 4588,
+        "games": 10012
       },
       "113": {
-        "wins": 513,
-        "games": 1209
+        "wins": 571,
+        "games": 1333
       },
       "114": {
-        "wins": 19740,
-        "games": 38070
+        "wins": 22081,
+        "games": 42642
       },
       "126": {
-        "wins": 4959,
-        "games": 9639
+        "wins": 5737,
+        "games": 11135
       },
       "136": {
-        "wins": 562,
-        "games": 1156
+        "wins": 625,
+        "games": 1294
       },
       "138": {
-        "wins": 3360,
-        "games": 6533
+        "wins": 3783,
+        "games": 7366
       },
       "145": {
-        "wins": 5014,
-        "games": 11600
+        "wins": 5628,
+        "games": 12958
       },
       "150": {
-        "wins": 564,
-        "games": 1327
+        "wins": 629,
+        "games": 1474
       }
     },
     "2": {
       "1": {
-        "wins": 1251,
-        "games": 2546
+        "wins": 1413,
+        "games": 2860
       },
       "2": {
-        "wins": 603,
-        "games": 1199
+        "wins": 666,
+        "games": 1349
       },
       "4": {
-        "wins": 1983,
-        "games": 3754
+        "wins": 2256,
+        "games": 4244
       },
       "5": {
-        "wins": 403,
-        "games": 747
+        "wins": 449,
+        "games": 855
       },
       "6": {
-        "wins": 2322,
-        "games": 4946
+        "wins": 2586,
+        "games": 5595
       },
       "7": {
-        "wins": 13385,
-        "games": 26207
+        "wins": 14960,
+        "games": 29278
       },
       "8": {
-        "wins": 783,
-        "games": 1594
+        "wins": 884,
+        "games": 1806
       },
       "9": {
-        "wins": 1527,
-        "games": 3193
-      },
-      "10": {
-        "wins": 776,
-        "games": 1645
-      },
-      "11": {
-        "wins": 16544,
-        "games": 34414
-      },
-      "12": {
-        "wins": 341,
-        "games": 665
-      },
-      "13": {
-        "wins": 4622,
-        "games": 9636
-      },
-      "14": {
-        "wins": 7634,
-        "games": 15679
-      },
-      "15": {
-        "wins": 3277,
-        "games": 6643
-      },
-      "16": {
-        "wins": 8985,
-        "games": 16290
-      },
-      "17": {
-        "wins": 11877,
-        "games": 24823
-      },
-      "18": {
-        "wins": 255,
-        "games": 545
-      },
-      "19": {
-        "wins": 2099,
-        "games": 4285
-      },
-      "20": {
-        "wins": 1846,
-        "games": 3371
-      },
-      "21": {
-        "wins": 9774,
-        "games": 19566
-      },
-      "22": {
-        "wins": 6895,
-        "games": 14760
-      },
-      "23": {
-        "wins": 3493,
-        "games": 6878
-      },
-      "25": {
-        "wins": 10178,
-        "games": 23508
-      },
-      "26": {
-        "wins": 4601,
-        "games": 9231
-      },
-      "28": {
-        "wins": 902,
-        "games": 1718
-      },
-      "29": {
-        "wins": 308,
-        "games": 590
-      },
-      "30": {
-        "wins": 368,
-        "games": 734
-      },
-      "32": {
-        "wins": 7659,
-        "games": 13418
-      },
-      "34": {
-        "wins": 6319,
-        "games": 13691
-      },
-      "35": {
-        "wins": 28535,
-        "games": 55998
-      },
-      "36": {
-        "wins": 10411,
-        "games": 21997
-      },
-      "38": {
-        "wins": 1457,
-        "games": 2761
-      },
-      "39": {
-        "wins": 15392,
-        "games": 32075
-      },
-      "40": {
-        "wins": 448,
-        "games": 1065
-      },
-      "41": {
-        "wins": 445,
-        "games": 915
-      },
-      "42": {
-        "wins": 741,
-        "games": 1364
-      },
-      "43": {
-        "wins": 3551,
-        "games": 7647
-      },
-      "44": {
-        "wins": 1753,
-        "games": 3507
-      },
-      "45": {
-        "wins": 915,
-        "games": 2132
-      },
-      "46": {
-        "wins": 2722,
-        "games": 5989
-      },
-      "47": {
-        "wins": 7549,
-        "games": 15788
-      },
-      "48": {
-        "wins": 1411,
-        "games": 3047
-      },
-      "49": {
-        "wins": 3256,
-        "games": 6261
-      },
-      "50": {
-        "wins": 264,
-        "games": 503
-      },
-      "52": {
-        "wins": 1460,
-        "games": 2983
-      },
-      "53": {
-        "wins": 2791,
-        "games": 6845
-      },
-      "56": {
-        "wins": 6784,
-        "games": 12696
-      },
-      "57": {
-        "wins": 1128,
-        "games": 1951
-      },
-      "58": {
-        "wins": 882,
-        "games": 1648
-      },
-      "59": {
-        "wins": 3334,
-        "games": 7153
-      },
-      "60": {
-        "wins": 577,
-        "games": 1041
-      },
-      "61": {
-        "wins": 6779,
-        "games": 13072
-      },
-      "62": {
-        "wins": 256,
-        "games": 611
-      },
-      "63": {
-        "wins": 3080,
-        "games": 6014
-      },
-      "64": {
-        "wins": 798,
-        "games": 1690
-      },
-      "65": {
-        "wins": 1739,
-        "games": 3523
-      },
-      "67": {
-        "wins": 533,
-        "games": 964
-      },
-      "68": {
-        "wins": 1435,
-        "games": 2815
-      },
-      "69": {
-        "wins": 249,
-        "games": 580
-      },
-      "70": {
-        "wins": 789,
-        "games": 1542
-      },
-      "71": {
-        "wins": 800,
-        "games": 1804
-      },
-      "72": {
-        "wins": 660,
-        "games": 1675
-      },
-      "73": {
-        "wins": 1281,
-        "games": 2495
-      },
-      "74": {
-        "wins": 20977,
-        "games": 41928
-      },
-      "75": {
-        "wins": 5342,
-        "games": 9821
-      },
-      "76": {
-        "wins": 8052,
-        "games": 16987
-      },
-      "77": {
-        "wins": 1140,
-        "games": 2023
-      },
-      "80": {
-        "wins": 841,
-        "games": 1679
-      },
-      "81": {
-        "wins": 258,
-        "games": 534
-      },
-      "82": {
-        "wins": 3865,
-        "games": 6767
-      },
-      "84": {
-        "wins": 3671,
-        "games": 7238
-      },
-      "85": {
-        "wins": 330,
-        "games": 723
-      },
-      "86": {
-        "wins": 4614,
-        "games": 10214
-      },
-      "88": {
-        "wins": 1829,
+        "wins": 1705,
         "games": 3574
       },
+      "10": {
+        "wins": 867,
+        "games": 1840
+      },
+      "11": {
+        "wins": 18484,
+        "games": 38541
+      },
+      "12": {
+        "wins": 381,
+        "games": 748
+      },
+      "13": {
+        "wins": 5216,
+        "games": 10900
+      },
+      "14": {
+        "wins": 8527,
+        "games": 17548
+      },
+      "15": {
+        "wins": 3683,
+        "games": 7462
+      },
+      "16": {
+        "wins": 10061,
+        "games": 18244
+      },
+      "17": {
+        "wins": 13369,
+        "games": 27812
+      },
+      "18": {
+        "wins": 294,
+        "games": 610
+      },
+      "19": {
+        "wins": 2386,
+        "games": 4860
+      },
+      "20": {
+        "wins": 2060,
+        "games": 3781
+      },
+      "21": {
+        "wins": 11008,
+        "games": 21953
+      },
+      "22": {
+        "wins": 7773,
+        "games": 16625
+      },
+      "23": {
+        "wins": 3956,
+        "games": 7778
+      },
+      "25": {
+        "wins": 11415,
+        "games": 26310
+      },
+      "26": {
+        "wins": 5158,
+        "games": 10358
+      },
+      "27": {
+        "wins": 369,
+        "games": 753
+      },
+      "28": {
+        "wins": 1020,
+        "games": 1943
+      },
+      "29": {
+        "wins": 340,
+        "games": 662
+      },
+      "30": {
+        "wins": 410,
+        "games": 830
+      },
+      "32": {
+        "wins": 8600,
+        "games": 15069
+      },
+      "34": {
+        "wins": 7004,
+        "games": 15261
+      },
+      "35": {
+        "wins": 32196,
+        "games": 63178
+      },
+      "36": {
+        "wins": 11702,
+        "games": 24738
+      },
+      "38": {
+        "wins": 1657,
+        "games": 3174
+      },
+      "39": {
+        "wins": 17360,
+        "games": 36176
+      },
+      "40": {
+        "wins": 505,
+        "games": 1217
+      },
+      "41": {
+        "wins": 500,
+        "games": 1026
+      },
+      "42": {
+        "wins": 849,
+        "games": 1578
+      },
+      "43": {
+        "wins": 3987,
+        "games": 8584
+      },
+      "44": {
+        "wins": 1977,
+        "games": 3946
+      },
+      "45": {
+        "wins": 1029,
+        "games": 2417
+      },
+      "46": {
+        "wins": 3052,
+        "games": 6715
+      },
+      "47": {
+        "wins": 8490,
+        "games": 17805
+      },
+      "48": {
+        "wins": 1588,
+        "games": 3435
+      },
+      "49": {
+        "wins": 3657,
+        "games": 7052
+      },
+      "50": {
+        "wins": 288,
+        "games": 556
+      },
+      "52": {
+        "wins": 1652,
+        "games": 3358
+      },
+      "53": {
+        "wins": 3173,
+        "games": 7736
+      },
+      "56": {
+        "wins": 7620,
+        "games": 14288
+      },
+      "57": {
+        "wins": 1274,
+        "games": 2205
+      },
+      "58": {
+        "wins": 994,
+        "games": 1860
+      },
+      "59": {
+        "wins": 3708,
+        "games": 7963
+      },
+      "60": {
+        "wins": 659,
+        "games": 1180
+      },
+      "61": {
+        "wins": 7536,
+        "games": 14578
+      },
+      "62": {
+        "wins": 289,
+        "games": 686
+      },
+      "63": {
+        "wins": 3472,
+        "games": 6773
+      },
+      "64": {
+        "wins": 892,
+        "games": 1896
+      },
+      "65": {
+        "wins": 1927,
+        "games": 3919
+      },
+      "67": {
+        "wins": 588,
+        "games": 1080
+      },
+      "68": {
+        "wins": 1631,
+        "games": 3178
+      },
+      "69": {
+        "wins": 283,
+        "games": 657
+      },
+      "70": {
+        "wins": 892,
+        "games": 1717
+      },
+      "71": {
+        "wins": 890,
+        "games": 2021
+      },
+      "72": {
+        "wins": 745,
+        "games": 1915
+      },
+      "73": {
+        "wins": 1445,
+        "games": 2818
+      },
+      "74": {
+        "wins": 23468,
+        "games": 46871
+      },
+      "75": {
+        "wins": 6035,
+        "games": 11044
+      },
+      "76": {
+        "wins": 9071,
+        "games": 19055
+      },
+      "77": {
+        "wins": 1258,
+        "games": 2233
+      },
+      "80": {
+        "wins": 936,
+        "games": 1882
+      },
+      "81": {
+        "wins": 297,
+        "games": 611
+      },
+      "82": {
+        "wins": 4333,
+        "games": 7580
+      },
+      "84": {
+        "wins": 4149,
+        "games": 8169
+      },
+      "85": {
+        "wins": 382,
+        "games": 822
+      },
+      "86": {
+        "wins": 5210,
+        "games": 11527
+      },
+      "88": {
+        "wins": 2092,
+        "games": 4074
+      },
       "90": {
-        "wins": 2880,
-        "games": 6148
+        "wins": 3215,
+        "games": 6846
       },
       "91": {
-        "wins": 698,
-        "games": 1477
+        "wins": 771,
+        "games": 1626
       },
       "92": {
-        "wins": 1281,
-        "games": 2217
+        "wins": 1441,
+        "games": 2484
       },
       "93": {
-        "wins": 3200,
-        "games": 6226
+        "wins": 3579,
+        "games": 6999
       },
       "94": {
-        "wins": 1097,
-        "games": 2189
+        "wins": 1252,
+        "games": 2480
       },
       "95": {
-        "wins": 544,
-        "games": 1067
+        "wins": 622,
+        "games": 1204
       },
       "97": {
-        "wins": 4442,
-        "games": 8772
+        "wins": 4987,
+        "games": 9842
       },
       "98": {
-        "wins": 541,
-        "games": 1150
+        "wins": 611,
+        "games": 1281
       },
       "99": {
-        "wins": 361,
-        "games": 779
+        "wins": 404,
+        "games": 872
       },
       "100": {
-        "wins": 710,
-        "games": 1402
+        "wins": 791,
+        "games": 1560
       },
       "101": {
-        "wins": 3450,
-        "games": 6949
+        "wins": 3851,
+        "games": 7791
       },
       "102": {
-        "wins": 516,
-        "games": 1011
+        "wins": 570,
+        "games": 1134
       },
       "104": {
-        "wins": 2119,
-        "games": 3921
+        "wins": 2371,
+        "games": 4399
       },
       "105": {
-        "wins": 966,
-        "games": 1969
+        "wins": 1087,
+        "games": 2202
       },
       "106": {
-        "wins": 5600,
-        "games": 11985
+        "wins": 6255,
+        "games": 13461
       },
       "107": {
-        "wins": 929,
-        "games": 1933
+        "wins": 1063,
+        "games": 2203
       },
       "110": {
-        "wins": 870,
-        "games": 1726
+        "wins": 964,
+        "games": 1936
+      },
+      "111": {
+        "wins": 227,
+        "games": 515
       },
       "112": {
-        "wins": 286,
-        "games": 540
+        "wins": 310,
+        "games": 591
       },
       "113": {
-        "wins": 11918,
-        "games": 22331
+        "wins": 13196,
+        "games": 24805
       },
       "114": {
-        "wins": 6334,
-        "games": 12101
+        "wins": 7104,
+        "games": 13573
       },
       "119": {
-        "wins": 665,
-        "games": 1357
+        "wins": 754,
+        "games": 1528
       },
       "120": {
-        "wins": 1710,
-        "games": 3798
+        "wins": 1906,
+        "games": 4227
       },
       "123": {
-        "wins": 508,
-        "games": 1152
+        "wins": 569,
+        "games": 1296
       },
       "126": {
-        "wins": 10836,
-        "games": 21750
+        "wins": 12254,
+        "games": 24564
       },
       "128": {
-        "wins": 1287,
-        "games": 3013
+        "wins": 1436,
+        "games": 3353
       },
       "129": {
-        "wins": 420,
-        "games": 754
+        "wins": 471,
+        "games": 849
       },
       "135": {
-        "wins": 495,
-        "games": 951
+        "wins": 542,
+        "games": 1056
       },
       "136": {
-        "wins": 4656,
-        "games": 8564
+        "wins": 5210,
+        "games": 9567
       },
       "137": {
-        "wins": 3112,
-        "games": 5688
+        "wins": 3467,
+        "games": 6350
       },
       "138": {
-        "wins": 1066,
-        "games": 2073
+        "wins": 1209,
+        "games": 2331
       },
       "145": {
-        "wins": 3396,
-        "games": 6982
+        "wins": 3762,
+        "games": 7768
       },
       "150": {
-        "wins": 14035,
-        "games": 27090
+        "wins": 15515,
+        "games": 29853
       }
     },
     "3": {
       "1": {
-        "wins": 527,
-        "games": 1090
+        "wins": 586,
+        "games": 1227
       },
       "2": {
-        "wins": 30645,
-        "games": 61219
+        "wins": 34287,
+        "games": 68516
       },
       "4": {
-        "wins": 1565,
-        "games": 3011
+        "wins": 1760,
+        "games": 3387
+      },
+      "6": {
+        "wins": 280,
+        "games": 620
       },
       "7": {
-        "wins": 11606,
-        "games": 23943
+        "wins": 12963,
+        "games": 26851
       },
       "8": {
-        "wins": 753,
-        "games": 1616
+        "wins": 858,
+        "games": 1824
       },
       "9": {
-        "wins": 512,
-        "games": 1136
+        "wins": 583,
+        "games": 1288
       },
       "11": {
-        "wins": 307,
-        "games": 710
+        "wins": 351,
+        "games": 799
       },
       "12": {
-        "wins": 360,
-        "games": 787
+        "wins": 406,
+        "games": 880
       },
       "14": {
-        "wins": 12256,
-        "games": 25455
+        "wins": 13693,
+        "games": 28452
       },
       "15": {
-        "wins": 5450,
-        "games": 10878
+        "wins": 6161,
+        "games": 12276
       },
       "16": {
-        "wins": 10584,
-        "games": 20654
+        "wins": 11772,
+        "games": 23061
       },
       "18": {
-        "wins": 1990,
-        "games": 4284
+        "wins": 2239,
+        "games": 4811
       },
       "19": {
-        "wins": 3811,
-        "games": 8558
+        "wins": 4340,
+        "games": 9684
       },
       "20": {
-        "wins": 1083,
-        "games": 2029
+        "wins": 1226,
+        "games": 2285
       },
       "21": {
-        "wins": 2961,
-        "games": 5848
+        "wins": 3312,
+        "games": 6571
       },
       "22": {
-        "wins": 284,
-        "games": 686
+        "wins": 323,
+        "games": 780
       },
       "23": {
-        "wins": 6780,
-        "games": 13439
+        "wins": 7605,
+        "games": 15077
       },
       "25": {
-        "wins": 228,
-        "games": 578
+        "wins": 258,
+        "games": 643
       },
       "26": {
-        "wins": 318,
-        "games": 742
-      },
-      "28": {
-        "wins": 11961,
-        "games": 23508
-      },
-      "29": {
-        "wins": 14920,
-        "games": 29530
-      },
-      "32": {
-        "wins": 1398,
-        "games": 2611
-      },
-      "33": {
-        "wins": 1168,
-        "games": 2492
-      },
-      "35": {
-        "wins": 1580,
-        "games": 3406
-      },
-      "36": {
-        "wins": 6585,
-        "games": 14176
-      },
-      "38": {
-        "wins": 4623,
-        "games": 9395
-      },
-      "39": {
-        "wins": 503,
-        "games": 1069
-      },
-      "40": {
-        "wins": 605,
-        "games": 1425
-      },
-      "41": {
-        "wins": 867,
-        "games": 1750
-      },
-      "42": {
-        "wins": 21983,
-        "games": 39589
-      },
-      "43": {
-        "wins": 2104,
-        "games": 4496
-      },
-      "44": {
-        "wins": 533,
-        "games": 1169
-      },
-      "47": {
-        "wins": 4878,
-        "games": 10294
-      },
-      "48": {
-        "wins": 290,
-        "games": 685
-      },
-      "49": {
-        "wins": 10310,
-        "games": 20737
-      },
-      "51": {
-        "wins": 1427,
-        "games": 2871
-      },
-      "53": {
-        "wins": 744,
-        "games": 2000
-      },
-      "54": {
-        "wins": 2695,
-        "games": 5729
-      },
-      "55": {
-        "wins": 2997,
-        "games": 6077
-      },
-      "56": {
-        "wins": 487,
-        "games": 988
-      },
-      "57": {
-        "wins": 10055,
-        "games": 18554
-      },
-      "58": {
-        "wins": 427,
+        "wins": 354,
         "games": 832
       },
+      "28": {
+        "wins": 13423,
+        "games": 26354
+      },
+      "29": {
+        "wins": 16677,
+        "games": 33049
+      },
+      "32": {
+        "wins": 1564,
+        "games": 2955
+      },
+      "33": {
+        "wins": 1320,
+        "games": 2795
+      },
+      "35": {
+        "wins": 1776,
+        "games": 3831
+      },
+      "36": {
+        "wins": 7432,
+        "games": 15983
+      },
+      "38": {
+        "wins": 5258,
+        "games": 10594
+      },
+      "39": {
+        "wins": 569,
+        "games": 1204
+      },
+      "40": {
+        "wins": 691,
+        "games": 1611
+      },
+      "41": {
+        "wins": 987,
+        "games": 1990
+      },
+      "42": {
+        "wins": 24817,
+        "games": 44667
+      },
+      "43": {
+        "wins": 2307,
+        "games": 4969
+      },
+      "44": {
+        "wins": 611,
+        "games": 1330
+      },
+      "47": {
+        "wins": 5470,
+        "games": 11511
+      },
+      "48": {
+        "wins": 330,
+        "games": 769
+      },
+      "49": {
+        "wins": 11568,
+        "games": 23329
+      },
+      "51": {
+        "wins": 1611,
+        "games": 3261
+      },
+      "53": {
+        "wins": 846,
+        "games": 2240
+      },
+      "54": {
+        "wins": 3032,
+        "games": 6465
+      },
+      "55": {
+        "wins": 3329,
+        "games": 6762
+      },
+      "56": {
+        "wins": 549,
+        "games": 1117
+      },
+      "57": {
+        "wins": 11353,
+        "games": 20911
+      },
+      "58": {
+        "wins": 486,
+        "games": 945
+      },
       "59": {
-        "wins": 1761,
-        "games": 4302
+        "wins": 1983,
+        "games": 4810
       },
       "60": {
-        "wins": 11636,
-        "games": 22873
+        "wins": 13053,
+        "games": 25657
       },
       "61": {
-        "wins": 936,
-        "games": 1950
+        "wins": 1033,
+        "games": 2141
       },
       "63": {
-        "wins": 1270,
-        "games": 2540
+        "wins": 1429,
+        "games": 2856
       },
       "65": {
-        "wins": 1253,
-        "games": 2689
+        "wins": 1401,
+        "games": 3021
       },
       "67": {
-        "wins": 955,
-        "games": 1791
+        "wins": 1074,
+        "games": 2018
       },
       "69": {
-        "wins": 5844,
-        "games": 12483
+        "wins": 6525,
+        "games": 14013
       },
       "70": {
-        "wins": 1207,
-        "games": 2568
+        "wins": 1359,
+        "games": 2882
       },
       "71": {
-        "wins": 4105,
-        "games": 9108
+        "wins": 4611,
+        "games": 10210
       },
       "72": {
-        "wins": 325,
-        "games": 778
+        "wins": 363,
+        "games": 884
       },
       "73": {
-        "wins": 1643,
-        "games": 3621
+        "wins": 1841,
+        "games": 4047
       },
       "74": {
-        "wins": 319,
-        "games": 717
+        "wins": 364,
+        "games": 820
       },
       "75": {
-        "wins": 498,
-        "games": 1022
+        "wins": 550,
+        "games": 1140
       },
       "77": {
-        "wins": 5910,
-        "games": 11345
+        "wins": 6573,
+        "games": 12684
       },
       "78": {
-        "wins": 2781,
-        "games": 5441
+        "wins": 3099,
+        "games": 6062
       },
       "80": {
-        "wins": 342,
-        "games": 760
+        "wins": 387,
+        "games": 866
       },
       "81": {
-        "wins": 5789,
-        "games": 11585
+        "wins": 6519,
+        "games": 13008
       },
       "82": {
-        "wins": 223,
-        "games": 452
+        "wins": 249,
+        "games": 507
       },
       "83": {
-        "wins": 300,
-        "games": 694
+        "wins": 332,
+        "games": 772
       },
       "84": {
-        "wins": 7307,
-        "games": 14922
+        "wins": 8208,
+        "games": 16802
       },
       "85": {
-        "wins": 5946,
-        "games": 12693
+        "wins": 6693,
+        "games": 14242
       },
       "86": {
-        "wins": 418,
-        "games": 981
+        "wins": 474,
+        "games": 1091
       },
       "88": {
-        "wins": 807,
-        "games": 1652
+        "wins": 907,
+        "games": 1869
+      },
+      "90": {
+        "wins": 203,
+        "games": 444
       },
       "92": {
-        "wins": 1289,
-        "games": 2302
+        "wins": 1421,
+        "games": 2537
       },
       "93": {
-        "wins": 1333,
-        "games": 2700
+        "wins": 1527,
+        "games": 3084
+      },
+      "94": {
+        "wins": 314,
+        "games": 670
       },
       "95": {
-        "wins": 650,
-        "games": 1349
+        "wins": 735,
+        "games": 1521
       },
       "96": {
-        "wins": 6018,
-        "games": 12970
+        "wins": 6705,
+        "games": 14481
       },
       "97": {
-        "wins": 11498,
-        "games": 23885
+        "wins": 12899,
+        "games": 26828
       },
       "98": {
-        "wins": 5324,
-        "games": 12034
+        "wins": 5985,
+        "games": 13530
       },
       "99": {
-        "wins": 16507,
-        "games": 32554
+        "wins": 18494,
+        "games": 36497
       },
       "100": {
-        "wins": 1181,
-        "games": 2676
+        "wins": 1325,
+        "games": 3014
       },
       "102": {
-        "wins": 16283,
-        "games": 28439
+        "wins": 18307,
+        "games": 31927
       },
       "103": {
-        "wins": 1744,
-        "games": 3567
+        "wins": 1941,
+        "games": 3940
       },
       "104": {
-        "wins": 30466,
-        "games": 57594
+        "wins": 34221,
+        "games": 64506
       },
       "107": {
-        "wins": 478,
-        "games": 1095
+        "wins": 534,
+        "games": 1209
       },
       "108": {
-        "wins": 6634,
-        "games": 13682
+        "wins": 7449,
+        "games": 15411
       },
       "110": {
-        "wins": 742,
-        "games": 1728
+        "wins": 855,
+        "games": 1943
       },
       "114": {
-        "wins": 2031,
-        "games": 4115
+        "wins": 2293,
+        "games": 4633
       },
       "120": {
-        "wins": 967,
-        "games": 2162
+        "wins": 1106,
+        "games": 2467
       },
       "126": {
-        "wins": 1415,
-        "games": 2781
+        "wins": 1627,
+        "games": 3168
       },
       "128": {
-        "wins": 449,
-        "games": 1147
+        "wins": 490,
+        "games": 1266
       },
       "129": {
-        "wins": 8145,
-        "games": 16896
+        "wins": 9209,
+        "games": 19024
       },
       "135": {
-        "wins": 10970,
-        "games": 21378
+        "wins": 12209,
+        "games": 23812
       },
       "136": {
-        "wins": 1418,
-        "games": 2874
+        "wins": 1560,
+        "games": 3192
       },
       "137": {
-        "wins": 7454,
-        "games": 15678
+        "wins": 8272,
+        "games": 17484
       },
       "145": {
-        "wins": 304,
-        "games": 637
+        "wins": 347,
+        "games": 724
       },
       "150": {
-        "wins": 5121,
-        "games": 10214
+        "wins": 5634,
+        "games": 11252
       },
       "155": {
-        "wins": 807,
-        "games": 1770
+        "wins": 885,
+        "games": 1975
       }
     },
     "4": {
       "2": {
-        "wins": 820,
-        "games": 1854
+        "wins": 922,
+        "games": 2085
       },
       "3": {
-        "wins": 1762,
-        "games": 3595
+        "wins": 1991,
+        "games": 4026
+      },
+      "4": {
+        "wins": 304,
+        "games": 603
       },
       "5": {
-        "wins": 9604,
-        "games": 18154
+        "wins": 10755,
+        "games": 20461
       },
       "7": {
-        "wins": 7422,
-        "games": 14549
+        "wins": 8355,
+        "games": 16452
       },
       "9": {
-        "wins": 9803,
-        "games": 18728
+        "wins": 10991,
+        "games": 21026
       },
       "11": {
-        "wins": 302,
-        "games": 627
+        "wins": 344,
+        "games": 698
       },
       "14": {
-        "wins": 19416,
-        "games": 40494
+        "wins": 21740,
+        "games": 45381
       },
       "15": {
-        "wins": 392,
-        "games": 863
+        "wins": 448,
+        "games": 975
       },
       "16": {
-        "wins": 1602,
-        "games": 3312
+        "wins": 1806,
+        "games": 3725
       },
       "19": {
-        "wins": 1367,
-        "games": 2961
+        "wins": 1535,
+        "games": 3317
       },
       "20": {
-        "wins": 6821,
-        "games": 13067
+        "wins": 7689,
+        "games": 14684
       },
       "21": {
-        "wins": 12825,
-        "games": 25907
+        "wins": 14439,
+        "games": 29192
       },
       "22": {
-        "wins": 9086,
-        "games": 17793
+        "wins": 10281,
+        "games": 20073
       },
       "23": {
-        "wins": 449,
-        "games": 924
+        "wins": 505,
+        "games": 1042
       },
       "25": {
-        "wins": 2693,
-        "games": 5840
+        "wins": 3019,
+        "games": 6551
       },
       "26": {
-        "wins": 16748,
-        "games": 33847
+        "wins": 18771,
+        "games": 37937
       },
       "27": {
-        "wins": 12092,
-        "games": 22500
+        "wins": 13632,
+        "games": 25383
       },
       "28": {
-        "wins": 360,
-        "games": 839
+        "wins": 412,
+        "games": 956
       },
       "29": {
-        "wins": 736,
-        "games": 1551
+        "wins": 837,
+        "games": 1781
       },
       "30": {
-        "wins": 13870,
-        "games": 26513
+        "wins": 15533,
+        "games": 29717
       },
       "31": {
-        "wins": 7381,
-        "games": 14081
+        "wins": 8257,
+        "games": 15777
       },
       "32": {
-        "wins": 1459,
-        "games": 2983
+        "wins": 1643,
+        "games": 3363
       },
       "33": {
-        "wins": 2509,
-        "games": 5116
+        "wins": 2821,
+        "games": 5719
       },
       "34": {
-        "wins": 267,
-        "games": 653
+        "wins": 304,
+        "games": 741
       },
       "35": {
-        "wins": 5391,
-        "games": 11443
+        "wins": 6074,
+        "games": 12870
       },
       "36": {
-        "wins": 809,
-        "games": 1806
+        "wins": 897,
+        "games": 1990
       },
       "37": {
-        "wins": 5220,
-        "games": 10234
+        "wins": 5855,
+        "games": 11498
       },
       "38": {
-        "wins": 800,
-        "games": 1607
+        "wins": 1045,
+        "games": 2040
       },
       "39": {
-        "wins": 2162,
-        "games": 4534
+        "wins": 2419,
+        "games": 5090
       },
       "40": {
-        "wins": 8556,
-        "games": 17463
+        "wins": 9644,
+        "games": 19681
       },
       "42": {
-        "wins": 445,
-        "games": 965
+        "wins": 510,
+        "games": 1097
       },
       "43": {
-        "wins": 859,
-        "games": 1884
+        "wins": 948,
+        "games": 2093
       },
       "45": {
-        "wins": 3644,
-        "games": 7562
+        "wins": 4088,
+        "games": 8458
       },
       "47": {
-        "wins": 1409,
-        "games": 3009
+        "wins": 1584,
+        "games": 3404
       },
       "48": {
-        "wins": 229,
-        "games": 482
+        "wins": 262,
+        "games": 552
       },
       "50": {
-        "wins": 4505,
-        "games": 8579
+        "wins": 5043,
+        "games": 9558
       },
       "51": {
-        "wins": 1955,
-        "games": 3990
+        "wins": 2193,
+        "games": 4487
       },
       "52": {
-        "wins": 355,
-        "games": 770
+        "wins": 393,
+        "games": 844
       },
       "53": {
-        "wins": 4287,
-        "games": 10608
+        "wins": 4824,
+        "games": 11906
       },
       "55": {
-        "wins": 806,
-        "games": 1622
+        "wins": 919,
+        "games": 1834
       },
       "56": {
-        "wins": 779,
-        "games": 1601
+        "wins": 865,
+        "games": 1798
       },
       "57": {
-        "wins": 1522,
-        "games": 2974
+        "wins": 1710,
+        "games": 3318
       },
       "58": {
-        "wins": 2396,
-        "games": 4805
+        "wins": 2650,
+        "games": 5349
       },
       "59": {
-        "wins": 396,
-        "games": 912
+        "wins": 437,
+        "games": 1016
+      },
+      "60": {
+        "wins": 204,
+        "games": 485
       },
       "62": {
-        "wins": 6023,
-        "games": 11952
+        "wins": 6720,
+        "games": 13358
       },
       "63": {
-        "wins": 3648,
-        "games": 7058
+        "wins": 4058,
+        "games": 7917
       },
       "64": {
-        "wins": 6404,
-        "games": 12748
+        "wins": 7175,
+        "games": 14326
       },
       "65": {
-        "wins": 1038,
-        "games": 2413
+        "wins": 1180,
+        "games": 2698
       },
       "66": {
-        "wins": 678,
-        "games": 1320
+        "wins": 734,
+        "games": 1448
       },
       "68": {
-        "wins": 9069,
-        "games": 17158
+        "wins": 10171,
+        "games": 19289
       },
       "69": {
-        "wins": 241,
-        "games": 545
+        "wins": 274,
+        "games": 610
       },
       "71": {
-        "wins": 16319,
-        "games": 33703
+        "wins": 18291,
+        "games": 37751
       },
       "72": {
-        "wins": 2595,
-        "games": 5227
+        "wins": 2923,
+        "games": 5902
       },
       "73": {
-        "wins": 757,
-        "games": 1543
+        "wins": 865,
+        "games": 1744
       },
       "74": {
-        "wins": 5858,
-        "games": 11918
+        "wins": 6565,
+        "games": 13336
       },
       "75": {
-        "wins": 11842,
-        "games": 22363
+        "wins": 13319,
+        "games": 25141
       },
       "79": {
-        "wins": 2418,
-        "games": 4887
+        "wins": 2700,
+        "games": 5511
+      },
+      "81": {
+        "wins": 214,
+        "games": 491
       },
       "83": {
-        "wins": 1033,
-        "games": 2218
+        "wins": 1153,
+        "games": 2490
       },
       "84": {
-        "wins": 13926,
-        "games": 27287
+        "wins": 15688,
+        "games": 30723
       },
       "85": {
-        "wins": 8350,
-        "games": 16385
+        "wins": 9342,
+        "games": 18351
       },
       "86": {
-        "wins": 14947,
-        "games": 30670
+        "wins": 16729,
+        "games": 34339
       },
       "87": {
-        "wins": 5564,
-        "games": 10940
+        "wins": 6277,
+        "games": 12317
       },
       "88": {
-        "wins": 7854,
-        "games": 14771
+        "wins": 8712,
+        "games": 16511
       },
       "90": {
-        "wins": 1562,
-        "games": 3264
+        "wins": 1765,
+        "games": 3689
       },
       "91": {
-        "wins": 1023,
-        "games": 2234
+        "wins": 1166,
+        "games": 2519
       },
       "92": {
-        "wins": 379,
-        "games": 761
+        "wins": 422,
+        "games": 843
       },
       "93": {
-        "wins": 460,
-        "games": 960
+        "wins": 524,
+        "games": 1110
+      },
+      "96": {
+        "wins": 258,
+        "games": 578
       },
       "97": {
-        "wins": 3663,
-        "games": 7567
+        "wins": 4190,
+        "games": 8606
       },
       "99": {
-        "wins": 299,
-        "games": 764
+        "wins": 334,
+        "games": 858
       },
       "100": {
-        "wins": 2951,
-        "games": 6269
+        "wins": 3320,
+        "games": 7024
       },
       "101": {
-        "wins": 12177,
-        "games": 24024
+        "wins": 13672,
+        "games": 26936
       },
       "102": {
-        "wins": 3085,
-        "games": 5563
+        "wins": 3445,
+        "games": 6225
       },
       "103": {
-        "wins": 573,
-        "games": 1062
+        "wins": 646,
+        "games": 1186
       },
       "104": {
-        "wins": 467,
-        "games": 1033
+        "wins": 520,
+        "games": 1147
       },
       "105": {
-        "wins": 9125,
-        "games": 17711
+        "wins": 10133,
+        "games": 19730
       },
       "107": {
-        "wins": 1175,
-        "games": 2555
+        "wins": 1312,
+        "games": 2847
       },
       "108": {
-        "wins": 933,
-        "games": 1814
+        "wins": 1052,
+        "games": 2053
       },
       "110": {
-        "wins": 2180,
-        "games": 4386
+        "wins": 2435,
+        "games": 4904
       },
       "111": {
-        "wins": 1585,
-        "games": 3313
+        "wins": 1759,
+        "games": 3670
       },
       "112": {
-        "wins": 2791,
-        "games": 5717
+        "wins": 3116,
+        "games": 6394
       },
       "113": {
-        "wins": 220,
-        "games": 514
+        "wins": 245,
+        "games": 564
       },
       "114": {
-        "wins": 928,
-        "games": 2141
+        "wins": 1022,
+        "games": 2385
       },
       "119": {
-        "wins": 5178,
-        "games": 10582
+        "wins": 5826,
+        "games": 11870
       },
       "121": {
-        "wins": 6327,
-        "games": 12154
+        "wins": 7116,
+        "games": 13595
       },
       "123": {
-        "wins": 8186,
-        "games": 17234
+        "wins": 9090,
+        "games": 19195
       },
       "126": {
-        "wins": 310,
-        "games": 632
+        "wins": 348,
+        "games": 712
       },
       "128": {
-        "wins": 3859,
-        "games": 8443
+        "wins": 4342,
+        "games": 9471
       },
       "129": {
-        "wins": 266,
-        "games": 560
+        "wins": 291,
+        "games": 615
       },
       "131": {
-        "wins": 5968,
-        "games": 12169
+        "wins": 6582,
+        "games": 13495
       },
       "135": {
-        "wins": 394,
-        "games": 800
+        "wins": 451,
+        "games": 896
       },
       "136": {
-        "wins": 1259,
-        "games": 2660
+        "wins": 1400,
+        "games": 2956
       },
       "137": {
-        "wins": 217,
-        "games": 562
+        "wins": 251,
+        "games": 640
       },
       "138": {
-        "wins": 283,
-        "games": 543
+        "wins": 310,
+        "games": 601
       },
       "150": {
-        "wins": 30072,
-        "games": 58441
+        "wins": 33331,
+        "games": 64894
       },
       "155": {
-        "wins": 686,
-        "games": 1447
+        "wins": 772,
+        "games": 1610
       }
     },
     "5": {
       "1": {
-        "wins": 214,
-        "games": 568
+        "wins": 248,
+        "games": 649
       },
       "2": {
-        "wins": 304,
-        "games": 634
+        "wins": 327,
+        "games": 698
       },
       "3": {
-        "wins": 2554,
-        "games": 5130
+        "wins": 2823,
+        "games": 5709
       },
       "5": {
-        "wins": 22440,
-        "games": 43579
+        "wins": 25237,
+        "games": 48900
+      },
+      "6": {
+        "wins": 237,
+        "games": 580
       },
       "7": {
-        "wins": 3771,
-        "games": 7375
+        "wins": 4258,
+        "games": 8345
+      },
+      "8": {
+        "wins": 166,
+        "games": 436
       },
       "9": {
-        "wins": 5813,
-        "games": 11662
+        "wins": 6552,
+        "games": 13152
       },
       "11": {
-        "wins": 228,
-        "games": 513
+        "wins": 256,
+        "games": 569
       },
       "14": {
-        "wins": 15609,
-        "games": 32769
+        "wins": 17653,
+        "games": 36938
+      },
+      "15": {
+        "wins": 268,
+        "games": 533
       },
       "16": {
-        "wins": 704,
-        "games": 1499
+        "wins": 789,
+        "games": 1682
       },
       "19": {
-        "wins": 570,
-        "games": 1333
+        "wins": 660,
+        "games": 1528
       },
       "20": {
-        "wins": 7007,
-        "games": 13454
+        "wins": 7899,
+        "games": 15160
       },
       "21": {
-        "wins": 5445,
-        "games": 11412
+        "wins": 6146,
+        "games": 12874
       },
       "22": {
-        "wins": 5546,
-        "games": 11243
+        "wins": 6213,
+        "games": 12653
       },
       "25": {
-        "wins": 1436,
-        "games": 3237
+        "wins": 1616,
+        "games": 3676
       },
       "26": {
-        "wins": 26413,
-        "games": 54191
+        "wins": 29576,
+        "games": 60757
       },
       "27": {
-        "wins": 26371,
-        "games": 49091
+        "wins": 29593,
+        "games": 55100
       },
       "29": {
-        "wins": 310,
-        "games": 625
+        "wins": 340,
+        "games": 700
       },
       "30": {
-        "wins": 26678,
-        "games": 51363
+        "wins": 29834,
+        "games": 57453
       },
       "31": {
-        "wins": 13628,
-        "games": 26175
+        "wins": 15307,
+        "games": 29384
       },
       "32": {
-        "wins": 645,
-        "games": 1307
+        "wins": 714,
+        "games": 1462
       },
       "33": {
-        "wins": 1452,
-        "games": 2997
+        "wins": 1644,
+        "games": 3362
       },
       "35": {
-        "wins": 2246,
-        "games": 4906
+        "wins": 2566,
+        "games": 5565
       },
       "36": {
-        "wins": 363,
-        "games": 852
+        "wins": 398,
+        "games": 949
       },
       "37": {
-        "wins": 9182,
-        "games": 18016
+        "wins": 10236,
+        "games": 20136
       },
       "38": {
-        "wins": 729,
-        "games": 1393
+        "wins": 904,
+        "games": 1706
       },
       "39": {
-        "wins": 1061,
-        "games": 2244
+        "wins": 1182,
+        "games": 2508
       },
       "40": {
-        "wins": 7829,
-        "games": 15870
+        "wins": 8773,
+        "games": 17829
       },
       "41": {
-        "wins": 201,
-        "games": 469
+        "wins": 220,
+        "games": 515
       },
       "43": {
-        "wins": 484,
-        "games": 1020
+        "wins": 543,
+        "games": 1137
       },
       "44": {
-        "wins": 259,
-        "games": 717
+        "wins": 284,
+        "games": 804
       },
       "45": {
-        "wins": 3159,
-        "games": 6694
+        "wins": 3542,
+        "games": 7516
       },
       "47": {
-        "wins": 791,
-        "games": 1671
+        "wins": 892,
+        "games": 1875
       },
       "50": {
-        "wins": 13885,
-        "games": 26077
+        "wins": 15417,
+        "games": 29020
       },
       "51": {
-        "wins": 1226,
-        "games": 2473
+        "wins": 1393,
+        "games": 2797
       },
       "53": {
-        "wins": 1935,
-        "games": 4926
+        "wins": 2182,
+        "games": 5500
       },
       "55": {
-        "wins": 358,
-        "games": 766
+        "wins": 395,
+        "games": 846
       },
       "56": {
-        "wins": 271,
-        "games": 576
+        "wins": 310,
+        "games": 651
       },
       "57": {
-        "wins": 1426,
-        "games": 2764
+        "wins": 1586,
+        "games": 3097
       },
       "58": {
-        "wins": 1750,
-        "games": 3693
+        "wins": 1959,
+        "games": 4135
       },
       "59": {
-        "wins": 320,
-        "games": 721
+        "wins": 359,
+        "games": 801
       },
       "62": {
-        "wins": 1900,
-        "games": 3993
+        "wins": 2122,
+        "games": 4488
       },
       "63": {
-        "wins": 1646,
-        "games": 3233
+        "wins": 1810,
+        "games": 3618
       },
       "64": {
-        "wins": 9177,
-        "games": 18679
+        "wins": 10293,
+        "games": 20963
       },
       "65": {
-        "wins": 693,
-        "games": 1581
+        "wins": 776,
+        "games": 1773
       },
       "66": {
-        "wins": 1564,
-        "games": 2975
+        "wins": 1724,
+        "games": 3289
       },
       "68": {
-        "wins": 12391,
-        "games": 23503
+        "wins": 13928,
+        "games": 26405
       },
       "71": {
-        "wins": 4659,
-        "games": 9820
+        "wins": 5287,
+        "games": 11080
       },
       "72": {
-        "wins": 1506,
-        "games": 3044
+        "wins": 1694,
+        "games": 3446
       },
       "73": {
-        "wins": 460,
-        "games": 899
+        "wins": 518,
+        "games": 1024
       },
       "74": {
-        "wins": 3689,
-        "games": 7779
+        "wins": 4185,
+        "games": 8753
       },
       "75": {
-        "wins": 10245,
-        "games": 19694
+        "wins": 11598,
+        "games": 22211
       },
       "79": {
-        "wins": 3120,
-        "games": 6455
+        "wins": 3482,
+        "games": 7214
       },
       "83": {
-        "wins": 1342,
-        "games": 2854
+        "wins": 1498,
+        "games": 3159
       },
       "84": {
-        "wins": 12287,
-        "games": 24458
+        "wins": 13818,
+        "games": 27567
       },
       "85": {
-        "wins": 6169,
-        "games": 12204
+        "wins": 6906,
+        "games": 13663
       },
       "86": {
-        "wins": 10409,
-        "games": 22197
+        "wins": 11719,
+        "games": 24901
       },
       "87": {
-        "wins": 10843,
-        "games": 21363
+        "wins": 12164,
+        "games": 24009
       },
       "88": {
-        "wins": 2629,
-        "games": 5248
+        "wins": 2987,
+        "games": 5919
       },
       "90": {
-        "wins": 1073,
-        "games": 2345
+        "wins": 1205,
+        "games": 2632
       },
       "91": {
-        "wins": 3307,
-        "games": 6795
+        "wins": 3669,
+        "games": 7500
+      },
+      "92": {
+        "wins": 219,
+        "games": 476
       },
       "93": {
-        "wins": 519,
-        "games": 1272
+        "wins": 576,
+        "games": 1417
       },
       "97": {
-        "wins": 2485,
-        "games": 5058
+        "wins": 2808,
+        "games": 5707
       },
       "100": {
-        "wins": 2275,
-        "games": 4692
+        "wins": 2568,
+        "games": 5271
       },
       "101": {
-        "wins": 9651,
-        "games": 19758
+        "wins": 10798,
+        "games": 22153
       },
       "102": {
-        "wins": 3290,
-        "games": 5819
+        "wins": 3680,
+        "games": 6497
       },
       "103": {
-        "wins": 410,
-        "games": 742
+        "wins": 461,
+        "games": 830
       },
       "105": {
-        "wins": 7192,
-        "games": 14194
+        "wins": 8046,
+        "games": 15875
       },
       "107": {
-        "wins": 533,
-        "games": 1142
+        "wins": 591,
+        "games": 1261
       },
       "108": {
-        "wins": 538,
-        "games": 1123
+        "wins": 604,
+        "games": 1266
       },
       "110": {
-        "wins": 1331,
-        "games": 2755
+        "wins": 1487,
+        "games": 3092
       },
       "111": {
-        "wins": 4758,
-        "games": 9365
+        "wins": 5292,
+        "games": 10418
       },
       "112": {
-        "wins": 4817,
-        "games": 9953
+        "wins": 5373,
+        "games": 11108
       },
       "114": {
-        "wins": 413,
-        "games": 1023
+        "wins": 451,
+        "games": 1131
       },
       "119": {
-        "wins": 5317,
-        "games": 11172
+        "wins": 5938,
+        "games": 12540
       },
       "121": {
-        "wins": 8274,
-        "games": 15804
+        "wins": 9244,
+        "games": 17701
       },
       "123": {
-        "wins": 7329,
-        "games": 15446
+        "wins": 8137,
+        "games": 17134
       },
       "128": {
-        "wins": 2644,
-        "games": 5880
+        "wins": 2979,
+        "games": 6618
       },
       "131": {
-        "wins": 8703,
-        "games": 18056
+        "wins": 9698,
+        "games": 20033
       },
       "136": {
-        "wins": 806,
-        "games": 1801
+        "wins": 906,
+        "games": 2006
       },
       "150": {
-        "wins": 27614,
-        "games": 54142
+        "wins": 30768,
+        "games": 60323
       },
       "155": {
-        "wins": 579,
-        "games": 1197
+        "wins": 634,
+        "games": 1315
       }
+    }
+  },
+  "roleGames": {
+    "1": {
+      "1": 57008,
+      "2": 470,
+      "3": 23,
+      "4": 13145,
+      "5": 191,
+      "6": 41889,
+      "7": 669,
+      "8": 53910,
+      "9": 1297,
+      "10": 18493,
+      "11": 8238,
+      "12": 39870,
+      "13": 82,
+      "14": 2510,
+      "15": 3391,
+      "16": 281,
+      "17": 566,
+      "18": 39818,
+      "19": 6666,
+      "20": 4662,
+      "21": 7389,
+      "22": 331,
+      "23": 463,
+      "25": 1109,
+      "26": 642,
+      "27": 327,
+      "28": 587,
+      "29": 313,
+      "30": 164,
+      "31": 81,
+      "32": 21553,
+      "33": 87,
+      "34": 236,
+      "35": 15290,
+      "36": 2035,
+      "37": 154,
+      "38": 309,
+      "39": 519,
+      "40": 487,
+      "41": 41837,
+      "42": 15430,
+      "43": 237,
+      "44": 63326,
+      "45": 80,
+      "46": 11792,
+      "47": 2523,
+      "48": 33756,
+      "49": 3167,
+      "50": 153,
+      "51": 68,
+      "52": 401,
+      "53": 4584,
+      "54": 38167,
+      "55": 105,
+      "56": 12264,
+      "57": 574,
+      "58": 123,
+      "59": 424,
+      "60": 339,
+      "61": 1392,
+      "62": 222,
+      "63": 15714,
+      "64": 225,
+      "65": 1744,
+      "66": 47,
+      "67": 38648,
+      "68": 216,
+      "69": 361,
+      "70": 23527,
+      "71": 240,
+      "72": 3760,
+      "73": 5362,
+      "74": 448,
+      "75": 963,
+      "76": 711,
+      "77": 1077,
+      "78": 122,
+      "79": 65,
+      "80": 1300,
+      "81": 2939,
+      "82": 1028,
+      "83": 65,
+      "84": 890,
+      "85": 489,
+      "86": 313,
+      "87": 50,
+      "88": 134,
+      "89": 4557,
+      "90": 136,
+      "91": 296,
+      "92": 41,
+      "93": 41438,
+      "94": 8406,
+      "95": 13890,
+      "96": 65,
+      "97": 1679,
+      "98": 120,
+      "99": 764,
+      "100": 187,
+      "101": 104,
+      "102": 3348,
+      "103": 277,
+      "104": 2708,
+      "105": 193,
+      "106": 649,
+      "107": 32,
+      "108": 128,
+      "109": 9516,
+      "110": 54,
+      "111": 46,
+      "112": 88,
+      "113": 1389,
+      "114": 43914,
+      "119": 148,
+      "120": 122,
+      "121": 71,
+      "123": 310,
+      "126": 11864,
+      "128": 324,
+      "129": 167,
+      "131": 72,
+      "135": 235,
+      "136": 1301,
+      "137": 82,
+      "138": 7068,
+      "145": 12876,
+      "150": 1414,
+      "155": 38
+    },
+    "2": {
+      "1": 3067,
+      "2": 1544,
+      "3": 532,
+      "4": 3959,
+      "5": 858,
+      "6": 4372,
+      "7": 27809,
+      "8": 1838,
+      "9": 3262,
+      "10": 1866,
+      "11": 36992,
+      "12": 770,
+      "13": 10774,
+      "14": 17694,
+      "15": 6595,
+      "16": 18018,
+      "17": 27079,
+      "18": 670,
+      "19": 4779,
+      "20": 3503,
+      "21": 20182,
+      "22": 15795,
+      "23": 7588,
+      "25": 23639,
+      "26": 10557,
+      "27": 748,
+      "28": 1952,
+      "29": 726,
+      "30": 789,
+      "31": 219,
+      "32": 14240,
+      "33": 394,
+      "34": 15399,
+      "35": 57176,
+      "36": 23416,
+      "37": 298,
+      "38": 2977,
+      "39": 34752,
+      "40": 1117,
+      "41": 1199,
+      "42": 1624,
+      "43": 7678,
+      "44": 3748,
+      "45": 2346,
+      "46": 6123,
+      "47": 15160,
+      "48": 3177,
+      "49": 6842,
+      "50": 603,
+      "51": 337,
+      "52": 3193,
+      "53": 7063,
+      "54": 515,
+      "55": 458,
+      "56": 11948,
+      "57": 2271,
+      "58": 1634,
+      "59": 7706,
+      "60": 1269,
+      "61": 13970,
+      "62": 654,
+      "63": 5430,
+      "64": 1892,
+      "65": 4101,
+      "66": 83,
+      "67": 960,
+      "68": 2934,
+      "69": 686,
+      "70": 1919,
+      "71": 2161,
+      "72": 1762,
+      "73": 2849,
+      "74": 46972,
+      "75": 10188,
+      "76": 18439,
+      "77": 2116,
+      "78": 430,
+      "79": 463,
+      "80": 1804,
+      "81": 665,
+      "82": 7302,
+      "83": 106,
+      "84": 8125,
+      "85": 880,
+      "86": 11819,
+      "87": 332,
+      "88": 4200,
+      "89": 212,
+      "90": 8169,
+      "91": 1720,
+      "92": 2308,
+      "93": 7666,
+      "94": 2221,
+      "95": 1018,
+      "96": 281,
+      "97": 10593,
+      "98": 1354,
+      "99": 792,
+      "100": 1654,
+      "101": 7235,
+      "102": 1111,
+      "103": 253,
+      "104": 4739,
+      "105": 2094,
+      "106": 13017,
+      "107": 2267,
+      "108": 594,
+      "109": 169,
+      "110": 1978,
+      "111": 530,
+      "112": 557,
+      "113": 23292,
+      "114": 12853,
+      "119": 1347,
+      "120": 4032,
+      "121": 430,
+      "123": 1109,
+      "126": 23939,
+      "128": 3368,
+      "129": 874,
+      "131": 237,
+      "135": 1130,
+      "136": 8693,
+      "137": 6297,
+      "138": 1882,
+      "145": 7624,
+      "150": 30689,
+      "155": 230
+    },
+    "3": {
+      "1": 1203,
+      "2": 63289,
+      "3": 82,
+      "4": 3058,
+      "5": 283,
+      "6": 479,
+      "7": 24849,
+      "8": 1666,
+      "9": 1078,
+      "10": 203,
+      "11": 812,
+      "12": 753,
+      "13": 101,
+      "14": 27817,
+      "15": 11629,
+      "16": 21566,
+      "17": 310,
+      "18": 4068,
+      "19": 8754,
+      "20": 2163,
+      "21": 6008,
+      "22": 734,
+      "23": 14116,
+      "25": 537,
+      "26": 954,
+      "27": 448,
+      "28": 23969,
+      "29": 30222,
+      "30": 354,
+      "31": 160,
+      "32": 2612,
+      "33": 2879,
+      "34": 229,
+      "35": 3108,
+      "36": 16228,
+      "37": 238,
+      "38": 10784,
+      "39": 1248,
+      "40": 1372,
+      "41": 2043,
+      "42": 42232,
+      "43": 4840,
+      "44": 1111,
+      "45": 396,
+      "46": 182,
+      "47": 10452,
+      "48": 659,
+      "49": 21997,
+      "50": 220,
+      "51": 2897,
+      "52": 481,
+      "53": 2079,
+      "54": 5833,
+      "55": 6541,
+      "56": 947,
+      "57": 20415,
+      "58": 852,
+      "59": 4663,
+      "60": 24425,
+      "61": 2306,
+      "62": 528,
+      "63": 2562,
+      "64": 425,
+      "65": 3027,
+      "66": 62,
+      "67": 1833,
+      "68": 347,
+      "69": 13707,
+      "70": 2917,
+      "71": 9651,
+      "72": 864,
+      "73": 3775,
+      "74": 919,
+      "75": 955,
+      "76": 413,
+      "77": 12214,
+      "78": 5798,
+      "79": 113,
+      "80": 763,
+      "81": 11552,
+      "82": 495,
+      "83": 739,
+      "84": 15563,
+      "85": 13350,
+      "86": 1046,
+      "87": 115,
+      "88": 1815,
+      "89": 394,
+      "90": 428,
+      "91": 198,
+      "92": 2398,
+      "93": 3342,
+      "94": 585,
+      "95": 1312,
+      "96": 13957,
+      "97": 26595,
+      "98": 13452,
+      "99": 32123,
+      "100": 2837,
+      "101": 354,
+      "102": 28986,
+      "103": 3624,
+      "104": 59183,
+      "105": 589,
+      "106": 440,
+      "107": 1249,
+      "108": 14633,
+      "109": 235,
+      "110": 1947,
+      "111": 67,
+      "112": 357,
+      "113": 200,
+      "114": 4605,
+      "119": 223,
+      "120": 2391,
+      "121": 192,
+      "123": 385,
+      "126": 3145,
+      "128": 1199,
+      "129": 18191,
+      "131": 152,
+      "135": 21656,
+      "136": 2865,
+      "137": 16480,
+      "138": 287,
+      "145": 688,
+      "150": 11263,
+      "155": 2053
+    },
+    "4": {
+      "1": 431,
+      "2": 2000,
+      "3": 3618,
+      "4": 570,
+      "5": 17871,
+      "6": 321,
+      "7": 15827,
+      "8": 340,
+      "9": 18830,
+      "10": 111,
+      "11": 767,
+      "12": 111,
+      "13": 363,
+      "14": 42928,
+      "15": 841,
+      "16": 3244,
+      "17": 302,
+      "18": 309,
+      "19": 3077,
+      "20": 12317,
+      "21": 26363,
+      "22": 18395,
+      "23": 1021,
+      "25": 5792,
+      "26": 34272,
+      "27": 21877,
+      "28": 807,
+      "29": 1489,
+      "30": 25543,
+      "31": 13253,
+      "32": 3132,
+      "33": 5258,
+      "34": 691,
+      "35": 12333,
+      "36": 1745,
+      "37": 9945,
+      "38": 1762,
+      "39": 5055,
+      "40": 17860,
+      "41": 360,
+      "42": 963,
+      "43": 1795,
+      "44": 388,
+      "45": 7433,
+      "46": 96,
+      "47": 3117,
+      "48": 574,
+      "49": 345,
+      "50": 8304,
+      "51": 4022,
+      "52": 770,
+      "53": 10495,
+      "54": 279,
+      "55": 1611,
+      "56": 1564,
+      "57": 2891,
+      "58": 4409,
+      "59": 1044,
+      "60": 426,
+      "61": 143,
+      "62": 11801,
+      "63": 7219,
+      "64": 12449,
+      "65": 2496,
+      "66": 1428,
+      "67": 169,
+      "68": 17416,
+      "69": 540,
+      "70": 222,
+      "71": 35209,
+      "72": 5669,
+      "73": 1911,
+      "74": 13002,
+      "75": 22065,
+      "76": 412,
+      "77": 212,
+      "78": 272,
+      "79": 5014,
+      "80": 129,
+      "81": 373,
+      "82": 145,
+      "83": 2231,
+      "84": 27184,
+      "85": 16321,
+      "86": 32302,
+      "87": 11227,
+      "88": 15045,
+      "89": 155,
+      "90": 3508,
+      "91": 2450,
+      "92": 781,
+      "93": 1090,
+      "94": 133,
+      "95": 197,
+      "96": 499,
+      "97": 8265,
+      "98": 355,
+      "99": 625,
+      "100": 6508,
+      "101": 23352,
+      "102": 5786,
+      "103": 1120,
+      "104": 1154,
+      "105": 17674,
+      "106": 186,
+      "107": 2755,
+      "108": 1807,
+      "109": 241,
+      "110": 4474,
+      "111": 3516,
+      "112": 5592,
+      "113": 604,
+      "114": 1968,
+      "119": 10521,
+      "120": 276,
+      "121": 11719,
+      "123": 17065,
+      "126": 756,
+      "128": 8416,
+      "129": 583,
+      "131": 12352,
+      "135": 852,
+      "136": 2751,
+      "137": 545,
+      "138": 517,
+      "145": 138,
+      "150": 60839,
+      "155": 1366
+    },
+    "5": {
+      "1": 658,
+      "2": 777,
+      "3": 5098,
+      "4": 319,
+      "5": 42709,
+      "6": 522,
+      "7": 8067,
+      "8": 413,
+      "9": 11632,
+      "10": 202,
+      "11": 658,
+      "12": 267,
+      "13": 211,
+      "14": 34942,
+      "15": 486,
+      "16": 1452,
+      "17": 219,
+      "18": 290,
+      "19": 1506,
+      "20": 12728,
+      "21": 11970,
+      "22": 11945,
+      "23": 427,
+      "25": 3434,
+      "26": 53772,
+      "27": 47319,
+      "28": 204,
+      "29": 648,
+      "30": 48728,
+      "31": 24980,
+      "32": 1355,
+      "33": 2998,
+      "34": 520,
+      "35": 5555,
+      "36": 879,
+      "37": 17487,
+      "38": 1572,
+      "39": 2575,
+      "40": 16205,
+      "41": 463,
+      "42": 352,
+      "43": 1026,
+      "44": 715,
+      "45": 6493,
+      "46": 82,
+      "47": 1802,
+      "48": 417,
+      "49": 99,
+      "50": 25515,
+      "51": 2530,
+      "52": 494,
+      "53": 5166,
+      "54": 254,
+      "55": 808,
+      "56": 575,
+      "57": 2617,
+      "58": 3634,
+      "59": 903,
+      "60": 109,
+      "61": 99,
+      "62": 4087,
+      "63": 3410,
+      "64": 18419,
+      "65": 1706,
+      "66": 3146,
+      "67": 318,
+      "68": 23732,
+      "69": 226,
+      "70": 250,
+      "71": 10400,
+      "72": 3222,
+      "73": 918,
+      "74": 8448,
+      "75": 20074,
+      "76": 292,
+      "77": 87,
+      "78": 119,
+      "79": 6567,
+      "80": 107,
+      "81": 135,
+      "82": 147,
+      "83": 2960,
+      "84": 24749,
+      "85": 11947,
+      "86": 23772,
+      "87": 21723,
+      "88": 5782,
+      "89": 172,
+      "90": 2367,
+      "91": 6856,
+      "92": 457,
+      "93": 1340,
+      "94": 109,
+      "95": 146,
+      "96": 250,
+      "97": 5612,
+      "98": 86,
+      "99": 223,
+      "100": 4805,
+      "101": 19652,
+      "102": 5872,
+      "103": 815,
+      "104": 355,
+      "105": 14391,
+      "106": 88,
+      "107": 1272,
+      "108": 1032,
+      "109": 196,
+      "110": 2881,
+      "111": 9599,
+      "112": 9882,
+      "113": 452,
+      "114": 1023,
+      "119": 11109,
+      "120": 88,
+      "121": 15592,
+      "123": 15293,
+      "126": 426,
+      "128": 6023,
+      "129": 318,
+      "131": 18102,
+      "135": 338,
+      "136": 1968,
+      "137": 220,
+      "138": 303,
+      "145": 154,
+      "150": 56760,
+      "155": 1231
     }
   }
 }
