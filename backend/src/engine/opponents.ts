@@ -4,6 +4,7 @@ import type { Hero, HeroMetaTable, MatchupTable } from "../types.js";
 export type RolePrior = Record<number, Record<number, number>>;
 
 export const ROLES = [1, 2, 3, 4, 5];
+export const CARRY = 1;
 export const OFFLANE = 3;
 // Only 1 in 10 pro offlaners starts these on the current patch, so nothing suggests
 // them there. The gold goes to lane stats instead.

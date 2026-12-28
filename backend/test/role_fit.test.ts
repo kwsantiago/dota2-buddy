@@ -50,7 +50,7 @@ describe("offlane fit", () => {
   it("lets Vengeful Spirit and Phoenix play it once an ally is the tank", () => {
     for (const name of ["Vengeful Spirit", "Phoenix"]) {
       expect(fit(name).needs, name).toEqual(["tank"]);
-      expect(fit(name, ["Dragon Knight"]).points, name).toBe(0);
+      expect(fit(name, ["Dragon Knight"]).points, name).toBeCloseTo(0, 1);
     }
   });
 
@@ -77,15 +77,38 @@ describe("offlane fit", () => {
     expect(at([], 4).points).toBe(NO_FIT);
     expect(at([], 14).needs).toEqual(["tank", "initiator"]);
     expect(at([], 14).points).toBeLessThan(fit("Phoenix").points);
-    expect(at(["Dragon Knight"], 14).points).toBe(0);
+    expect(at(["Dragon Knight"], 14).points).toBeCloseTo(0, 1);
   });
 
   it("counts an unseen teammate who brings only the missing one", () => {
-    const tanky = { ...prior, 1: games("Spectre") };
+    const tanky = { ...prior, 2: games("Spectre") };
     const team = teamFor([], heroes, tanky);
     expect(team.uncovered.tank).toBeLessThan(0.05);
     expect(team.uncovered.initiator).toBeGreaterThan(0.4);
     expect(roleFit(by("Phoenix"), 3, {}, team).points).toBeGreaterThan(-0.2);
+  });
+
+  it("does not count a tank who is the carry", () => {
+    const farming = { ...prior, 1: games("Spectre", "Drow Ranger") };
+    const at = (allies: string[], name = "Enigma") =>
+      roleFit(by(name), 3, {}, teamFor(allies.map(by), heroes, farming));
+    const full = at(["Spectre", "Zeus", "Mirana", "Crystal Maiden"]);
+    expect(full.points).toBeCloseTo(-2.5, 1);
+    expect(full.needs).toEqual(["tank besides the carry"]);
+    expect(at(["Drow Ranger", "Zeus", "Mirana", "Crystal Maiden"]).needs).toEqual(["tank"]);
+    expect(at(["Spectre", "Dragon Knight"])).toEqual({ points: expect.closeTo(0, 1), needs: [] });
+    expect(at(["Spectre", "Zeus"], "Axe")).toEqual({ points: 0, needs: [] });
+  });
+
+  it("does not expect the tank to come from an unseen carry", () => {
+    const only = { ...prior, 1: games("Spectre"), 2: games("Zeus") };
+    expect(teamFor([], heroes, only).uncovered.tank).toBe(1);
+  });
+
+  it("scales the cost by the chance that the tank is the carry", () => {
+    const flex = { ...prior, 1: games("Spectre", "Drow Ranger"), 2: games("Spectre", "Drow Ranger") };
+    const { points } = roleFit(by("Enigma"), 3, {}, teamFor(["Spectre", "Drow Ranger", "Mirana", "Crystal Maiden"].map(by), heroes, flex));
+    expect(points).toBeCloseTo(-1.25, 1);
   });
 
   it("keeps out heroes who bring neither, and only on the offlane", () => {

@@ -93,7 +93,7 @@ export interface RoleScore {
   // Net lanes won in 100 against this lane, compared with the usual for the role.
   laneNet: number | null;
   // What the team would still lack with this hero on the offlane.
-  needs: Array<"tank" | "initiator">;
+  needs: Array<"tank" | "tank besides the carry" | "initiator">;
   points: ScorePoints;
   breakdown: RecommendationBreakdown;
 }
@@ -105,7 +105,7 @@ export interface Recommendation {
   // Net lanes won in 100 against this lane, compared with the usual for the role.
   laneNet: number | null;
   // What the team would still lack with this hero on the offlane.
-  needs: Array<"tank" | "initiator">;
+  needs: Array<"tank" | "tank besides the carry" | "initiator">;
   points: ScorePoints;
   breakdown: RecommendationBreakdown;
   suggestedPosition: number;
