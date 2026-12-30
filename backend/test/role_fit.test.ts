@@ -111,6 +111,17 @@ describe("offlane fit", () => {
     expect(points).toBeCloseTo(-1.25, 1);
   });
 
+  it("does not take Visage for a tank, but lets him play it", () => {
+    expect(fit("Visage").needs).toEqual(["tank", "initiator"]);
+    expect(fit("Visage").points).toBeLessThan(fit("Phoenix").points);
+    expect(fit("Visage").points).toBeGreaterThan(NO_FIT);
+    expect(fit("Visage", ["Dragon Knight"]).points).toBeCloseTo(0, 1);
+    const flex = { ...prior, 2: games("Visage", "Dragon Knight") };
+    const team = (ally: string) => teamFor([by(ally)], heroes, flex);
+    expect(roleFit(by("Enigma"), 3, {}, team("Visage")).needs).toEqual(["tank"]);
+    expect(roleFit(by("Enigma"), 3, {}, team("Dragon Knight")).needs).toEqual([]);
+  });
+
   it("keeps out heroes who bring neither, and only on the offlane", () => {
     for (const name of ["Sniper", "Weaver", "Riki", "Slark"]) {
       expect(fit(name, ["Dragon Knight"]).points, name).toBe(NO_FIT);

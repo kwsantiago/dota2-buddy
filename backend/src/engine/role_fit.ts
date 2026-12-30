@@ -23,8 +23,13 @@ const GAP_POINTS = -2.5;
 // Neither one, and pros do not play it there either.
 export const NO_FIT = -15;
 
+// Dota calls Visage durable, but in his 8 pro offlane games he took 16% of his team's
+// damage, like Enigma, where most tanks there take 23% to 28%. He still wins there, so he
+// pays for what the team lacks instead of being ruled out.
+const SOFT_OFFLANERS = new Set([92]);
+
 export function brings(hero: Hero, buys: ItemShares = {}): Record<Need, boolean> {
-  const tank = hero.roles.includes("Durable");
+  const tank = hero.roles.includes("Durable") && !SOFT_OFFLANERS.has(hero.id);
   return {
     tank,
     initiator:
@@ -108,7 +113,8 @@ export function roleFit(
 ): { points: number; needs: Gap[] } {
   if (role !== OFFLANE) return { points: 0, needs: [] };
   const own = brings(hero, buys);
-  if (!own.tank && !own.initiator && proGames < PRO_OFFLANE_GAMES) {
+  const known = proGames >= PRO_OFFLANE_GAMES || SOFT_OFFLANERS.has(hero.id);
+  if (!own.tank && !own.initiator && !known) {
     return { points: NO_FIT, needs: [] };
   }
   const lacking = NEEDS.filter((need) => !own[need]);
