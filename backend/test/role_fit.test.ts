@@ -122,6 +122,12 @@ describe("offlane fit", () => {
     expect(roleFit(by("Enigma"), 3, {}, team("Dragon Knight")).needs).toEqual([]);
   });
 
+  it("does not take Bex & Bogg for a tank, but they still start fights", () => {
+    expect(fit("Bex & Bogg").needs).toEqual(["tank"]);
+    expect(fit("Bex & Bogg").points).toBe(fit("Enigma").points);
+    expect(fit("Bex & Bogg", ["Dragon Knight"]).points).toBeCloseTo(0, 1);
+  });
+
   it("keeps out heroes who bring neither, and only on the offlane", () => {
     for (const name of ["Sniper", "Weaver", "Riki", "Slark"]) {
       expect(fit(name, ["Dragon Knight"]).points, name).toBe(NO_FIT);

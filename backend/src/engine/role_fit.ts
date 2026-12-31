@@ -25,8 +25,9 @@ export const NO_FIT = -15;
 
 // Dota calls Visage durable, but in his 8 pro offlane games he took 16% of his team's
 // damage, like Enigma, where most tanks there take 23% to 28%. He still wins there, so he
-// pays for what the team lacks instead of being ruled out.
-const SOFT_OFFLANERS = new Set([92]);
+// pays for what the team lacks instead of being ruled out. Bex & Bogg have less health
+// than either, negative base armor, and no pro offlane games this patch.
+const SOFT_OFFLANERS = new Set([92, 150]);
 
 export function brings(hero: Hero, buys: ItemShares = {}): Record<Need, boolean> {
   const tank = hero.roles.includes("Durable") && !SOFT_OFFLANERS.has(hero.id);
