@@ -35,7 +35,7 @@ import {
 
 // Points for comparing picks in this draft. Matchups are in measured win chance. Lane,
 // scaling, and impact are weighted on purpose, because that is how these picks are
-// chosen. Win rate has a say, but too small a one to outrank a real counter.
+// chosen. Win rate leans on Divine and Immortal, where heroes are played well.
 
 const POOL_STARS = 3;
 // Even games added to a role win rate. A rare pick is mostly played by its
@@ -47,8 +47,10 @@ const SHAPE_POINTS = { lane: 1.5, scale: 1.2, impact: 1.2 };
 // score already holds. This is more on purpose, to favor strong laning.
 const LANE_POINTS = 0.05;
 const MAX_LANE_POINTS = 2;
-const WIN_RATE_WEIGHT = 0.3;
-const MAX_WIN_RATE_POINTS = 1.5;
+// Points per point of win rate over 50%. More would predict wins a little better, but
+// the cap keeps win rate from outranking a real counter.
+const WIN_RATE_WEIGHT = { rank: 0.3, high: 0.5 };
+const MAX_WIN_RATE_POINTS = 2;
 const TAG_SYNERGY_POINTS = 1.5;
 // Rarely or never played in the queued role. Listed, but under every hero who is.
 const OFF_ROLE = -15;
@@ -68,6 +70,8 @@ interface Inputs {
   lanes?: LaneTable;
   buys?: ItemShares;
   proRecords?: ProRecords;
+  // Hero and role, like "2-3" -> results at Divine and Immortal.
+  highWins?: Record<string, { wins?: number; games: number }>;
 }
 
 interface Context extends Inputs {
@@ -181,9 +185,7 @@ function scoreRole(hero: Hero, role: number, context: Context): RoleScore {
   const measured = inRole ?? (shape ? null : (activeShape()[hero.id] ?? null));
   const record = roleWins ? (roleWins[hero.id] ?? null) : shape ? null : roleWinRate(hero.id, role);
 
-  const base = record
-    ? (record.rate * record.games + 0.5 * ROLE_PRIOR_GAMES) / (record.games + ROLE_PRIOR_GAMES)
-    : 0.5;
+  const high = context.highWins?.[`${hero.id}-${role}`];
   const lane = expectedLane(hero.id, role, context);
   const fit = roleFit(
     hero,
@@ -194,7 +196,11 @@ function scoreRole(hero: Hero, role: number, context: Context): RoleScore {
   );
   const points: ScorePoints = {
     hero: factors.winRate
-      ? clamp((base - 0.5) * 100 * WIN_RATE_WEIGHT, MAX_WIN_RATE_POINTS)
+      ? clamp(
+          WIN_RATE_WEIGHT.rank * overEven(record?.rate, record?.games) +
+            WIN_RATE_WEIGHT.high * overEven(high?.wins && high.wins / high.games, high?.games),
+          MAX_WIN_RATE_POINTS
+        )
       : 0,
     counter: factors.counter ? counterPoints(hero, context) : 0,
     team: factors.synergy ? teamPoints(hero, role, context) : 0,
@@ -221,6 +227,11 @@ function scoreRole(hero: Hero, role: number, context: Context): RoleScore {
       impactScore: measured?.impact ?? null,
     },
   };
+}
+
+// Points of win rate over 50%, held toward even when there are few games.
+function overEven(rate = 0.5, games = 0): number {
+  return ((rate - 0.5) * 100 * games) / (games + ROLE_PRIOR_GAMES);
 }
 
 // Net lanes this hero should win in 100 against the enemies who will be there, shown

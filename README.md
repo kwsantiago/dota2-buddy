@@ -77,7 +77,7 @@ In a backtest on held-out drafts, matchups and hero strength each predicted wins
 - **Matchups** count in full, in measured win chance points.
 - **Laning, scaling, and impact** reward a strong hero and charge a weak one, up to 2, 1.2, and 1.2 points.
 - **Team** counts how well the hero does with each ally shown, measured the same way as a matchup.
-- **Win rate** in the role counts at 30%, up to 1.5 points, so it settles close calls and cannot outrank a real counter.
+- **Win rate** in the role counts at 50% from Divine and Immortal, where heroes are played well, and 30% from your rank, up to 2 points, so it cannot outrank a real counter. A hero with few games is held toward even.
 
 Checked on Archon drafts the matchup tables had not seen, with only both teams' supports visible: offlaners the picker scored in the lowest fifth won 46.3% of 26,000 games, and those in the highest fifth won 56.2%.
 

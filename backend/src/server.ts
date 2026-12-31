@@ -356,6 +356,7 @@ function buildRecommendations(draft: DraftState) {
       lanes: getLanes()?.table,
       buys: getCoach()?.coreBuys,
       proRecords: getCoach()?.records,
+      highWins: getLanes()?.highBuilds,
       draft,
     },
     0

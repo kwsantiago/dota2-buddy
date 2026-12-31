@@ -113,6 +113,16 @@ describe("hero strength and counters", () => {
     expect(recs[0].heroId).toBe(OFF_B);
   });
 
+  it("counts Divine and Immortal more than this rank, and few games less", () => {
+    const run = (highWins: Record<string, { wins: number; games: number }>) =>
+      recommend({ ...base, roleWins: wins(0.5, 0.54), highWins, draft: draft({ yourRole: 3 }) });
+    const many = run({ [`${OFF_A}-3`]: { wins: 54_000, games: 100_000 } });
+    expect(many[0].heroId).toBe(OFF_A);
+    const few = run({ [`${OFF_A}-3`]: { wins: 27, games: 50 } });
+    expect(few[0].heroId).toBe(OFF_B);
+    expect(find(few, OFF_A).points.hero).toBeCloseTo(0.1, 1);
+  });
+
   it("gives no counter points for simply beating everyone", () => {
     const recs = recommend({
       ...base,
@@ -157,7 +167,7 @@ describe("hero strength and counters", () => {
       draft: draft({ yourRole: 3, enemyPicks: [ENEMY] }),
     });
     expect(recs[0].heroId).toBe(OFF_A);
-    expect(find(recs, OFF_B).points.hero).toBeLessThanOrEqual(1.5);
+    expect(find(recs, OFF_B).points.hero).toBeLessThanOrEqual(2);
   });
 
   it("drops win rate when its button is off", () => {

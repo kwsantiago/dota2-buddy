@@ -342,7 +342,7 @@ function RecRow({
                       : key === "lane" && rec.laneNet != null
                       ? `Expected to win ${rec.laneNet > 0 ? "+" : ""}${rec.laneNet} net lanes in 100 against this lane, compared with the usual for the role`
                       : key === "hero" && rec.winRate != null
-                      ? `Wins ${(rec.winRate * 100).toFixed(1)}% in this role`
+                      ? `Wins ${(rec.winRate * 100).toFixed(1)}% in this role at your rank. Results at Divine and Immortal count for more.`
                       : undefined
                 }
               >
